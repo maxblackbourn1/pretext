@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Renders img/og.png (the link-preview card). Open at 1200x630 and screenshot, or see README. Not linked from the site. -->
+<html lang="en"><head><meta charset="utf-8"><title>Pretext card</title>
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:var(--bg)}
+  .card{position:relative;width:1200px;height:630px}
+  #art{position:absolute;inset:0}
+  .txt{position:absolute;left:84px;top:70px;z-index:2}
+  .logo{font-size:44px}
+  h1{font:800 96px/.94 var(--sans);letter-spacing:-4.5px;margin:118px 0 28px;color:var(--ink)}
+  h1 em{font:italic 400 110px/.8 var(--serif);letter-spacing:-2.5px;color:var(--plum)}
+  p{font:500 25px/1.4 var(--sans);color:#4a4550;margin:0;max-width:600px}
+  .when{position:absolute;left:84px;bottom:62px;font:700 21px var(--sans);color:var(--ink);z-index:2}
+  .when span{color:var(--plum);font-weight:600;margin-left:14px}
+</style></head>
+<body><div class="card">
+  <div id="art" class="rb-host"></div>
+  <div class="txt">
+    <span class="logo"><span class="word">pretext</span><span class="lr"></span></span>
+    <h1>Upskill through<br><em>writing.</em></h1>
+    <p>A free, remote winter writing sprint for people who take AI risk seriously.</p>
+  </div>
+  <div class="when">21 December to 17 January <span>Free, and fully remote</span></div>
+</div>
+<script src="../js/ribbons.js"></script>
+<script src="../js/brand.js"></script>
+<script>
+  const R = Ribbons, W = 1200, H = 630;
+  const s = new R.Scene(document.getElementById('art'), { make: () => [
+    R.bezierRibbon({ n: 260, alpha: .32, w: .8, colors: R.SILK, join: 1.1,
+      pts: [[W*.66,-60],[W*.72,H*.18],[W*1.0,H*.08],[W*.9,H*.42],[0,0],[W*.70,H*.74],[W*1.0,H+60]],
+      tx: [40,120,-160,140,0,-120,60], ty: [30,160,-220,180,0,-160,40] }),
+    R.bezierRibbon({ n: 170, alpha: .26, w: .7, colors: R.SEA, join: .9,
+      pts: [[W+60,H*.18],[W*.88,H*.30],[W*.78,H*.10],[W*.75,H*.40],[0,0],[W*.83,H*.92],[W+60,H*.78]],
+      tx: [0,-90,110,-70,0,60,0], ty: [20,-120,150,-110,0,120,20] })
+  ]});
+  s.render(1);
+  document.fonts.ready.then(() => { const b = PretextBrand.init(); if (b) b.render(1); document.body.dataset.ready = 1; });
+</script>
+</body></html>

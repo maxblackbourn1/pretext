@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pretext: upskill through writing</title>
+<meta name="description" content="A free, fully remote winter writing sprint for people who take AI risk seriously. Publish (almost) every day from 21 December to 17 January, with a pod that keeps you honest.">
+<meta property="og:title" content="Pretext: upskill through writing">
+<meta property="og:description" content="A free, remote winter writing sprint for people who take AI risk seriously. 21 December to 17 January.">
+<meta property="og:image" content="img/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbfafa">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/home.css">
+<script>
+  // Decide before first paint whether the opening animation plays (once per visit, never with reduced motion).
+  (function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,s=false;
+    try{s=sessionStorage.getItem('pretext-intro')==='1'}catch(e){}
+    document.documentElement.className=(r||s)?'no-intro':'intro-on';})();
+</script>
+<style>.no-intro .intro{display:none}</style>
+</head>
+<body>
+
+<!-- Opening animation: a draft titled "pretense" is corrected to "pretext" and published;
+     the word then flies up to become the logo. -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="ed" id="ed">
+    <div class="ed-bar">
+      <span class="ed-tools"><b>B</b><i>I</i><u>U</u><span class="ed-sep"></span><span>Link</span></span>
+      <span class="ed-status" id="edStatus">Draft</span>
+      <button class="ed-pub" id="edPub" tabindex="-1">Publish</button>
+    </div>
+    <div class="ed-title"><span id="edTitle" class="ph">Title</span><span class="ed-caret" id="edCaret"></span></div>
+    <div class="ed-lines"><i></i><i></i><i style="width:58%"></i></div>
+  </div>
+  <svg class="ed-ptr" id="edPtr" viewBox="0 0 24 24"><path d="M4 2.5 L4 19 L8.6 14.8 L11.6 21.4 L14.4 20.2 L11.4 13.7 L17.6 13.4 Z" fill="#141217" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+  <div class="ed-toast" id="edToast"><svg viewBox="0 0 16 16"><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Your post is live</div>
+  <button class="intro-skip" id="introSkip">Skip intro</button>
+</div>
+
+<nav class="nav" id="nav"><div class="wrap">
+  <a class="logo" href="./" aria-label="Pretext home"><span class="word" id="logoWord">pretext</span><span class="lr" aria-hidden="true"></span></a>
+  <div class="links"><a href="#why">Why now</a><a href="#how">How it works</a><a href="#topics">What to write</a><a href="#questions">Questions</a></div>
+  <a class="btn" href="pact.html">Sign the pact</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="rb-host" id="heroArt"><canvas class="rb-lattice"></canvas><canvas class="rb-base"></canvas></div>
+  <div class="wrap">
+    <div class="eyebrow" data-hero style="--d:0"><i></i>A winter writing sprint for people who take AI risk seriously</div>
+    <h1 data-hero style="--d:1">Upskill through <em>writing.</em></h1>
+    <p class="lede" data-hero style="--d:2">You finished the fellowship. You have takes on alignment, governance and how this all goes. The fastest way to sharpen them is to write in public, (almost) every day from 21 December to 17 January.</p>
+    <div class="actions" data-hero style="--d:3"><a class="btn lg" href="pact.html">Sign the pact</a><a class="btn lg ghost" href="#how">How it works</a></div>
+    <p class="meta" data-hero style="--d:4">Free, fully remote and open to everyone. Inspired by Inkhaven, not affiliated.<span data-live-show hidden><br><b data-live="count"></b> <span data-live="count-label">people have</span> signed the pact so far.</span></p>
+  </div>
+</header>
+
+<div class="facts"><div class="wrap">
+  <div class="fact" data-reveal style="--d:0"><b>21 Dec to 17 Jan</b><span>four weeks over the winter break</span></div>
+  <div class="fact" data-reveal style="--d:1"><b>Free</b><span>no application, everyone is in</span></div>
+  <div class="fact" data-reveal style="--d:2"><b>Your own bar</b><span>a floor, a target and a stretch</span></div>
+  <div class="fact" data-reveal style="--d:3"><b>Pods of four</b><span>formed after the first week</span></div>
+</div></div>
+
+<section id="why"><div class="wrap">
+  <div class="sh"><h2 data-reveal>Why write <em>now</em></h2><p data-reveal style="--d:1">The past looks narrow in hindsight. From here, the range of outcomes is enormous, and the field needs more people who can think about it clearly in public.</p></div>
+  <div class="futures" id="futures" role="img" aria-label="A ribbon representing the past narrows to a single point labelled now, then fans out widely into futures ranging from ones that go very well, through everything in between, to catastrophe.">
+    <canvas></canvas>
+    <ul class="legend">
+      <li style="color:#b05c24">It goes very well</li>
+      <li style="color:#5b3a8f">Everything in between<span>and everything we can still affect</span></li>
+      <li style="color:#7a1020">Catastrophe</li>
+    </ul>
+  </div>
+  <div class="why">
+    <div class="body">
+      <p data-reveal><b>Writing is how you find your cruxes.</b> You think you believe something about deceptive alignment or compute thresholds until you try to explain it in 800 words. The gaps you find are the most useful thing you'll learn all winter.<sup>1</sup></p>
+      <p data-reveal><b>The field is short on clear public thinkers.</b> Organisations, funders and hiring managers read people's blogs. A month of public work says more about how you reason than any application essay.<sup>2</sup></p>
+      <p data-reveal><b>There may not be much time.</b> If timelines are short, the best moment to start learning in public is this break, not after graduation. Daily posting is the fastest way we know to get good.<sup>3</sup></p>
+    </div>
+    <div class="notes" data-stagger>
+      <div data-reveal><b>1</b><em>Epistemic status of this page:</em> fairly confident. Most of us only discovered what we believed by writing it badly first.</div>
+      <div data-reveal><b>2</b>Crosspost your best pieces to LessWrong or the EA Forum. Your pod will tell you which ones are ready.</div>
+      <div data-reveal><b>3</b>Scott Alexander has said that new writers who blog every day almost always end up getting good. Inkhaven was built on that bet.</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="sh"><h2 data-reveal>How it <em>works</em></h2><p data-reveal style="--d:1">One rule, three numbers and a few people who notice. Everything else is optional.</p></div>
+  <div class="steps" data-stagger>
+    <div class="step" data-reveal><div class="n">i.</div><h3>Set your three bars</h3><p>A stretch goal, a coin-flip target and a floor you'll hit even on a bad week. Missing your target is normal; only missing your floor should sting.</p></div>
+    <div class="step" data-reveal><div class="n">ii.</div><h3>Check in daily</h3><p>Share a link, or fifty words on what you worked on. Days off for family, travel or illness count when you say so. Vanishing is the only way to fall off.</p></div>
+    <div class="step" data-reveal><div class="n">iii.</div><h3>Find your pod</h3><p>After the first week, everyone who showed up forms pods of four, with Monday goals, a daily nudge and a buddy who reads you first.</p></div>
+    <div class="step" data-reveal><div class="n">iv.</div><h3>Read each other</h3><p>Five thoughtful comments a week earns the commenter badge. Real disagreements and questions, not applause.</p></div>
+  </div>
+  <div class="tiers" data-stagger>
+    <div class="tier" data-reveal><small>Stretch, for example</small><b>Five a week</b><p>The version of you that has a very good December.</p></div>
+    <div class="tier" data-reveal><small>Target, for example</small><b>Three a week</b><p>Even odds. Missing it is completely fine.</p></div>
+    <div class="tier" data-reveal><small>Floor, for example</small><b>One a week</b><p>What you'll still do on a bad week, so you can be proud of yourself.</p></div>
+  </div>
+  <ul class="rules" data-stagger>
+    <li data-reveal><b>A piece</b> is 500 or more words, published somewhere public: Substack, a personal blog, LessWrong, the EA Forum. Pseudonyms are fine.</li>
+    <li data-reveal><b>Long work counts.</b> A piece of 2,000 or more words counts as two, and progress on a long paper keeps you checked in until it ships.</li>
+    <li data-reveal><b>Write it yourself.</b> No AI-written main text. AI for research, feedback or editing suggestions is fine.</li>
+    <li data-reveal><b>Check in by midnight your time,</b> with twelve hours of grace. Pods reshuffle every Monday, so you can always get back in.</li>
+  </ul>
+</div></section>
+
+<div class="divider" id="divider" aria-hidden="true"><div class="rb-host" id="dividerArt"><canvas class="rb-base"></canvas></div></div>
+
+<section id="topics" style="padding-top:40px"><div class="wrap">
+  <div class="sh"><h2 data-reveal>Write about <em>how this goes</em></h2><p data-reveal style="--d:1">Technical, governance, strategy or fiction. If it bears on whether the transition to advanced AI goes well, it belongs here. Beginners especially welcome.</p></div>
+  <div class="topics" data-stagger>
+    <div class="topic" data-reveal><i style="background:#4b2bd1"></i><h3>Alignment and control</h3><p>Deception, scheming, oversight, evals and interpretability, in your own words.</p><q>Write down your threat model. Then attack it.</q><small>A prompt for day one</small></div>
+    <div class="topic" data-reveal><i style="background:#0f9b8e"></i><h3>Governance</h3><p>Compute, export controls, lab policies, treaties and the institutions we'll need.</p><q>Which single policy would you bet the most on, and why?</q><small>A prompt for day two</small></div>
+    <div class="topic" data-reveal><i style="background:#ff6b4a"></i><h3>Timelines and takeoff</h3><p>Forecasts, scaling, and what you'd need to see to update.</p><q>What observation next year would most change your timelines?</q><small>A prompt for day three</small></div>
+    <div class="topic" data-reveal><i style="background:#d6337f"></i><h3>Scenarios and fiction</h3><p>Concrete stories of how things go well, badly or weirdly.</p><q>Write the first week after a lab announces it has lost control.</q><small>A prompt for day four</small></div>
+    <div class="topic" data-reveal><i style="background:#2b59ff"></i><h3>Distillations</h3><p>Make a hard paper or a long debate legible to the next cohort.</p><q>Distil a post you had to read three times.</q><small>A prompt for day five</small></div>
+    <div class="topic" data-reveal><i style="background:#5a1f6e"></i><h3>Cruxes and updates</h3><p>Where you disagree with people you respect, and what would change your mind.</p><q>Steelman the person you think is most wrong about AI risk.</q><small>A prompt for day six</small></div>
+  </div>
+</div></section>
+
+<section id="signed" hidden><div class="wrap">
+  <div class="sh"><h2 data-reveal>Signed <em>so far</em></h2><p data-reveal style="--d:1">Everyone who chose to be listed publicly. Join them, and your name goes here too.</p></div>
+  <ul class="signers" id="signers"></ul>
+</div></section>
+
+<section id="questions"><div class="wrap">
+  <div class="sh"><h2 data-reveal>Questions</h2><p data-reveal style="--d:1">Anything else, just ask.</p></div>
+  <div class="faq" data-stagger>
+    <details data-reveal><summary>Who is this for?</summary><p>Anyone who wants to write more over winter break, especially people who've done an intro fellowship in AI safety or governance and want to build context and a public body of work fast.</p></details>
+    <details data-reveal><summary>What does it cost? What do I get?</summary><p>Nothing and nothing, except a month of writing you wouldn't otherwise have done, peers who read it, and a habit. There's no selection, certificate or stipend.</p></details>
+    <details data-reveal><summary>I'll be away for Christmas, or I might get ill.</summary><p>Check in with a short note saying you're resting and you're fine. Rest is allowed; vanishing isn't. That's the whole point of the daily check-in.</p></details>
+    <details data-reveal><summary>I don't have a blog.</summary><p>A free Substack takes five minutes. You can sign the pact now and add your blog link before 21 December.</p></details>
+    <details data-reveal><summary>How do pods work?</summary><p>After the first week, everyone who has been checking in is grouped into pods of four by target and timezone. Pods post Monday goals, answer a daily nudge, and each person gets a buddy who reads their work first. Pods reshuffle every Monday.</p></details>
+    <details data-reveal><summary>Can I join late?</summary><p>Yes. Sign the pact any time. Check in on three days in a week and you'll be placed in a pod at the next Monday reshuffle.</p></details>
+    <details data-reveal><summary>What happens after I sign?</summary><p>Before 21 December you'll get the daily check-in link and an invite to the group's Slack. On day one, you start writing.</p></details>
+    <details data-reveal><summary>Who runs this?</summary><p id="whoRuns">A few students in the AI safety community who want to write this winter too. It's inspired by Lightcone's Inkhaven residency, and not affiliated with it.</p></details>
+  </div>
+</div></section>
+
+<footer id="footer">
+  <div class="rb-host" id="footArt"><canvas class="rb-base"></canvas></div>
+  <div class="wrap">
+    <h2 data-reveal>Get good, <em>in public.</em></h2>
+    <p data-reveal style="--d:1">Sign the pact in about a minute and start before the solstice.</p>
+    <a class="btn lg" href="pact.html" data-reveal style="--d:2">Sign the pact</a>
+  </div>
+  <div class="fine"><span>Pretext, winter run 2026</span><span id="contact"></span></div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/ribbons.js"></script>
+<script src="js/brand.js"></script>
+<script src="js/futures.js"></script>
+<script src="js/live.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
