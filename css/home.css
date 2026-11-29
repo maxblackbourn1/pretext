@@ -102,7 +102,7 @@ h2 em{font:italic 400 72px var(--serif);letter-spacing:-1px;color:var(--plum)}
 
 /* topics */
 .topics{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.topic{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 28px 30px;transition:transform .5s var(--ease),box-shadow .5s var(--ease),opacity 1s var(--ease),filter 1s var(--ease)}
+.topic{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 28px 30px;transition:transform .5s var(--ease),box-shadow .5s var(--ease),opacity 1s var(--ease)}
 .topic:hover{transform:translateY(-4px);box-shadow:0 18px 40px -26px rgba(60,20,80,.35)}
 .topic i{display:block;width:34px;height:3px;border-radius:2px;margin-bottom:22px}
 .topic h3{font-size:21px;font-weight:700;letter-spacing:-.4px}

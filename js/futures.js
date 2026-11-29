@@ -126,7 +126,12 @@
         if (ms < T_END) { this.draw(ms); requestAnimationFrame(f); return; }
         if (!this.cache) this.cacheFinal();
         if (this.visible && !document.hidden) {
-          this.x.clearRect(0, 0, this.W, this.H); this.x.drawImage(this.cache, 0, 0, this.W, this.H); this.ring(ms);
+          // repaint only the small square around the pulsing ring
+          const x = this.x, cx = this.g.XN, cy = this.pastY(this.g.N / 2, cx), r = 32, DPRF = this.canvas.width / this.W;
+          x.save(); x.beginPath(); x.rect(cx - r, cy - r, 2 * r, 2 * r); x.clip();
+          x.clearRect(cx - r, cy - r, 2 * r, 2 * r);
+          x.drawImage(this.cache, (cx - r) * DPRF, (cy - r) * DPRF, 2 * r * DPRF, 2 * r * DPRF, cx - r, cy - r, 2 * r, 2 * r);
+          this.ring(ms); x.restore();
         }
         requestAnimationFrame(f);
       };

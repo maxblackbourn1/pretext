@@ -26,7 +26,7 @@
       if (!host) return null;
       this.scene = new Ribbons.Scene(host, {
         stagger: 0,
-        glow: { duration: 2400, halfWidth: .16, strength: 1, step: 1, gapMin: 6000, gapRand: 7000 },
+        glow: { crisp: true, halo: 2.5, duration: 2400, halfWidth: .16, strength: 1, step: 1, gapMin: 6000, gapRand: 7000 },
         make: (W, H) => [wordmarkRibbon(W, H)]
       });
       return this.scene;

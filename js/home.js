@@ -48,7 +48,7 @@
   }
   const heroHost = $('#heroArt');
   const hero = new R.Scene(heroHost, {
-    glow: { duration: 7200, halfWidth: .07, strength: 1, step: 2, gapMin: 1600, gapRand: 3600 },
+    glow: { duration: 7200, halfWidth: .07, strength: 1, step: 3, gapMin: 1600, gapRand: 3600 },
     make: (W, H) => {
       const mobile = W < 900;
       const silk = R.bezierRibbon({ n: mobile ? 180 : 260, alpha: mobile ? .2 : .32, w: .8, colors: R.SILK, join: 1.1,
@@ -71,7 +71,7 @@
   });
   const footer = new R.Scene($('#footArt'), {
     composite: 'screen',
-    glow: { composite: 'lighter', duration: 7000, halfWidth: .08, strength: .9, step: 2, gapMin: 1500, gapRand: 3000 },
+    glow: { halo: 12, composite: 'lighter', duration: 7000, halfWidth: .08, strength: .9, step: 3, gapMin: 1500, gapRand: 3000 },
     make: (W, H) => [R.bezierRibbon({ n: 220, alpha: W < 900 ? .32 : .5, w: .8, colors: ['#ffb35c', '#ff6b4a', '#d6337f', '#8b5cf6', '#3fa7d6'],
       pts: W < 900 ? [[W * .7, H + 40], [W * .76, H * .7], [W * .9, H * .98], [W * .92, H * .6], [W * .94, H * .25], [W * 1.04, H * .35], [W + 60, -40]] : [[W * .45, H + 40], [W * .55, H * .55], [W * .78, H * .95], [W * .82, H * .45], [W * .86, H * .05], [W * 1.02, H * .25], [W + 60, -40]],
       tx: W < 900 ? [0, 50, -60, 40, -30, 20, 0] : [0, 120, -140, 80, -60, 40, 0], ty: [0, -200, 180, -120, 160, -80, 0] })]

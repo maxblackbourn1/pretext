@@ -18,6 +18,7 @@
     return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
             u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]];
   }
+  const CANVAS_FILTER = (() => { try { const c = document.createElement('canvas').getContext('2d'); c.filter = 'blur(1px)'; return c.filter === 'blur(1px)'; } catch (e) { return false; } })();
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
   /* A ribbon from one or two cubic segments. Each strand's control points are offset by
@@ -48,14 +49,20 @@
     return { strands, lw: o.w || .6, glowGain: o.glowGain || 2.4 };
   }
 
-  function strokeRange(ctx, s, i0, i1) {
+  function strokeRange(ctx, s, i0, i1, bb) {
     i0 = Math.max(0, i0); i1 = Math.min(s.m - 1, i1);
     if (i1 <= i0) return false;
     const a = Math.floor(i0), b = Math.floor(i1), xy = s.xy;
     const fa = i0 - a, fb = i1 - b;
+    const x0 = xy[2 * a] + (xy[2 * a + 2] - xy[2 * a]) * fa, y0 = xy[2 * a + 1] + (xy[2 * a + 3] - xy[2 * a + 1]) * fa;
     ctx.beginPath();
-    ctx.moveTo(xy[2 * a] + (xy[2 * a + 2] - xy[2 * a]) * fa, xy[2 * a + 1] + (xy[2 * a + 3] - xy[2 * a + 1]) * fa);
-    for (let j = a + 1; j <= b; j++) ctx.lineTo(xy[2 * j], xy[2 * j + 1]);
+    ctx.moveTo(x0, y0);
+    if (bb) { if (x0 < bb[0]) bb[0] = x0; if (x0 > bb[2]) bb[2] = x0; if (y0 < bb[1]) bb[1] = y0; if (y0 > bb[3]) bb[3] = y0; }
+    for (let j = a + 1; j <= b; j++) {
+      const X = xy[2 * j], Y = xy[2 * j + 1];
+      ctx.lineTo(X, Y);
+      if (bb) { if (X < bb[0]) bb[0] = X; if (X > bb[2]) bb[2] = X; if (Y < bb[1]) bb[1] = Y; if (Y > bb[3]) bb[3] = Y; }
+    }
     if (b < s.m - 1 && fb > 0) ctx.lineTo(xy[2 * b] + (xy[2 * b + 2] - xy[2 * b]) * fb, xy[2 * b + 1] + (xy[2 * b + 3] - xy[2 * b + 1]) * fb);
     ctx.stroke();
     return true;
@@ -63,30 +70,32 @@
 
   /* Draw a ribbon up to progress p (0..1). Strands near the edges lag slightly,
      so the forming end is a soft curved front rather than a straight cut. */
-  function drawPartial(ctx, rib, p, stagger) {
+  function drawPartial(ctx, rib, p, stagger, from) {
     const st = stagger == null ? .16 : stagger;
     ctx.lineWidth = rib.lw;
     for (const s of rib.strands) {
-      const h = Math.max(0, Math.min(1, p * (1 + st) - st * Math.abs(s.o) * 2));
-      if (h <= 0) continue;
+      const lag = st * Math.abs(s.o) * 2;
+      const h = Math.max(0, Math.min(1, p * (1 + st) - lag));
+      const h0 = from ? Math.max(0, Math.min(1, from * (1 + st) - lag)) : 0;
+      if (h <= h0) continue;
       ctx.strokeStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${s.a})`;
-      strokeRange(ctx, s, 0, (s.m - 1) * h);
+      strokeRange(ctx, s, (s.m - 1) * h0, (s.m - 1) * h);
     }
   }
 
   /* A soft pulse of light centred at u (0..1 along the ribbon). */
-  function drawGlow(ctx, rib, u, halfw, strength, step) {
-    const K = 7;
+  function drawGlow(ctx, rib, u, halfw, strength, step, bb) {
+    const K = 9;
     ctx.lineWidth = rib.lw * 1.35;
     for (let n = 0; n < rib.strands.length; n += step) {
       const s = rib.strands[n], L = s.m - 1, c = u * L, hw = halfw * L;
-      const bright = s.c.map(v => Math.round(v + (255 - v) * .18));
+      const bright = s.b || (s.b = s.c.map(v => Math.round(v + (255 - v) * .18)));
       for (let j = 0; j < K; j++) {
         const f0 = -1 + 2 * j / K, f1 = -1 + 2 * (j + 1) / K, mid = (f0 + f1) / 2;
         const al = Math.min(1, s.a * rib.glowGain) * Math.exp(-mid * mid * 3.2) * strength;
         if (al < .01) continue;
         ctx.strokeStyle = `rgba(${bright[0]},${bright[1]},${bright[2]},${al})`;
-        strokeRange(ctx, s, c + f0 * hw, c + f1 * hw);
+        strokeRange(ctx, s, c + f0 * hw, c + f1 * hw, bb);
       }
     }
   }
@@ -104,14 +113,28 @@
       new IntersectionObserver(es => { this.visible = es[0].isIntersecting; }, { rootMargin: '100px' }).observe(host);
     }
     _mk(cls) { const c = document.createElement('canvas'); c.className = cls; c.setAttribute('aria-hidden', 'true'); this.host.appendChild(c); return c; }
-    _fit(c) {
-      c.width = Math.max(1, Math.round(this.W * DPR)); c.height = Math.max(1, Math.round(this.H * DPR));
-      const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return x;
+    _fit(c, d) {
+      d = d || DPR;
+      c.width = Math.max(1, Math.round(this.W * d)); c.height = Math.max(1, Math.round(this.H * d));
+      const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return x;
     }
     resize() {
       this.W = this.host.clientWidth; this.H = this.host.clientHeight;
       this.ctx = this._fit(this.base);
-      if (this.core) { this.cctx = this._fit(this.core); this.hctx = this._fit(this.halo); }
+      if (this.core) {
+        /* the moving glow is soft, so it doesn't need retina resolution: a quarter of the pixels to repaint */
+        this.cd = this.o.glow.crisp ? DPR : 1;
+        this.cctx = this._fit(this.core, this.cd);
+        /* The halo is drawn at a fraction of the size and stretched by the browser, which is what
+           softens it. That is far cheaper than a CSS blur filter recomputed on every frame. */
+        const r = this.o.glow.halo || 10;
+        this.hs = 1 / Math.max(1, Math.min(6, r / 2));
+        this.halo.width = Math.max(1, Math.ceil(this.W * this.hs)); this.halo.height = Math.max(1, Math.ceil(this.H * this.hs));
+        this.hctx = this.halo.getContext('2d');
+        this.hctx.setTransform(this.hs, 0, 0, this.hs, 0, 0);
+        if (CANVAS_FILTER) this.hctx.filter = `blur(${(r * this.hs * .7).toFixed(2)}px)`;
+        this.dirty = null;
+      }
       this.ribs = this.o.make(this.W, this.H);
       this.pulses = this.ribs.map((r, i) => ({ u: -1, wait: 600 + i * 900 + Math.random() * 1200 }));
       this.render(this.p);
@@ -124,14 +147,24 @@
       this.ribs.forEach(r => drawPartial(x, r, p, this.o.stagger));
       x.globalCompositeOperation = 'source-over';
     }
+    /* Only the newly formed stretch of each strand is drawn each frame, not the whole ribbon. */
+    advance(p) {
+      const from = this.p; if (p <= from) return;
+      this.p = p;
+      const x = this.ctx;
+      x.globalCompositeOperation = this.o.composite || 'source-over';
+      this.ribs.forEach(r => drawPartial(x, r, p, this.o.stagger, from));
+      x.globalCompositeOperation = 'source-over';
+    }
     drawIn(duration, delay) {
       if (REDUCED) { this.render(1); return Promise.resolve(); }
       return new Promise(res => {
         setTimeout(() => {
+          if (this.p > 0) this.render(0);
           const t0 = performance.now();
           const f = now => {
             const k = Math.min(1, (now - t0) / duration);
-            this.render(ease(k));
+            this.advance(ease(k));
             if (k < 1) requestAnimationFrame(f); else res();
           };
           requestAnimationFrame(f);
@@ -145,19 +178,37 @@
       const tick = now => {
         const dt = Math.min(64, now - last); last = now;
         if (this.visible && !document.hidden) {
-          const c = this.cctx; c.clearRect(0, 0, this.W, this.H);
-          c.globalCompositeOperation = g.composite || 'source-over';
-          this.ribs.forEach((r, i) => {
-            const P = this.pulses[i];
-            if (P.wait > 0) { P.wait -= dt; return; }
-            P.u += dt / (g.duration || 6500);
-            const u = -0.12 + P.u * 1.24;
-            const flicker = .86 + .14 * Math.sin(now / 140 + i) * Math.sin(now / 370 + i * 2);
-            drawGlow(c, r, u, g.halfWidth || .07, (g.strength || 1) * flicker, g.step || 2);
-            if (P.u >= 1) { P.u = 0; P.wait = (g.gapMin || 2200) + Math.random() * (g.gapRand || 3800); }
-          });
-          c.globalCompositeOperation = 'source-over';
-          const h = this.hctx; h.clearRect(0, 0, this.W, this.H); h.drawImage(this.core, 0, 0, this.W, this.H);
+          const c = this.cctx, bb = [1e9, 1e9, -1e9, -1e9];
+          let any = false;
+          this.pulses.forEach(P => { if (P.wait > 0) P.wait -= dt; else any = true; });
+          if (any || this.dirty) {
+            // clear only what the last frame drew
+            const d = this.dirty;
+            if (d) c.clearRect(d[0], d[1], d[2] - d[0], d[3] - d[1]);
+            c.globalCompositeOperation = g.composite || 'source-over';
+            this.ribs.forEach((r, i) => {
+              const P = this.pulses[i];
+              if (P.wait > 0) return;
+              P.u += dt / (g.duration || 6500);
+              const u = -0.12 + P.u * 1.24;
+              const flicker = .86 + .14 * Math.sin(now / 140 + i) * Math.sin(now / 370 + i * 2);
+              drawGlow(c, r, u, g.halfWidth || .07, (g.strength || 1) * flicker, g.step || 2, bb);
+              if (P.u >= 1) { P.u = 0; P.wait = (g.gapMin || 2200) + Math.random() * (g.gapRand || 3800); }
+            });
+            c.globalCompositeOperation = 'source-over';
+            const pad = 4, nd = bb[2] > bb[0] ? [bb[0] - pad, bb[1] - pad, bb[2] + pad, bb[3] + pad] : null;
+            // refresh the matching part of the halo
+            const u2 = d && nd ? [Math.min(d[0], nd[0]), Math.min(d[1], nd[1]), Math.max(d[2], nd[2]), Math.max(d[3], nd[3])] : (d || nd);
+            if (u2) {
+              const hp = (g.halo || 10) * 2.5, h = this.hctx;
+              const x0 = Math.max(0, u2[0] - hp), y0 = Math.max(0, u2[1] - hp), x1 = Math.min(this.W, u2[2] + hp), y1 = Math.min(this.H, u2[3] + hp);
+              if (x1 > x0 && y1 > y0) {
+                const f = h.filter; h.filter = 'none'; h.clearRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4); h.filter = f;
+                const cd = this.cd; h.drawImage(this.core, x0 * cd, y0 * cd, (x1 - x0) * cd, (y1 - y0) * cd, x0, y0, x1 - x0, y1 - y0);
+              }
+            }
+            this.dirty = nd;
+          }
         }
         requestAnimationFrame(tick);
       };
