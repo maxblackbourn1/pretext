@@ -1,5 +1,7 @@
 # Pretext
 
+Live at **https://www.pretextwriting.com**.
+
 A free, remote winter writing sprint for people who take AI risk seriously, running from 21 December 2026 to 17 January 2027.
 
 This repository is the whole website. It is plain HTML, CSS and JavaScript with no build step, so GitHub Pages can serve it as it is.
