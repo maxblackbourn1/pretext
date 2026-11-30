@@ -69,6 +69,14 @@
       pts: [[-40, H * .55], [W * .18, H * .05], [W * .32, H * .95], [W * .5, H * .5], [0, 0], [W * .82, H * .95], [W + 40, H * .45]],
       tx: [0, 30, -30, 20, 0, -20, 0], ty: [10, -110, 130, -70, 0, 120, -10] })]
   });
+  // a warmer mirror of the lower divider, opening the "who it's for" band
+  const divider2 = new R.Scene($('#divider2Art'), {
+    composite: 'multiply',
+    glow: { duration: 6500, halfWidth: .06, strength: 1, step: 2, gapMin: 2500, gapRand: 4000 },
+    make: (W, H) => [R.bezierRibbon({ n: 160, alpha: W < 900 ? .38 : .48, w: .75, colors: ['#ffb35c', '#ff6b4a', '#d6337f', '#a12d79', '#5a1f6e'], join: 1,
+      pts: [[W + 40, H * .55], [W * .82, H * .05], [W * .68, H * .95], [W * .5, H * .5], [0, 0], [W * .18, H * .95], [-40, H * .45]],
+      tx: [0, -30, 30, -20, 0, 20, 0], ty: [10, -110, 130, -70, 0, 120, -10] })]
+  });
   const footer = new R.Scene($('#footArt'), {
     composite: 'screen',
     glow: { halo: 12, composite: 'lighter', duration: 7000, halfWidth: .08, strength: .9, step: 3, gapMin: 1500, gapRand: 3000 },
@@ -76,7 +84,7 @@
       pts: W < 900 ? [[W * .7, H + 40], [W * .76, H * .7], [W * .9, H * .98], [W * .92, H * .6], [W * .94, H * .25], [W * 1.04, H * .35], [W + 60, -40]] : [[W * .45, H + 40], [W * .55, H * .55], [W * .78, H * .95], [W * .82, H * .45], [W * .86, H * .05], [W * 1.02, H * .25], [W + 60, -40]],
       tx: W < 900 ? [0, 50, -60, 40, -30, 20, 0] : [0, 120, -140, 80, -60, 40, 0], ty: [0, -200, 180, -120, 160, -80, 0] })]
   });
-  [[divider, $('#divider'), 2200], [footer, $('#footer'), 2600]].forEach(([scene, el, dur]) => {
+  [[divider2, $('#divider2'), 2200], [divider, $('#divider'), 2200], [footer, $('#footer'), 2600]].forEach(([scene, el, dur]) => {
     const io = new IntersectionObserver(es => {
       if (es[0].isIntersecting) { io.disconnect(); scene.drawIn(dur, 150).then(() => scene.startGlow()); }
     }, { threshold: .25 });
