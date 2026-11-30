@@ -2,7 +2,7 @@
    (see README.md). Leave a value empty and the site simply hides whatever depends on it. */
 window.PRETEXT = {
   // Where the site lives once published, e.g. "https://pretext.blog" or "https://yourname.github.io/pretext"
-  SITE_URL: "",
+  SITE_URL: "https://maxblackbourn1.github.io/pretext",
 
   // Programme dates (local dates, YYYY-MM-DD)
   START_DATE: "2026-12-21",

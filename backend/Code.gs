@@ -32,7 +32,7 @@ const CONFIG = {
   WORD_CAP_PER_PIECE: 5000,        // Max words one piece adds to the word totals.
   LONG_PIECE_WORDS: 2000,          // A piece this long counts as two.
   ORGANISER_EMAIL: '',             // Gets a copy of each new sign-up if filled in.
-  WEBSITE_URL: '',                 // Once the site is live, e.g. https://pretext.blog
+  WEBSITE_URL: 'https://maxblackbourn1.github.io/pretext',               // Once the site is live, e.g. https://pretext.blog
   SLACK_INVITE_URL: '',            // Optional. Included in the welcome email.
   SEND_WELCOME_EMAIL: true,        // Emails each signer the check-in link straight away.
   SLACK_WEBHOOK_URL: '',           // Optional. Slack incoming-webhook URL for reminders.
