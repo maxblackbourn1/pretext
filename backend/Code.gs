@@ -167,9 +167,9 @@ function welcome_(d) {
       '',
       'Your pact is signed. Pretext runs from 21 December to 17 January.',
       '',
-      'Your bar: floor ' + d.floor + ', target ' + d.target + ', stretch ' + d.stretch + ' pieces a week.',
+      'Your bar: floor ' + d.floor + ', target ' + d.target + ', stretch ' + d.stretch + ' posts a week.',
       '',
-      'The one rule: check in every day, with a link to what you published or a short note on how it went. Rest days count if you say so.',
+      'The one rule: check in every day, with a link to what you published or 50 or more words on how the day went. A day off counts as long as you say so in your check-in.',
       'Bookmark your check-in form: ' + checkinUrl,
     ];
     if (CONFIG.SLACK_INVITE_URL) lines.push('', 'Join the Slack: ' + CONFIG.SLACK_INVITE_URL);

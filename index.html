@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pretext: upskill through writing</title>
-<meta name="description" content="A free, fully remote winter writing sprint for people who take AI risk seriously. Publish (almost) every day from 21 December to 17 January, with a pod that keeps you honest.">
+<meta name="description" content="A free, remote writing sprint for people who take AI risk seriously. Four weeks, 21 December to 17 January, each working towards a weekly goal they set themselves.">
 <meta property="og:title" content="Pretext: upskill through writing">
 <meta property="og:description" content="A free, remote winter writing sprint for people who take AI risk seriously. 21 December to 17 January.">
 <meta property="og:image" content="https://www.pretextwriting.com/img/og.png">
@@ -15,8 +15,8 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=2">
-<link rel="stylesheet" href="css/home.css?v=2">
+<link rel="stylesheet" href="css/site.css?v=3">
+<link rel="stylesheet" href="css/home.css?v=3">
 <script>
   // Decide before first paint whether the opening animation plays (once per visit, never with reduced motion).
   (function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,s=false;
@@ -46,7 +46,7 @@
 
 <nav class="nav" id="nav"><div class="wrap">
   <a class="logo" href="./" aria-label="Pretext home"><span class="word" id="logoWord">pretext</span><span class="lr" aria-hidden="true"></span></a>
-  <div class="links"><a href="#why">Why now</a><a href="#how">How it works</a><a href="#topics">What to write</a><a href="#questions">Questions</a></div>
+  <div class="links"><a href="#why">Why now</a><a href="#how">How it works</a><a href="#questions">Questions</a></div>
   <a class="btn" href="pact.html">Sign the pact</a>
 </div></nav>
 
@@ -55,94 +55,88 @@
   <div class="wrap">
     <div class="eyebrow" data-hero style="--d:0"><i></i>A winter writing sprint for people who take AI risk seriously</div>
     <h1 data-hero style="--d:1">Upskill through <em>writing.</em></h1>
-    <p class="lede" data-hero style="--d:2">You finished the fellowship. You have takes on alignment, governance and how this all goes. The fastest way to sharpen them is to write in public, (almost) every day from 21 December to 17 January.</p>
+    <p class="lede" data-hero style="--d:2">AI timelines may be short, and most of us could be contributing more than we are, whether we've just finished an intro course or have been working on this for years. Pretext is four weeks of writing alongside other people who are trying to get better at thinking about AI safety, each working towards a weekly goal they set themselves.</p>
     <div class="actions" data-hero style="--d:3"><a class="btn lg" href="pact.html">Sign the pact</a><a class="btn lg ghost" href="#how">How it works</a></div>
     <p class="meta" data-hero style="--d:4">Free, fully remote and open to everyone. Inspired by Inkhaven, not affiliated.<span data-live-show hidden><br><b data-live="count"></b> <span data-live="count-label">people have</span> signed the pact so far.</span></p>
   </div>
 </header>
 
 <div class="facts"><div class="wrap">
-  <div class="fact" data-reveal style="--d:0"><b>21 Dec to 17 Jan</b><span>four weeks over the winter break</span></div>
-  <div class="fact" data-reveal style="--d:1"><b>Free</b><span>no application, everyone is in</span></div>
+  <div class="fact" data-reveal style="--d:0"><b>21 Dec to 17 Jan</b><span>four weeks over winter</span></div>
+  <div class="fact" data-reveal style="--d:1"><b>Free and open</b><span>no application, anyone can join</span></div>
   <div class="fact" data-reveal style="--d:2"><b>Your own bar</b><span>a floor, a target and a stretch</span></div>
-  <div class="fact" data-reveal style="--d:3"><b>Pods of four</b><span>formed after the first week</span></div>
+  <div class="fact" data-reveal style="--d:3"><b>Kept honest</b><span>a 30-second daily check-in, then a pod of four from week two</span></div>
 </div></div>
 
 <section id="why"><div class="wrap">
-  <div class="sh"><h2 data-reveal>Why write <em>now</em></h2><p data-reveal style="--d:1">The past looks narrow in hindsight. From here, the range of outcomes is enormous, and the field needs more people who can think about it clearly in public.</p></div>
-  <div class="futures" id="futures" role="img" aria-label="A ribbon representing the past narrows to a single point labelled now, then fans out widely into futures ranging from ones that go very well, through everything in between, to catastrophe.">
+  <div class="sh"><h2 data-reveal>Why write <em>now?</em></h2><p data-reveal style="--d:1">The range of plausible outcomes over the next few years is very wide. If you take the risks seriously, getting better at this now matters more than getting better at it later.</p></div>
+  <div class="futures" id="futures" role="img" aria-label="A ribbon representing the past narrows to a single point labelled now, then fans out widely into possible futures, from flourishing, through everything in between, to catastrophe.">
     <canvas></canvas>
     <ul class="legend">
-      <li style="color:#b05c24">It goes very well</li>
-      <li style="color:#5b3a8f">Everything in between<span>and everything we can still affect</span></li>
+      <li style="color:#b05c24">Flourishing</li>
+      <li style="color:#5b3a8f">Everything in between</li>
       <li style="color:#7a1020">Catastrophe</li>
     </ul>
   </div>
+  <p class="caption" data-reveal>Upskilling quickly puts you in a better position to help move things towards the better end of that range.</p>
   <div class="why">
     <div class="body">
-      <p data-reveal><b>Writing is how you find your cruxes.</b> You think you believe something about deceptive alignment or compute thresholds until you try to explain it in 800 words. The gaps you find are the most useful thing you'll learn all winter.<sup>1</sup></p>
-      <p data-reveal><b>The field is short on clear public thinkers.</b> Organisations, funders and hiring managers read people's blogs. A month of public work says more about how you reason than any application essay.<sup>2</sup></p>
-      <p data-reveal><b>There may not be much time.</b> If timelines are short, the best moment to start learning in public is this break, not after graduation. Daily posting is the fastest way we know to get good.<sup>3</sup></p>
+      <p data-reveal><b>Writing is synthesis.</b> Reading about AI safety tends not to stick unless you do something with it, and it rarely leaves you with views you could defend. Writing forces you to work out what you actually think.</p>
+      <p data-reveal><b>Public writing is a strong signal.</b> When <a href="https://80000hours.substack.com/p/what-38-ai-safety-hiring-managers" target="_blank" rel="noopener">80,000 Hours surveyed hiring managers</a> at AI safety organisations, they strongly emphasised being public with your work, including writing blogs, posts and comments.</p>
+      <p data-reveal><b>There may not be much time.</b> If timelines are short, the window in which you can do useful work is short too, and every month spent getting up to speed is a month taken out of it.</p>
+      <p data-reveal><b>Writing makes you read.</b> Committing to write tends to mean committing to read. You'll probably find yourself reading far more than you would without a post due.</p>
     </div>
-    <div class="notes" data-stagger>
-      <div data-reveal><b>1</b><em>Epistemic status of this page:</em> fairly confident. Most of us only discovered what we believed by writing it badly first.</div>
-      <div data-reveal><b>2</b>Crosspost your best pieces to LessWrong or the EA Forum. Your pod will tell you which ones are ready.</div>
-      <div data-reveal><b>3</b>Scott Alexander has said that new writers who blog every day almost always end up getting good. Inkhaven was built on that bet.</div>
-    </div>
+    <aside class="notes" data-stagger>
+      <div data-reveal><h4>If you're a student</h4>This falls over your winter break. If you were planning to spend some of that time on AI safety anyway, doing it with a group that expects to hear from you each day makes it much more likely to happen.</div>
+      <div data-reveal><h4>If you're working</h4>The same applies on a smaller scale. One post a week is a perfectly reasonable floor.</div>
+      <figure class="note" data-reveal><blockquote>I'm running this because every break I plan to use the time well, and every break the lack of structure gets the better of me. I end up more tired and less productive than during term. I suspect plenty of people are in the same position, and that a small amount of structure fixes most of it.</blockquote><figcaption>Max, who is writing too</figcaption></figure>
+    </aside>
   </div>
 </div></section>
 
 <section id="how"><div class="wrap">
-  <div class="sh"><h2 data-reveal>How it <em>works</em></h2><p data-reveal style="--d:1">One rule, three numbers and a few people who notice. Everything else is optional.</p></div>
+  <div class="sh"><h2 data-reveal>How it <em>works</em></h2><p data-reveal style="--d:1">There is one requirement. Everything else is there to help you keep it, and you can use as much or as little of it as you like.</p></div>
   <div class="steps" data-stagger>
-    <div class="step" data-reveal><div class="n">i.</div><h3>Set your three bars</h3><p>A stretch goal, a coin-flip target and a floor you'll hit even on a bad week. Missing your target is normal; only missing your floor should sting.</p></div>
-    <div class="step" data-reveal><div class="n">ii.</div><h3>Check in daily</h3><p>Share a link, or fifty words on what you worked on. Days off for family, travel or illness count when you say so. Vanishing is the only way to fall off.</p></div>
-    <div class="step" data-reveal><div class="n">iii.</div><h3>Find your pod</h3><p>After the first week, everyone who showed up forms pods of four, with Monday goals, a daily nudge and a buddy who reads you first.</p></div>
-    <div class="step" data-reveal><div class="n">iv.</div><h3>Read each other</h3><p>Five thoughtful comments a week earns the commenter badge. Real disagreements and questions, not applause.</p></div>
+    <div class="step" data-reveal><div class="n">i.</div><h3>Set your three weekly bars</h3><p>Three weekly goals, counted in posts: a stretch you'd be very proud to hit, a target you're about 70% confident in, and a floor you'll manage even in a bad week.</p></div>
+    <div class="step" data-reveal><div class="n">ii.</div><h3>Check in every day</h3><p>Share a link to what you published, or write 50 or more words on how the day went. A day off, or a day without progress, is fine as long as you say so in your check-in.</p></div>
+    <div class="step" data-reveal><div class="n">iii.</div><h3>Find your pod</h3><p>Check in on at least five of the first seven days and you'll join a pod of four from week two. Pods post weekly goals, share progress and swap feedback, and each person gets a buddy who reads their work first.</p></div>
+  </div>
+  <div class="one-rule" data-reveal>
+    <div class="label">The one rule</div>
+    <p>The only requirement is a daily check-in: a link to something you published, or a few sentences on how the day went, by midnight your time with twelve hours of grace. Missing a day doesn't remove you from the programme. Missing two in a week means you'll sit out of your pod until you're back.</p>
   </div>
   <div class="tiers" data-stagger>
-    <div class="tier" data-reveal><small>Stretch, for example</small><b>Five a week</b><p>The version of you that has a very good December.</p></div>
-    <div class="tier" data-reveal><small>Target, for example</small><b>Three a week</b><p>Even odds. Missing it is completely fine.</p></div>
-    <div class="tier" data-reveal><small>Floor, for example</small><b>One a week</b><p>What you'll still do on a bad week, so you can be proud of yourself.</p></div>
+    <div class="tier" data-reveal><small>Stretch, for example</small><b>Five posts a week</b><p>A week you'd be very proud of.</p></div>
+    <div class="tier" data-reveal><small>Target, for example</small><b>Three posts a week</b><p>About 70% likely. Missing it now and then is normal.</p></div>
+    <div class="tier" data-reveal><small>Floor, for example</small><b>One post a week</b><p>What you'll manage even in a bad week.</p></div>
   </div>
   <ul class="rules" data-stagger>
-    <li data-reveal><b>A piece</b> is 500 or more words, published somewhere public: Substack, a personal blog, LessWrong, the EA Forum. Pseudonyms are fine.</li>
-    <li data-reveal><b>Long work counts.</b> A piece of 2,000 or more words counts as two, and progress on a long paper keeps you checked in until it ships.</li>
-    <li data-reveal><b>Write it yourself.</b> No AI-written main text. AI for research, feedback or editing suggestions is fine.</li>
-    <li data-reveal><b>Check in by midnight your time,</b> with twelve hours of grace. Pods reshuffle every Monday, so you can always get back in.</li>
+    <li data-reveal><b>A post</b> is 500 or more words, published somewhere public: Substack, a personal blog, LessWrong, the EA Forum. Pseudonyms are fine.</li>
+    <li data-reveal><b>Long work counts.</b> A post of 2,000 or more words counts as two, and progress on a long piece keeps you checked in until it's published.</li>
+    <li data-reveal><b>Write it yourself.</b> No AI-written main text. Using AI for research, feedback or editing suggestions is fine.</li>
+    <li data-reveal><b>Going public is optional.</b> If you choose to be listed, your name, streak and latest posts appear on this site, and plenty of people find a small public record is what keeps them going. If you'd rather not, you still count towards the totals.</li>
   </ul>
 </div></section>
 
 <div class="divider" id="divider" aria-hidden="true"><div class="rb-host" id="dividerArt"><canvas class="rb-base"></canvas></div></div>
 
-<section id="topics" style="padding-top:40px"><div class="wrap">
-  <div class="sh"><h2 data-reveal>Write about <em>how this goes</em></h2><p data-reveal style="--d:1">Technical, governance, strategy or fiction. If it bears on whether the transition to advanced AI goes well, it belongs here. Beginners especially welcome.</p></div>
-  <div class="topics" data-stagger>
-    <div class="topic" data-reveal><i style="background:#4b2bd1"></i><h3>Alignment and control</h3><p>Deception, scheming, oversight, evals and interpretability, in your own words.</p><q>Write down your threat model. Then attack it.</q><small>A prompt for day one</small></div>
-    <div class="topic" data-reveal><i style="background:#0f9b8e"></i><h3>Governance</h3><p>Compute, export controls, lab policies, treaties and the institutions we'll need.</p><q>Which single policy would you bet the most on, and why?</q><small>A prompt for day two</small></div>
-    <div class="topic" data-reveal><i style="background:#ff6b4a"></i><h3>Timelines and takeoff</h3><p>Forecasts, scaling, and what you'd need to see to update.</p><q>What observation next year would most change your timelines?</q><small>A prompt for day three</small></div>
-    <div class="topic" data-reveal><i style="background:#d6337f"></i><h3>Scenarios and fiction</h3><p>Concrete stories of how things go well, badly or weirdly.</p><q>Write the first week after a lab announces it has lost control.</q><small>A prompt for day four</small></div>
-    <div class="topic" data-reveal><i style="background:#2b59ff"></i><h3>Distillations</h3><p>Make a hard paper or a long debate legible to the next cohort.</p><q>Distil a post you had to read three times.</q><small>A prompt for day five</small></div>
-    <div class="topic" data-reveal><i style="background:#5a1f6e"></i><h3>Cruxes and updates</h3><p>Where you disagree with people you respect, and what would change your mind.</p><q>Steelman the person you think is most wrong about AI risk.</q><small>A prompt for day six</small></div>
-  </div>
-</div></section>
-
 <section id="signed" hidden><div class="wrap">
-  <div class="sh"><h2 data-reveal>Signed <em>so far</em></h2><p data-reveal style="--d:1">Everyone who chose to be listed publicly. Join them, and your name goes here too.</p></div>
+  <div class="sh"><h2 data-reveal>Signed <em>so far</em></h2><p data-reveal style="--d:1">Everyone who chose to be listed publicly, with their streak and latest post once writing begins.</p></div>
   <ul class="signers" id="signers"></ul>
 </div></section>
 
 <section id="questions"><div class="wrap">
   <div class="sh"><h2 data-reveal>Questions</h2><p data-reveal style="--d:1">Anything else, just ask.</p></div>
   <div class="faq" data-stagger>
-    <details data-reveal><summary>Who is this for?</summary><p>Anyone who wants to write more over winter break, especially people who've done an intro fellowship in AI safety or governance and want to build context and a public body of work fast.</p></details>
-    <details data-reveal><summary>What does it cost? What do I get?</summary><p>Nothing and nothing, except a month of writing you wouldn't otherwise have done, peers who read it, and a habit. There's no selection, certificate or stipend.</p></details>
-    <details data-reveal><summary>I'll be away for Christmas, or I might get ill.</summary><p>Check in with a short note saying you're resting and you're fine. Rest is allowed; vanishing isn't. That's the whole point of the daily check-in.</p></details>
-    <details data-reveal><summary>I don't have a blog.</summary><p>A free Substack takes five minutes. You can sign the pact now and add your blog link before 21 December.</p></details>
-    <details data-reveal><summary>How do pods work?</summary><p>After the first week, everyone who has been checking in is grouped into pods of four by target and timezone. Pods post Monday goals, answer a daily nudge, and each person gets a buddy who reads their work first. Pods reshuffle every Monday.</p></details>
-    <details data-reveal><summary>Can I join late?</summary><p>Yes. Sign the pact any time. Check in on three days in a week and you'll be placed in a pod at the next Monday reshuffle.</p></details>
-    <details data-reveal><summary>What happens after I sign?</summary><p>Before 21 December you'll get the daily check-in link and an invite to the group's Slack. On day one, you start writing.</p></details>
-    <details data-reveal><summary>Who runs this?</summary><p id="whoRuns">A few students in the AI safety community who want to write this winter too. It's inspired by Lightcone's Inkhaven residency, and not affiliated with it.</p></details>
+    <details data-reveal><summary>Who is this for?</summary><p>Anyone who wants to write more over winter about AI safety or how the transition to advanced AI goes, from people who have just finished an intro course to people already working in the field.</p></details>
+    <details data-reveal><summary>What should I write about?</summary><p>Anything that bears on how the transition to advanced AI goes: technical work, governance, strategy, forecasting, distillations of things you've read, or fiction. Working out what you want to write about is part of the exercise, so we don't hand out prompts.</p></details>
+    <details data-reveal><summary>What does it cost? What do I get?</summary><p>It costs nothing. What you get is a month of writing you probably wouldn't otherwise have done, people who read it, and the habit. There's no selection, certificate or stipend.</p></details>
+    <details data-reveal><summary>I'll be away for Christmas, or I might get ill.</summary><p>Check in with a short note saying you're off. Christmas Day counts if you check in to say so. Missing a single day doesn't remove you from the programme.</p></details>
+    <details data-reveal><summary>I don't have a blog.</summary><p>A free Substack takes a few minutes to set up. You can sign the pact now and add your blog link before 21 December.</p></details>
+    <details data-reveal><summary>How do pods work?</summary><p>If you check in on at least five of the first seven days, you'll be grouped into a pod of four by target and timezone from week two. Pods post weekly goals, share progress and swap feedback, and each person gets a buddy who reads their work first. Miss two check-ins in a week and you'll sit out of your pod until you're back. Pods are reshuffled every Monday.</p></details>
+    <details data-reveal><summary>Can I join late?</summary><p>Yes. Sign the pact at any point. Once you've checked in on at least three days in a week, you'll be placed in a pod at the next Monday reshuffle.</p></details>
+    <details data-reveal><summary>What happens after I sign?</summary><p>You'll get an email straight away with your goals and the link to the daily check-in. On 21 December, you start writing.</p></details>
+    <details data-reveal><summary>Who runs this?</summary><p id="whoRuns">Max Blackbourn, a student in the AI safety community who is doing the sprint too. It's inspired by Lightcone's Inkhaven residency, and not affiliated with it.</p></details>
   </div>
 </div></section>
 
@@ -150,17 +144,17 @@
   <div class="rb-host" id="footArt"><canvas class="rb-base"></canvas></div>
   <div class="wrap">
     <h2 data-reveal>Get good, <em>in public.</em></h2>
-    <p data-reveal style="--d:1">Sign the pact in about a minute and start before the solstice.</p>
+    <p data-reveal style="--d:1">Signing takes about a minute. Writing starts on 21 December.</p>
     <a class="btn lg" href="pact.html" data-reveal style="--d:2">Sign the pact</a>
   </div>
   <div class="fine"><span>Pretext, winter run 2026</span><span id="contact"></span></div>
 </footer>
 
-<script src="js/config.js?v=2"></script>
-<script src="js/ribbons.js?v=2"></script>
-<script src="js/brand.js?v=2"></script>
-<script src="js/futures.js?v=2"></script>
-<script src="js/live.js?v=2"></script>
-<script src="js/home.js?v=2"></script>
+<script src="js/config.js?v=3"></script>
+<script src="js/ribbons.js?v=3"></script>
+<script src="js/brand.js?v=3"></script>
+<script src="js/futures.js?v=3"></script>
+<script src="js/live.js?v=3"></script>
+<script src="js/home.js?v=3"></script>
 </body>
 </html>

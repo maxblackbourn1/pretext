@@ -59,7 +59,8 @@
       x.setLineDash([2, 5]); x.beginPath(); x.moveTo(XN, BOT + 26); x.lineTo(R, BOT + 26); x.stroke(); x.setLineDash([]);
       x.font = '500 13px Manrope'; x.textAlign = 'center';
       for (let y = Y0; y <= YN; y += wide ? 2 : 5) { const px = L + (XN - L) * (y - Y0) / (YN - Y0); x.fillStyle = `rgba(138,132,144,${px <= markerX + 1 ? 1 : 0})`; x.fillText(y, px, BOT + 48); }
-      x.fillStyle = `rgba(138,132,144,${pFan})`; x.fillText('?', R - 6, BOT + 48);
+      const qx = XN + (XN - L) * 2 / (YN - Y0);
+      x.fillStyle = `rgba(138,132,144,${pFan})`; x.font = '600 15px Manrope'; x.fillText('?', qx, BOT + 48); x.font = '500 13px Manrope';
       // past ribbon up to the marker
       x.lineWidth = .8;
       for (let i = 0; i < N; i++) {
@@ -100,10 +101,9 @@
       // labels
       if (pLab > 0 && wide) {
         const lx = XF + 18; x.textAlign = 'left'; x.font = 'italic 400 25px Instrument';
-        x.fillStyle = `rgba(176,92,36,${pLab})`; x.fillText('It goes very well', lx, TOP + 24);
+        x.fillStyle = `rgba(176,92,36,${pLab})`; x.fillText('Flourishing', lx, TOP + 24);
         x.fillStyle = `rgba(91,58,143,${pLab})`; x.fillText('Everything in between', lx, MID + 8);
         x.fillStyle = `rgba(122,16,32,${pLab})`; x.fillText('Catastrophe', lx, BOT - 8);
-        x.font = '500 13px Manrope'; x.fillStyle = `rgba(138,132,144,${pLab})`; x.fillText('and everything we can still affect', lx, MID + 32);
       }
       if (pLab > 0) this.host.classList.add('labelled');
     }
@@ -126,12 +126,14 @@
         if (ms < T_END) { this.draw(ms); requestAnimationFrame(f); return; }
         if (!this.cache) this.cacheFinal();
         if (this.visible && !document.hidden) {
-          // repaint only the small square around the pulsing ring
-          const x = this.x, cx = this.g.XN, cy = this.pastY(this.g.N / 2, cx), r = 32, DPRF = this.canvas.width / this.W;
-          x.save(); x.beginPath(); x.rect(cx - r, cy - r, 2 * r, 2 * r); x.clip();
-          x.clearRect(cx - r, cy - r, 2 * r, 2 * r);
-          x.drawImage(this.cache, (cx - r) * DPRF, (cy - r) * DPRF, 2 * r * DPRF, 2 * r * DPRF, cx - r, cy - r, 2 * r, 2 * r);
-          this.ring(ms); x.restore();
+          // repaint only the small square around the pulsing ring, snapped to whole device pixels
+          // so its edges never show as hairline seams in the ribbon
+          const x = this.x, cx = this.g.XN, cy = this.pastY(this.g.N / 2, cx), r = 32, D = this.canvas.width / this.W;
+          const x0 = Math.floor((cx - r) * D), y0 = Math.floor((cy - r) * D), sz = Math.ceil(2 * r * D);
+          x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
+          x.drawImage(this.cache, x0, y0, sz, sz, x0, y0, sz, sz);
+          x.restore();
+          x.save(); x.beginPath(); x.rect(x0 / D, y0 / D, sz / D, sz / D); x.clip(); this.ring(ms); x.restore();
         }
         requestAnimationFrame(f);
       };

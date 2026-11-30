@@ -55,7 +55,7 @@ body.ready [data-hero]{opacity:1;transform:none}
 .fact{padding:32px 0 28px 32px;border-left:1px solid var(--line)}
 .fact:first-child{border-left:0;padding-left:0}
 .fact b{display:block;font:400 40px/1.05 var(--serif);letter-spacing:-.5px}
-.fact span{display:block;margin-top:10px;font-size:14px;color:var(--mute);font-weight:500}
+.fact span{display:block;margin-top:10px;font-size:14px;color:var(--mute);font-weight:500;padding-right:18px;line-height:1.45}
 
 /* ---------- sections ---------- */
 section{padding:140px 0 0}
@@ -70,7 +70,9 @@ h2 em{font:italic 400 72px var(--serif);letter-spacing:-1px;color:var(--plum)}
 .futures .legend{display:none;list-style:none;padding:0;margin-top:18px;font:italic 400 21px/1.5 var(--serif);opacity:0;transition:opacity 1s}
 .futures.labelled .legend{opacity:1}
 .legend li span{display:block;font:500 13px var(--sans);font-style:normal;color:var(--mute)}
-.why{display:grid;grid-template-columns:1fr 300px;gap:64px}
+.why{display:grid;grid-template-columns:1fr 340px;gap:64px}
+.caption{margin:18px 0 64px;font:italic 400 22px/1.45 var(--serif);color:var(--ink2);max-width:640px}
+.why .body a{color:var(--plum);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .why .body p{font-size:20px;line-height:1.65;color:var(--ink2);margin-bottom:26px;font-weight:500}
 .why .body p b{color:var(--ink);font-weight:700}
 .why sup{font:600 12px var(--sans);color:var(--plum);margin-left:2px}
@@ -78,14 +80,22 @@ h2 em{font:italic 400 72px var(--serif);letter-spacing:-1px;color:var(--plum)}
 .notes div{font-size:14px;line-height:1.6;color:var(--mute)}
 .notes div b{color:var(--plum);font-weight:600;margin-right:6px}
 .notes div em{font:italic 400 17px var(--serif);color:var(--ink2)}
+.notes div{font-size:15px;color:var(--ink2)}
+.notes h4{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px;letter-spacing:-.2px}
+.note{margin:4px 0 0;padding:24px 24px 22px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.note blockquote{margin:0;font:italic 400 20px/1.45 var(--serif);color:var(--ink)}
+.note figcaption{margin-top:14px;font-size:13px;font-weight:600;color:var(--plum)}
 
 /* how it works */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.one-rule{margin-top:56px;display:grid;grid-template-columns:200px 1fr;gap:32px;align-items:baseline;padding:30px 36px;border-radius:22px;background:linear-gradient(100deg,rgba(90,31,110,.07),rgba(214,51,127,.05) 55%,rgba(255,107,74,.05));border:1px solid rgba(90,31,110,.18)}
+.one-rule .label{font:italic 400 34px/1.1 var(--serif);color:var(--plum)}
+.one-rule p{font-size:18px;line-height:1.6;color:var(--ink);font-weight:500}
 .step{border-top:1.5px solid var(--ink);padding-top:22px}
 .step .n{font:italic 400 44px/1 var(--serif);color:var(--plum)}
 .step h3{font-size:22px;font-weight:700;letter-spacing:-.5px;margin:22px 0 12px}
 .step p{font-size:16px;line-height:1.6;color:var(--ink2)}
-.tiers{margin-top:72px;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff}
+.tiers{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff}
 .tier{padding:32px 34px;border-left:1px solid var(--line)}
 .tier:first-child{border-left:0}
 .tier small{font-size:14px;color:var(--mute);font-weight:600}
@@ -114,6 +124,8 @@ h2 em{font:italic 400 72px var(--serif);letter-spacing:-1px;color:var(--plum)}
 .signers{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:12px 14px}
 .signers li{font:italic 400 24px var(--serif);padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:#fff}
 .signers a:hover{color:var(--plum)}
+.signers small{font:500 13px var(--sans);font-style:normal;color:var(--mute);margin-left:10px}
+.signers small a{color:var(--ink2);text-decoration:underline;text-underline-offset:2px}
 
 /* questions */
 .faq{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
@@ -141,6 +153,10 @@ h2 em{font:italic 400 72px var(--serif);letter-spacing:-1px;color:var(--plum)}
   h2 em{font-size:50px}
   .why{grid-template-columns:1fr;gap:20px}
   .notes{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:24px}
+  .caption{font-size:19px;margin-bottom:44px}
+  .one-rule{grid-template-columns:1fr;gap:10px;padding:24px 22px}
+  .one-rule .label{font-size:28px}
+  .one-rule p{font-size:16px}
   .futures .legend{display:block}
   .steps,.topics,.faq,.rules{grid-template-columns:1fr}
   .tiers{grid-template-columns:1fr}

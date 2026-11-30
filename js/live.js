@@ -44,7 +44,11 @@
       if (list && d.people.length) {
         list.innerHTML = d.people.map(p => {
           const url = safeUrl(p.Blog);
-          return `<li data-reveal>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(p.Name)}</a>` : esc(p.Name)}</li>`;
+          const name = url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(p.Name)}</a>` : esc(p.Name);
+          // once writing starts, show each listed writer's streak and latest post
+          const streak = Number(p.Streak || 0), latest = safeUrl(p.LatestUrl);
+          const meta = [streak > 0 ? `${streak}-day streak` : '', latest ? `<a href="${esc(latest)}" target="_blank" rel="noopener">${esc(p.LatestTitle || 'latest post')}</a>` : ''].filter(Boolean).join(', ');
+          return `<li data-reveal>${name}${meta ? `<small>${meta}</small>` : ''}</li>`;
         }).join('');
         const sec = document.getElementById('signed');
         if (sec) sec.hidden = false;

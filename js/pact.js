@@ -74,7 +74,7 @@
   inputs.forEach(el => { fit(el); el.addEventListener('input', () => { fit(el); el.classList.remove('bad'); }); });
   const nameIn = form.elements.name, floorIn = form.elements.floor;
   nameIn.addEventListener('input', () => { $('#sigText').textContent = nameIn.value.trim(); });
-  floorIn.addEventListener('input', () => { $('#pl').textContent = Number(floorIn.value) === 1 || floorIn.value === '' ? 'piece' : 'pieces'; });
+  floorIn.addEventListener('input', () => { $('#pl').textContent = Number(floorIn.value) === 1 || floorIn.value === '' ? 'post' : 'posts'; });
   ['floor', 'target', 'stretch'].forEach(n => form.elements[n].addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); fit(e.target); }));
 
   /* ---------- typed tick boxes ---------- */
@@ -236,7 +236,7 @@
     const bad = (n, msg) => { form.elements[n].classList.add('bad'); form.elements[n].focus(); return msg; };
     if (!d.name) return bad('name', 'Please type your name in the first blank.');
     const f = Number(d.floor), t = Number(d.target), s = Number(d.stretch);
-    if (d.floor === '' || f < 1 || f > 14) return bad('floor', 'Your floor should be between 1 and 14 pieces a week.');
+    if (d.floor === '' || f < 1 || f > 14) return bad('floor', 'Your floor should be between 1 and 14 posts a week.');
     if (d.target === '' || t < f || t > 14) return bad('target', 'Your target should be at least your floor, and no more than 14.');
     if (d.stretch === '' || s < t || s > 14) return bad('stretch', 'Your stretch should be at least your target, and no more than 14.');
     if (d.blog && !/^https?:\/\/[^\s.]+\.[^\s]{2,}/i.test(d.blog)) return bad('blog', "That blog link doesn't look quite right. You can also leave it blank.");
@@ -277,10 +277,10 @@
     await celebrate(r.left + r.width / 2, r.top + r.height / 2);
     // welcome
     const first = d.name.split(/\s+/)[0];
-    $('#doneText').textContent = `Welcome to the winter run, ${first}. Before ${dayMonth(START)} you'll get the daily check-in link${CFG.SLACK_URL ? ' and can join the Slack now' : ' and an invite to the group\'s Slack'}. Your first piece is due on day one.` + (result === 'preview' ? ' (Preview mode: this sign-up was not saved.)' : '');
+    $('#doneText').textContent = `Welcome to the winter run, ${first}. An email with your goals and the daily check-in link is on its way${CFG.SLACK_URL ? ', and you can join the Slack below' : ''}. Writing starts on ${dayMonth(START)}.` + (result === 'preview' ? ' (Preview mode: this sign-up was not saved.)' : '');
     const url = await cardP; $('#shareImg').src = url; $('#dl').href = url;
     const site = siteUrl();
-    const text = `I just signed the Pretext pact: at least ${d.floor} ${Number(d.floor) === 1 ? 'piece' : 'pieces'} of writing a week this winter, and ${d.stretch} on a very good week. Join me:`;
+    const text = `I just signed the Pretext pact: at least ${d.floor} ${Number(d.floor) === 1 ? 'post' : 'posts'} a week this winter, and ${d.stretch} on a very good week. Join me:`;
     $('#shareX').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}${site ? '&url=' + encodeURIComponent(site) : ''}`;
     if (site) $('#shareLi').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(site)}`; else $('#shareLi').hidden = true;
     if (CFG.SLACK_URL) { $('#slack').href = CFG.SLACK_URL; $('#slack').hidden = false; }
