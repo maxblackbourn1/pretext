@@ -9,10 +9,10 @@ window.PRETEXT = {
   END_DATE: "2027-01-17",
 
   // Printed by setup() in the Apps Script log
-  PUBLIC_SHEET_ID: "",
+  PUBLIC_SHEET_ID: "1JvocpCPeM0IbfK7LJZyFfWuZtyTe185s-WpYBmK-xKc",
 
   // The web app URL from Apps Script: Deploy > New deployment > Web app
-  APPS_SCRIPT_URL: "",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwXt1YS4nV1FhwI4loR8GV_qKoR1jkJv_rql0jlw9uAueyI7cyAUxuKd0V6Lh4-VSws/exec",
 
   // Shown in the FAQ and footer
   CONTACT_EMAIL: "",
