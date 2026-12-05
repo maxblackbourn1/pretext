@@ -181,3 +181,4 @@ section.for{padding:40px 0 130px;background:linear-gradient(180deg,rgba(251,250,
   .flyer{font-size:46px}
   .divider{height:180px;margin-top:70px}
 }
+.sh .ask{color:var(--plum);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;display:inline-block;white-space:nowrap}

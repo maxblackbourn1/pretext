@@ -15,7 +15,7 @@ window.PRETEXT = {
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwXt1YS4nV1FhwI4loR8GV_qKoR1jkJv_rql0jlw9uAueyI7cyAUxuKd0V6Lh4-VSws/exec",
 
   // Shown in the FAQ and footer
-  CONTACT_EMAIL: "",
+  CONTACT_EMAIL: "maxblackbourn@college.harvard.edu",
 
   // Optional: Slack invite link, shown after someone signs
   SLACK_URL: "",

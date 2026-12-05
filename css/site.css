@@ -63,7 +63,7 @@ footer h2 em{font:italic 400 104px/1 var(--serif);letter-spacing:-1px;color:#ffb
 footer p{margin-top:22px;font-size:19px;color:#cfc8d4;max-width:520px;line-height:1.55}
 footer .btn{background:#fff;color:var(--ink);margin-top:36px}
 .fine{position:absolute;bottom:34px;left:56px;right:56px;display:flex;justify-content:space-between;gap:20px;font-size:13px;color:#8f879a;z-index:2}
-.fine a{color:#cfc8d4}
+.fine a{color:#cfc8d4;text-shadow:0 0 8px #141217,0 0 2px #141217}
 
 @media (max-width:900px){
   .wrap{padding:0 24px}
