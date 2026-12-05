@@ -18,5 +18,8 @@ window.PRETEXT = {
   CONTACT_EMAIL: "",
 
   // Optional: Slack invite link, shown after someone signs
-  SLACK_URL: ""
+  SLACK_URL: "",
+
+  // Show the sign-up count and the "Signed so far" list on the homepage. Off until the numbers are worth showing.
+  SHOW_SIGNUPS: false
 };

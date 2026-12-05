@@ -90,7 +90,11 @@ section.for{padding:40px 0 130px;background:linear-gradient(180deg,rgba(251,250,
 .note{margin:72px auto 0;max-width:760px;text-align:center}
 .note blockquote{margin:0;font:italic 400 30px/1.4 var(--serif);color:var(--ink)}
 .note blockquote::before{content:'\201C'}.note blockquote::after{content:'\201D'}
-.note figcaption{margin-top:18px;font-size:14px;font-weight:600;color:var(--plum)}
+.note figcaption{margin-top:28px;display:inline-flex;align-items:center;gap:16px;text-align:left}
+.avatar{flex:none;width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#ffb35c,#ff6b4a,#d6337f,#8b5cf6,#2b59ff,#0f9b8e,#ffb35c);box-shadow:0 8px 22px -10px rgba(214,51,127,.55)}
+.avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2.5px solid var(--bg)}
+.who-is{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute);font-weight:500;line-height:1.4}
+.who-is b{font-size:16px;color:var(--ink);font-weight:700;letter-spacing:-.2px}
 
 /* how it works */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
@@ -134,7 +138,7 @@ section.for{padding:40px 0 130px;background:linear-gradient(180deg,rgba(251,250,
 .signers small a{color:var(--ink2);text-decoration:underline;text-underline-offset:2px}
 
 /* questions */
-.faq{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.faq{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start}
 .faq details{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 26px}
 .faq summary{cursor:pointer;font-size:18px;font-weight:700;letter-spacing:-.3px;list-style:none;display:flex;justify-content:space-between;gap:16px}
 .faq summary::-webkit-details-marker{display:none}
@@ -162,7 +166,7 @@ section.for{padding:40px 0 130px;background:linear-gradient(180deg,rgba(251,250,
   .caption{font-size:19px;margin-bottom:44px}
   .who{grid-template-columns:1fr;gap:28px}
   .divider-warm{margin-top:56px;height:160px}
-  section.for{padding:24px 0 90px}
+  section.for{padding:24px 0 40px}
   .note{margin-top:48px}
   .note blockquote{font-size:23px}
   .one-rule{grid-template-columns:1fr;gap:10px;padding:24px 22px}

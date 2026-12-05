@@ -35,6 +35,7 @@
       } catch (e) { console.warn('Live data unavailable', e); return null; }
     },
     async apply() {
+      if (!(window.PRETEXT || {}).SHOW_SIGNUPS) return;
       const d = await this.load();
       if (!d || !d.count) return;
       document.querySelectorAll('[data-live="count"]').forEach(el => { el.textContent = d.count.toLocaleString('en-US'); });

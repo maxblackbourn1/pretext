@@ -19,7 +19,8 @@
 
   /* ---------- typewriter imperfection: each character slightly off-line, tilted and unevenly inked ---------- */
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  (function typeset() {
+  /* (the per-letter typewriter jitter is switched off now the pact is handwritten: it breaks the script's joins) */
+  false && (function typeset() {
     const skip = 'input,button,.sig,.seal,.hp,.err,.preview,#pl';
     const walker = document.createTreeWalker(form.querySelector('.frame'), NodeFilter.SHOW_TEXT, {
       acceptNode: n => n.parentElement.closest(skip) ? NodeFilter.FILTER_REJECT : (n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
@@ -108,6 +109,7 @@
     const fade = g.createRadialGradient(cx + 30, cy + 20, 10, cx + 30, cy + 20, 130); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = fade; g.fillRect(0, 0, 200, 200);
     return c;
   }
+  document.fonts.load('17px Elite');  // the stamp is still typeset; warm the font before it's needed
   function placeStamp() {
     const target = $('#sealCanvas'), size = $('#seal').clientWidth, st = drawStamp(size);
     target.width = st.width; target.height = st.height; target.getContext('2d').drawImage(st, 0, 0);

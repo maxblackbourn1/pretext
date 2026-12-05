@@ -22,13 +22,13 @@
       }, { threshold: [0, .35, .6] }).observe(host);
     }
     resize() {
-      const W = this.host.clientWidth, wide = W >= 760, H = wide ? 560 : Math.round(Math.max(380, W * .9));
+      const W = this.host.clientWidth, wide = W >= 760, H = wide ? 560 : Math.round(Math.max(400, W * 1.05));
       this.W = W; this.H = H; this.wide = wide;
       this.canvas.style.height = H + 'px';
       this.canvas.width = Math.round(W * DPR); this.canvas.height = Math.round(H * DPR);
       this.x = this.canvas.getContext('2d'); this.x.setTransform(DPR, 0, 0, DPR, 0, 0);
-      const L = wide ? 40 : 14, R = W - (wide ? 30 : 14);
-      this.g = { L, R, MID: H * .52, XN: L + (R - L) * (wide ? .46 : .40), XF: wide ? R - 262 : R, TOP: wide ? 58 : 50, BOT: H - (wide ? 58 : 52), N: wide ? 320 : 220 };
+      const L = wide ? 40 : 24, R = W - (wide ? 30 : 10);
+      this.g = { L, R, MID: H * .52, XN: L + (R - L) * (wide ? .46 : .40), XF: wide ? R - 262 : R, TOP: wide ? 58 : 66, BOT: H - (wide ? 58 : 52), N: wide ? 320 : 220 };
       if (!this.started) this.draw(0);
     }
     pastY(i, px) {
@@ -86,8 +86,10 @@
           x.stroke();
         }
         if (pFan < 1) {
-          const g = x.createLinearGradient(fx - 60, 0, fx, 0); g.addColorStop(0, 'rgba(251,250,250,0)'); g.addColorStop(1, 'rgba(251,250,250,1)');
-          x.fillStyle = g; x.fillRect(fx - 60, 0, 61, H); x.fillStyle = BG; x.fillRect(fx, 0, W - fx, BOT + 20);
+          // the soft leading edge melts away over the last stretch, so the finished fan never pops in
+          const m = 1 - Math.max(0, Math.min(1, (pFan - .7) / .3)), mA = m * m * (3 - 2 * m);
+          const g = x.createLinearGradient(fx - 60, 0, fx, 0); g.addColorStop(0, 'rgba(251,250,250,0)'); g.addColorStop(1, `rgba(251,250,250,${mA})`);
+          x.fillStyle = g; x.fillRect(fx - 60, 0, 61, BOT + 20); x.fillStyle = BG; x.fillRect(fx, 0, W - fx, BOT + 20);
         }
       }
       if (wide) { x.fillStyle = BG; x.fillRect(XF + 2, 0, W - XF, BOT + 20); }
@@ -99,13 +101,20 @@
       x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(label, markerX, TOP - 22);
       if (ms > T_SWEEP && !noRing) this.ring(ms);
       // labels
+      if (pLab > 0 && !wide) {
+        // phones: labels sit on the chart itself, right-aligned at the far edge of the fan
+        x.textAlign = 'right'; x.font = 'italic 400 20px Instrument'; x.lineJoin = 'round';
+        const lab = (t, y, c, halo) => { if (halo) { x.strokeStyle = `rgba(251,250,250,${pLab * .55})`; x.lineWidth = 3; x.strokeText(t, R, y); } x.fillStyle = `rgba(${c},${pLab})`; x.fillText(t, R, y); };
+        lab('Flourishing', TOP - 16, '176,92,36');
+        x.font = 'italic 400 18px Instrument'; lab('Everything', MID - 8, '91,58,143', 1); lab('in between', MID + 12, '91,58,143', 1);
+        x.font = 'italic 400 20px Instrument'; lab('Catastrophe', BOT + 48, '122,16,32');
+      }
       if (pLab > 0 && wide) {
         const lx = XF + 18; x.textAlign = 'left'; x.font = 'italic 400 25px Instrument';
         x.fillStyle = `rgba(176,92,36,${pLab})`; x.fillText('Flourishing', lx, TOP + 24);
         x.fillStyle = `rgba(91,58,143,${pLab})`; x.fillText('Everything in between', lx, MID + 8);
         x.fillStyle = `rgba(122,16,32,${pLab})`; x.fillText('Catastrophe', lx, BOT - 8);
       }
-      if (pLab > 0) this.host.classList.add('labelled');
     }
     ring(ms) {
       const x = this.x, { XN, N } = this.g, cy = this.pastY(N / 2, XN), pp = ((ms - T_SWEEP) % 1800) / 1800;
