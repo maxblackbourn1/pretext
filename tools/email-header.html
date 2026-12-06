@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Renders img/email-header.png at 600x160, 2x (the banner at the top of the welcome email). Not linked from the site. -->
+<html lang="en"><head><meta charset="utf-8"><title>Pretext email header</title>
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  html,body{margin:0;width:600px;height:160px;overflow:hidden;background:var(--bg)}
+  .card{position:relative;width:600px;height:160px}
+  #art{position:absolute;inset:0}
+  .logo{position:absolute;left:40px;top:52px;z-index:2}
+</style></head>
+<body><div class="card">
+  <div id="art" class="rb-host"></div>
+  <span class="logo"><span class="word">pretext</span><span class="lr"></span></span>
+</div>
+<script src="../js/ribbons.js"></script>
+<script src="../js/brand.js"></script>
+<script>
+  const R = Ribbons, W = 600, H = 160;
+  const s = new R.Scene(document.getElementById('art'), { make: () => [
+    R.bezierRibbon({ n: 260, alpha: .34, w: .8, colors: R.SILK, join: 1.05,
+      pts: [[W*.40,H+60],[W*.52,H*.25],[W*.64,H*.95],[W*.76,H*.5],[0,0],[W*.9,H*.05],[W+80,H*.4]],
+      tx: [0,70,-80,65,0,-60,0], ty: [15,-75,85,-65,0,70,10] }),
+    R.bezierRibbon({ n: 160, alpha: .2, w: .7, colors: R.SEA, join: .9,
+      pts: [[W*.55,-60],[W*.66,H*.8],[W*.76,H*.1],[W*.86,H*.6],[0,0],[W*.96,H*1.1],[W+80,H*.75]],
+      tx: [0,-55,60,-45,0,45,0], ty: [5,60,-70,55,0,-60,5] })
+  ]});
+  s.render(1);
+  document.fonts.ready.then(() => { const b = PretextBrand.init(); if (b) b.render(1); document.body.dataset.ready = 1; });
+</script></body></html>

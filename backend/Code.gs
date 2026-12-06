@@ -162,25 +162,79 @@ function welcome_(d) {
   const p = PropertiesService.getScriptProperties().getProperties();
   const checkinUrl = FormApp.openById(p.CHECKIN_FORM_ID).getPublishedUrl();
   if (CONFIG.SEND_WELCOME_EMAIL && MailApp.getRemainingDailyQuota() > 5) {
-    const lines = [
-      'Hi ' + d.name + ',',
-      '',
-      'Your pact is signed. Pretext runs from 21 December to 17 January.',
-      '',
-      'Your bar: floor ' + d.floor + ', target ' + d.target + ', stretch ' + d.stretch + ' posts a week.',
-      '',
-      'The one rule: check in every day, with a link to what you published or 50 or more words on how the day went. A day off counts as long as you say so in your check-in.',
-      'Bookmark your check-in form: ' + checkinUrl,
-    ];
-    if (CONFIG.SLACK_INVITE_URL) lines.push('', 'Join the Slack: ' + CONFIG.SLACK_INVITE_URL);
-    lines.push('', 'Before day one, try listing twenty things you might write about. You will use more of them than you think.', '', 'See you in December.');
-    MailApp.sendEmail({ to: d.email, subject: 'Your Pretext pact', body: lines.join('\n'), name: CONFIG.PROGRAM_NAME,
-      replyTo: CONFIG.ORGANISER_EMAIL || undefined });
+    const mail = welcomeEmail_(d, checkinUrl);
+    MailApp.sendEmail({ to: d.email, subject: mail.subject, body: mail.text, htmlBody: mail.html,
+      name: CONFIG.PROGRAM_NAME, replyTo: CONFIG.ORGANISER_EMAIL || undefined });
   }
   if (CONFIG.ORGANISER_EMAIL) {
     MailApp.sendEmail(CONFIG.ORGANISER_EMAIL, 'New Pretext signer: ' + d.name,
       [d.name, d.email, d.blog, d.timezone, 'Tiers ' + d.floor + ' / ' + d.target + ' / ' + d.stretch, 'Pod ' + d.pod, 'Public ' + d.public].join('\n'));
   }
+}
+
+/** The welcome email, as HTML plus a plain-text fallback. Pure string-building, so it can be previewed outside Apps Script. */
+function welcomeEmail_(d, checkinUrl) {
+  const site = CONFIG.WEBSITE_URL || 'https://www.pretextwriting.com';
+  const esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const first = esc(String(d.name).trim().split(/\s+/)[0]);
+  const posts = function (n) { return n + (Number(n) === 1 ? ' post' : ' posts'); };
+  const pod = /^yes/i.test(d.pod || '');
+  const INK = '#141217', MUTE = '#6b6472', PLUM = '#5a1f6e', LINE = '#ece7ee';
+  const serif = "Georgia,'Times New Roman',serif", sans = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+  const h = function (t) { return '<p style="margin:34px 0 10px;font:italic 400 22px/1.3 ' + serif + ';color:' + PLUM + '">' + t + '</p>'; };
+  const para = function (t) { return '<p style="margin:0 0 14px;font:400 16px/1.65 ' + sans + ';color:' + INK + '">' + t + '</p>'; };
+  const tier = function (label, n, note) {
+    return '<tr><td style="padding:12px 0;border-top:1px solid ' + LINE + ';font:600 15px ' + sans + ';color:' + INK + ';width:90px">' + label + '</td>' +
+      '<td style="padding:12px 0;border-top:1px solid ' + LINE + ';font:italic 400 20px ' + serif + ';color:' + PLUM + ';width:120px">' + posts(n) + '</td>' +
+      '<td style="padding:12px 0;border-top:1px solid ' + LINE + ';font:400 14px/1.5 ' + sans + ';color:' + MUTE + '">' + note + '</td></tr>';
+  };
+  const steps = [
+    "<b>Before the 21st:</b> if you don't have somewhere to publish yet, a free Substack takes a few minutes. It also helps to jot down a list of things you might write about.",
+    pod ? '<b>In week one:</b> check in on at least five of the first seven days and you\'ll be placed in a pod of four from week two.'
+        : "<b>In week one:</b> you chose to go solo, which is completely fine. If you change your mind, reply to this email and we'll find you a pod.",
+  ];
+  if (CONFIG.SLACK_INVITE_URL) steps.push('<b>Join the Slack</b> to meet everyone else: <a href="' + esc(CONFIG.SLACK_INVITE_URL) + '" style="color:' + PLUM + '">join here</a>.');
+
+  const html =
+    '<!doctype html><html><body style="margin:0;padding:0;background:#f4f1f3">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1f3"><tr><td align="center" style="padding:28px 12px">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fbfafa;border-radius:18px;overflow:hidden">' +
+    '<tr><td><a href="' + site + '"><img src="' + site + '/img/email-header.png" width="600" alt="Pretext" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
+    '<tr><td style="padding:12px 44px 40px">' +
+    '<p style="margin:0 0 6px;font:italic 400 34px/1.2 ' + serif + ';color:' + INK + '">Welcome, ' + first + '.</p>' +
+    para('Your pact is signed. Pretext runs from <b>Monday 21 December</b> to <b>Sunday 17 January</b>, and you\'ll be writing alongside everyone else who signed.') +
+    h('Your weekly goals') +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+      tier('Floor', d.floor, 'What you\'ll manage even in a bad week.') +
+      tier('Target', d.target, 'About 70% likely.') +
+      tier('Stretch', d.stretch, 'A week you\'d be very proud of.') +
+    '</table>' +
+    h('The one rule') +
+    para('Check in every day: share a link to what you published, or write 50 or more words on how the day went. Days off are fine, as long as you check in to say so. It takes about 30 seconds.') +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 8px"><tr><td style="border-radius:999px;background:' + INK + '">' +
+      '<a href="' + esc(checkinUrl) + '" style="display:inline-block;padding:14px 26px;font:600 15px ' + sans + ';color:#ffffff;text-decoration:none">Open your daily check-in</a></td></tr></table>' +
+    '<p style="margin:0 0 6px;font:400 13px ' + sans + ';color:' + MUTE + '">Worth bookmarking: it\'s the same link every day.</p>' +
+    h('What happens next') +
+    steps.map(function (t) { return para(t); }).join('') +
+    para('Any questions, just reply to this email.') +
+    '<p style="margin:30px 0 0;font:italic 400 20px ' + serif + ';color:' + INK + '">Max</p>' +
+    '<p style="margin:2px 0 0;font:400 13px ' + sans + ';color:' + MUTE + '">Organiser, Pretext</p>' +
+    '</td></tr></table>' +
+    '<p style="margin:18px 0 0;font:400 12px ' + sans + ';color:#9a93a0">You\'re getting this because you signed the pact at <a href="' + site + '" style="color:#9a93a0">pretextwriting.com</a>.</p>' +
+    '</td></tr></table></body></html>';
+
+  const text = [
+    'Welcome, ' + String(d.name).trim().split(/\s+/)[0] + '.', '',
+    'Your pact is signed. Pretext runs from Monday 21 December to Sunday 17 January.', '',
+    'Your weekly goals', 'Floor: ' + posts(d.floor) + '. Target: ' + posts(d.target) + '. Stretch: ' + posts(d.stretch) + '.', '',
+    'The one rule', 'Check in every day: share a link to what you published, or write 50 or more words on how the day went. Days off are fine, as long as you check in to say so.',
+    'Your daily check-in (worth bookmarking): ' + checkinUrl, '',
+    'What happens next',
+    steps.map(function (t) { return '- ' + t.replace(/<[^>]+>/g, ''); }).join('\n'), '',
+    'Any questions, just reply to this email.', '', 'Max', 'Organiser, Pretext',
+  ].join('\n');
+
+  return { subject: 'Welcome to Pretext, ' + String(d.name).trim().split(/\s+/)[0], html: html, text: text };
 }
 
 // ------------------------------------------------------------------ CHECK-IN FORM
