@@ -124,13 +124,14 @@
   function celebrate(ox, oy) {
     if (R.REDUCED) return Promise.resolve();
     const c = $('#celebrate'), W = innerWidth, H = innerHeight;
-    c.width = W * DPR; c.height = H * DPR; c.style.opacity = 1; c.style.transition = '';
-    const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // a full-screen canvas at retina resolution is 4x the pixels to repaint; at this speed nobody can tell the difference
+    const CD = 1; c.width = W * CD; c.height = H * CD; c.style.opacity = 1; c.style.transition = '';
+    const x = c.getContext('2d'); x.setTransform(CD, 0, 0, CD, 0, 0);
     const PALS = [R.SILK, R.SEA, R.DUSK, ['#ffb35c', '#ff8a5c', '#e2557a', '#8e2a7a'], ['#0f9b8e', '#2b59ff', '#4b2bd1', '#a12d79', '#d6337f']];
     const rand = Math.random, diag = Math.hypot(W, H), mobile = W < 700;
     const bezP = (p, t) => { const u = 1 - t; return [u*u*u*p[0][0]+3*u*u*t*p[1][0]+3*u*t*t*p[2][0]+t*t*t*p[3][0], u*u*u*p[0][1]+3*u*u*t*p[1][1]+3*u*t*t*p[2][1]+t*t*t*p[3][1]]; };
     const prep = st => {
-      const S = 160, P = [], N = [];
+      const S = 90, P = [], N = [];
       for (let i = 0; i <= S; i++) P.push(bezP(st.pts, i / S));
       for (let i = 0; i <= S; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(S, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; N.push([-dy / l, dx / l]); }
       st.P = P; st.N = N; st.S = S; st.cols = []; for (let i = 0; i < st.n; i++) st.cols.push(R.mix(st.pal, i / (st.n - 1)));
@@ -144,12 +145,12 @@
       const side = rand() < .5 ? 1 : -1, n1 = rot(dir, side * (.8 + rand() * .7)), n2 = rot(dir, -side * (.7 + rand() * .7));
       const P3 = [ox + dir[0] * dist, oy + dir[1] * dist];
       S.push(prep({ pts: [[ox, oy], [ox + n1[0] * dist * .32, oy + n1[1] * dist * .32], [P3[0] - n2[0] * dist * .45, P3[1] - n2[1] * dist * .45], P3],
-        w: (mobile ? 10 : 14) + rand() * 22, delay: rand() * 240, dur: 1500 + rand() * 700, len: .4 + rand() * .16, twist: 1.2 + rand() * 1.8, phase: rand() * 6, pal: PALS[i % PALS.length], n: 30, al: .62 }));
+        w: (mobile ? 10 : 14) + rand() * 22, delay: rand() * 240, dur: 1500 + rand() * 700, len: .4 + rand() * .16, twist: 1.2 + rand() * 1.8, phase: rand() * 6, pal: PALS[i % PALS.length], n: 16, al: .7 }));
     }
     for (let j = 0; j < (mobile ? 3 : 5); j++) {
       const y0 = H * (.55 + rand() * .5), y1 = H * (-.15 + rand() * .45);
       S.push(prep({ pts: [[-W * .15, y0], [W * (.2 + rand() * .2), y0 - H * (.5 + rand() * .4)], [W * (.6 + rand() * .2), y1 + H * (.5 + rand() * .4)], [W * 1.15, y1]],
-        w: (mobile ? 26 : 44) + rand() * 26, delay: 140 + j * 170, dur: 2200 + rand() * 500, len: .55, twist: 1.6 + rand(), phase: rand() * 6, pal: PALS[(j + 2) % PALS.length], n: 50, al: .5 }));
+        w: (mobile ? 26 : 44) + rand() * 26, delay: 140 + j * 170, dur: 2200 + rand() * 500, len: .55, twist: 1.6 + rand(), phase: rand() * 6, pal: PALS[(j + 2) % PALS.length], n: 26, al: .58 }));
     }
     const sparks = [];
     for (let i = 0; i < (mobile ? 60 : 110); i++) {
@@ -169,10 +170,10 @@
           const head = easeOut(k) * (1 + st.len), tail = head - st.len;
           const a0 = Math.max(0, tail), a1 = Math.min(1, head); if (a1 <= a0) continue;
           const exit = Math.max(0, (tail - .55) / .45);
-          x.lineWidth = .8;
+          x.lineWidth = 1.1;
           for (let i = 0; i < st.n; i++) {
             const o = i / (st.n - 1) - .5, col = st.cols[i], base = st.al * Math.pow(Math.sin(Math.PI * (i / (st.n - 1))), .5) * (1 - exit);
-            const K = 4;
+            const K = 3;
             for (let q = 0; q < K; q++) {
               const s0 = a0 + (a1 - a0) * q / K, s1 = a0 + (a1 - a0) * (q + 1) / K;
               x.strokeStyle = `rgba(${col},${base * (.15 + .85 * (q + 1) / K)})`; x.beginPath();
@@ -269,6 +270,7 @@
     if (msg) return;
     if (d.website) return; // a bot filled the hidden field
     busy = true; const btn = $('#signBtn'); btn.disabled = true; btn.textContent = 'Sealing…';
+    const cardP = shareCard(d);  // drawn while the sign-up is sending, so it never competes with the animation
     const result = await send(d);
     if (result === 'fail') { $('#err').textContent = "That didn't go through. Check your connection and try again."; btn.disabled = false; btn.textContent = 'Sign and seal'; busy = false; return; }
     try { localStorage.setItem('pretext-signed', d.name); } catch (e) {}
@@ -279,7 +281,6 @@
     setTimeout(() => form.classList.add('thud'), 330);
     btn.textContent = 'Sealed';
     const r = seal.getBoundingClientRect();
-    const cardP = shareCard(d);
     await new Promise(r2 => setTimeout(r2, 380));
     await celebrate(r.left + r.width / 2, r.top + r.height / 2);
     // welcome
