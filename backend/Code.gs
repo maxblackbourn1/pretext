@@ -37,10 +37,10 @@ const CONFIG = {
   SEND_WELCOME_EMAIL: true,        // Emails each signer the check-in link straight away.
   SLACK_WEBHOOK_URL: '',           // Optional. Slack incoming-webhook URL for reminders.
   REMINDER_HOUR: 20,               // Daily Slack reminder hour, in the script's timezone.
+  FREE_DAYS: ['2026-12-25', '2027-01-01'], // Count as checked in for everyone, no check-in needed.
 };
 
 const SIGNUP_HEADERS = ['Timestamp', 'Name', 'Email', 'Blog URL', 'Timezone', 'Floor', 'Target', 'Stretch', 'Pod', 'Public listing'];
-const WORDS_50_PATTERN = '^\\s*(\\S+\\s+){49}\\S[\\s\\S]*$';
 
 // ------------------------------------------------------------------ SETUP
 
@@ -217,8 +217,8 @@ function welcomeEmail_(d, checkinUrl) {
       tier('Target', d.target, 'About 70% likely.') +
       tier('Stretch', d.stretch, 'A week you\'d be very proud of.') +
     '</table>' +
-    h('The one rule') +
-    para('Check in every day: share a link to what you published, or write 50 or more words on how the day went. Days off are fine, as long as you check in to say so. It takes about 30 seconds, and I\'ll email you the check-in link just before we start.') +
+    h('Checking in') +
+    para('Check in once a day: paste a link if you published, or a line on how it went. Rest days are one tap, and Christmas Day and New Year\'s Day are off for everyone. I\'ll email you the check-in link just before we start.') +
     h('What happens next') +
     steps.map(function (t) { return para(t); }).join('') +
     para('Any questions, just reply to this email.') +
@@ -232,7 +232,7 @@ function welcomeEmail_(d, checkinUrl) {
     'Welcome, ' + String(d.name).trim().split(/\s+/)[0] + '.', '',
     'Your pact is signed. Pretext runs from Monday 21 December to Sunday 17 January.', '',
     'Your weekly goals', 'Floor: ' + posts(d.floor) + '. Target: ' + posts(d.target) + '. Stretch: ' + posts(d.stretch) + '.', '',
-    'The one rule', 'Check in every day: share a link to what you published, or write 50 or more words on how the day went. Days off are fine, as long as you check in to say so. It takes about 30 seconds.',
+    'Checking in', 'Check in once a day: paste a link if you published, or a line on how it went. Rest days are one tap, and Christmas Day and New Year\'s Day are off for everyone.',
     'I\'ll email you the check-in link just before we start.', '',
     'What happens next',
     steps.map(function (t) { return '- ' + t.replace(/<[^>]+>/g, ''); }).join('\n'), '',
@@ -247,15 +247,13 @@ function welcomeEmail_(d, checkinUrl) {
 function buildCheckinForm_() {
   const f = FormApp.create(CONFIG.PROGRAM_NAME + ' daily check-in');
   f.setTitle(CONFIG.PROGRAM_NAME + ' daily check-in')
-    .setDescription('Thirty seconds, once a day, by midnight your time (with twelve hours of grace).\nPublished something? Log the link. Didn\'t? Write a 50+ word note on how it went. A rest day counts if you say so.')
+    .setDescription(CHECKIN_DESCRIPTION)
     .setConfirmationMessage('Logged. The website updates within 15 minutes. Go and cheer on someone in your pod.');
 
   const email = FormApp.createTextValidation().requireTextIsEmail().setHelpText('Use the email you signed the pact with.').build();
   const url = FormApp.createTextValidation().requireTextIsUrl().setHelpText('Please paste the full public link.').build();
   const words = FormApp.createTextValidation().requireNumberGreaterThanOrEqualTo(500)
     .setHelpText('Pieces need 500+ words. Under 500? Go back and log a progress note instead.').build();
-  const fifty = FormApp.createParagraphTextValidation().requireTextMatchesPattern(WORDS_50_PATTERN)
-    .setHelpText('Please write at least 50 words: what you worked on, or why not today.').build();
 
   f.addTextItem().setTitle('Email').setHelpText('The one you signed the pact with.').setRequired(true).setValidation(email);
   f.addDateItem().setTitle('Check-in date').setHelpText('Your local date for the day you are logging.').setRequired(true);
@@ -267,20 +265,56 @@ function buildCheckinForm_() {
   f.addTextItem().setTitle('Word count').setRequired(true).setValidation(words);
 
   const pageUpdate = f.addPageBreakItem().setTitle('Progress note');
-  f.addParagraphTextItem().setTitle('Progress update')
-    .setHelpText('50+ words. Drafts, research, a long piece in progress, or why not today. "Family day, back tomorrow" plus a little more is completely fine.')
-    .setRequired(true).setValidation(fifty);
+  f.addParagraphTextItem().setTitle('Progress update').setHelpText(PROGRESS_HELP).setRequired(true);
 
   const pageComments = f.addPageBreakItem().setTitle('Comments (optional)');
   f.addParagraphTextItem().setTitle('Comment links')
     .setHelpText('Links to thoughtful comments you left on other writers\' work today, one per line.');
 
+  const pageRest = addRestPage_(f);
   kind.setChoices([
     kind.createChoice('I published a piece', pagePublished),
-    kind.createChoice('Progress note or rest day', pageUpdate),
+    kind.createChoice('Progress note', pageUpdate),
+    kind.createChoice(REST_CHOICE, pageRest),
   ]);
   pageUpdate.setGoToPage(pageComments);
   return f;
+}
+
+const CHECKIN_DESCRIPTION = 'Once a day, by midnight your time (with twelve hours of grace).\nPublished something? Paste the link. Didn\'t? A line on how it went. Taking the day off? Pick rest day and you\'re done.';
+const PROGRESS_HELP = 'A line or two is plenty: what you worked on, or what got in the way.';
+const REST_CHOICE = 'Rest day';
+
+/** Adds the rest-day section at the end of the form. Its page break also sends the comments section straight to submit. */
+function addRestPage_(f) {
+  const page = f.addPageBreakItem().setTitle('Rest day')
+    .setHelpText('Enjoy it. Nothing else to fill in.')
+    .setGoToPage(FormApp.PageNavigationType.SUBMIT);
+  f.addDateItem().setTitle('Back on')
+    .setHelpText('Optional. Away for a while? Put the day you\'ll be back and every day until then counts as checked in.');
+  return page;
+}
+
+/** One-off: brings the live check-in form up to date (rest-day option, no word minimum). Safe to run twice. */
+function upgradeCheckinForm() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const f = FormApp.openById(p.CHECKIN_FORM_ID);
+  f.setDescription(CHECKIN_DESCRIPTION);
+  const items = f.getItems();
+  const find = function (title) { return items.filter(function (i) { return i.getTitle() === title; })[0]; };
+  const progress = find('Progress update');
+  if (progress) progress.asParagraphTextItem().clearValidation().setHelpText(PROGRESS_HELP);
+  const note = find('Progress note');
+  const comments = find('Comments (optional)');
+  const pageRest = find('Rest day') ? find('Rest day').asPageBreakItem() : addRestPage_(f);
+  const kind = find('What are you logging?').asMultipleChoiceItem();
+  kind.setChoices([
+    kind.createChoice('I published a piece', find('You published a piece').asPageBreakItem()),
+    kind.createChoice('Progress note', note.asPageBreakItem()),
+    kind.createChoice(REST_CHOICE, pageRest),
+  ]);
+  note.asPageBreakItem().setGoToPage(comments.asPageBreakItem());
+  Logger.log('Check-in form updated: ' + f.getPublishedUrl());
 }
 
 // ------------------------------------------------------------------ STATS
@@ -395,8 +429,13 @@ function buildModel_(admin, tz) {
     const di = dayIndex_(date);
     if (di < 0 || di >= totalDays) return; // outside the programme window (test entries)
     const w = Math.floor(di / 7);
-    if (!x.days[date]) { x.days[date] = true; x.weekCheckins[w]++; }
+    markDay_(x, di, todayIdx);
     const kind = String(checkins.get(r, 'What are you logging') || '');
+    const back = checkins.get(r, 'Back on');
+    if (back) { // away for a stretch: every day up to (not including) the return date counts
+      const bi = dayIndex_(back instanceof Date ? Utilities.formatDate(back, tz, 'yyyy-MM-dd') : String(back));
+      for (let d = di + 1; d < Math.min(bi, di + 15); d++) markDay_(x, d, todayIdx);
+    }
     if (/^I published/i.test(kind)) {
       const url = String(checkins.get(r, 'Post link') || '').trim();
       if (url && !x.urls[url]) {
@@ -414,6 +453,7 @@ function buildModel_(admin, tz) {
 
   const people = Object.keys(byEmail).map(function (k) { return byEmail[k]; });
   people.forEach(function (x) {
+    (CONFIG.FREE_DAYS || []).forEach(function (fd) { markDay_(x, dayIndex_(fd), todayIdx); });
     x.posts.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
     x.checkinDays = Object.keys(x.days).length;
     x.checkedInToday = !!x.days[todayStr];
@@ -428,6 +468,12 @@ function buildModel_(admin, tz) {
     x.missesThisWeek = misses;
   });
   return { people: people, unmatched: unmatched, todayIdx: todayIdx, curWeek: curWeek };
+}
+
+function markDay_(x, di, todayIdx) {
+  if (di < 0 || di >= CONFIG.WEEKS * 7 || di > todayIdx) return; // future days are counted once they arrive
+  const date = dateForIndex_(di);
+  if (!x.days[date]) { x.days[date] = true; x.weekCheckins[Math.floor(di / 7)]++; }
 }
 
 // ------------------------------------------------------------------ PODS
