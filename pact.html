@@ -13,7 +13,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/elite.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css?v=10">
-<link rel="stylesheet" href="css/pact.css?v=11">
+<link rel="stylesheet" href="css/pact.css?v=12">
 </head>
 <body>
 <div class="page">
@@ -45,10 +45,11 @@
       <div class="sign">
         <div>
           <div class="sig" aria-hidden="true"><span id="sigText"></span></div>
-          <div class="meta"><span>Signed, <input class="f mail" name="email" type="email" aria-label="Your email" placeholder="your email (never shown)" autocomplete="email" maxlength="120" data-min="24"></span><span id="today"></span></div>
+          <div class="meta"><span>Signed, <input class="f mail" name="email" type="email" aria-label="Your email" placeholder="your email" autocomplete="email" maxlength="120" data-min="24"></span><span id="today"></span></div>
         </div>
         <div class="seal" id="seal"><span class="await">awaiting seal</span><canvas id="sealCanvas" aria-hidden="true"></canvas></div>
       </div>
+      <p class="mail-note">Once you sign, I'll email you a confirmation with your goals. Your email is never shown on the site.</p>
 
       <p class="err" id="err" role="alert"></p>
       <p class="preview" id="preview" hidden>Preview: sign-ups aren't connected yet. Add the Apps Script URL to js/config.js.</p>
@@ -63,12 +64,8 @@
   <div class="done-card">
     <h2 id="doneTitle">You're <em>in.</em></h2>
     <p id="doneText">Welcome to the winter run.</p>
-    <img id="shareImg" alt="Your signed Pretext pact card">
     <div class="done-actions">
-      <a class="btn" id="dl" download="pretext-pact.png" href="#">Download your card</a>
-      <a class="btn ghost" id="shareX" target="_blank" rel="noopener" href="#">Share on X</a>
-      <a class="btn ghost" id="shareLi" target="_blank" rel="noopener" href="#">LinkedIn</a>
-      <a class="btn ghost" id="slack" target="_blank" rel="noopener" href="#" hidden>Join the Slack</a>
+      <a class="btn" id="slack" target="_blank" rel="noopener" href="#" hidden>Join the Slack</a>
     </div>
     <a class="back" href="./">Back to the homepage</a>
   </div>
@@ -77,6 +74,6 @@
 <script src="js/config.js?v=10"></script>
 <script src="js/ribbons.js?v=10"></script>
 <script src="js/brand.js?v=10"></script>
-<script src="js/pact.js?v=11"></script>
+<script src="js/pact.js?v=12"></script>
 </body>
 </html>

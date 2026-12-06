@@ -78,7 +78,7 @@ body{background:#f7f5f4}
 /* welcome */
 .done{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(247,245,244,.86);opacity:0;transition:opacity .7s var(--ease)}
 .done.on{opacity:1}
-.done-card{width:min(760px,100%);max-height:calc(100vh - 48px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:42px 44px 36px;
+.done-card{width:min(560px,100%);max-height:calc(100vh - 48px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:42px 44px 36px;
   box-shadow:0 40px 90px -40px rgba(60,20,80,.45);transform:translateY(22px) scale(.98);transition:transform .8s var(--ease)}
 .done.on .done-card{transform:none}
 .done h2{font-weight:800;font-size:58px;letter-spacing:-2.5px;line-height:1}
@@ -86,6 +86,8 @@ body{background:#f7f5f4}
 .done p{margin-top:12px;font-size:17px;line-height:1.6;color:var(--ink2);font-weight:500}
 .done img{margin-top:22px;width:100%;border-radius:14px;border:1px solid var(--line)}
 .done-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.done-actions:not(:has(a:not([hidden]))){display:none}
+.mail-note{margin:18px 0 0;font:italic 400 16px/1.4 var(--hand);color:#5c524a}
 .done-actions .btn{font-size:14px;padding:11px 18px}
 .back{display:inline-block;margin-top:18px;font-size:14px;color:var(--mute);font-weight:500}
 .back:hover{color:var(--ink)}

@@ -218,7 +218,8 @@ function welcomeEmail_(d, checkinUrl) {
       tier('Stretch', d.stretch, 'A week you\'d be very proud of.') +
     '</table>' +
     h('Checking in') +
-    para('Check in once a day: paste a link if you published, or a line on how it went. Rest days are one tap, and Christmas Day and New Year\'s Day are off for everyone. I\'ll email you the check-in link just before we start.') +
+    para('One check-in every day, by midnight your time with twelve hours\' grace. Rest days are one tap, and you can log them ahead of time (Christmas, a trip away), so you won\'t need to check in on those days.') +
+    para('I\'ll email you the check-in link just before we start.') +
     h('What happens next') +
     steps.map(function (t) { return para(t); }).join('') +
     para('Any questions, just reply to this email.') +
@@ -232,7 +233,7 @@ function welcomeEmail_(d, checkinUrl) {
     'Welcome, ' + String(d.name).trim().split(/\s+/)[0] + '.', '',
     'Your pact is signed. Pretext runs from Monday 21 December to Sunday 17 January.', '',
     'Your weekly goals', 'Floor: ' + posts(d.floor) + '. Target: ' + posts(d.target) + '. Stretch: ' + posts(d.stretch) + '.', '',
-    'Checking in', 'Check in once a day: paste a link if you published, or a line on how it went. Rest days are one tap, and Christmas Day and New Year\'s Day are off for everyone.',
+    'Checking in', 'One check-in every day, by midnight your time with twelve hours\' grace. Rest days are one tap, and you can log them ahead of time (Christmas, a trip away), so you won\'t need to check in on those days.',
     'I\'ll email you the check-in link just before we start.', '',
     'What happens next',
     steps.map(function (t) { return '- ' + t.replace(/<[^>]+>/g, ''); }).join('\n'), '',

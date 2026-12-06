@@ -270,7 +270,6 @@
     if (msg) return;
     if (d.website) return; // a bot filled the hidden field
     busy = true; const btn = $('#signBtn'); btn.disabled = true; btn.textContent = 'Sealing…';
-    const cardP = shareCard(d);  // drawn while the sign-up is sending, so it never competes with the animation
     const result = await send(d);
     if (result === 'fail') { $('#err').textContent = "That didn't go through. Check your connection and try again."; btn.disabled = false; btn.textContent = 'Sign and seal'; busy = false; return; }
     try { localStorage.setItem('pretext-signed', d.name); } catch (e) {}
@@ -285,12 +284,7 @@
     await celebrate(r.left + r.width / 2, r.top + r.height / 2);
     // welcome
     const first = d.name.split(/\s+/)[0];
-    $('#doneText').textContent = `Welcome to the winter run, ${first}. An email with your goals is on its way, and the daily check-in link will follow just before we start${CFG.SLACK_URL ? ', and you can join the Slack below' : ''}. Writing starts on ${dayMonth(START)}.` + (result === 'preview' ? ' (Preview mode: this sign-up was not saved.)' : '');
-    const url = await cardP; $('#shareImg').src = url; $('#dl').href = url;
-    const site = siteUrl();
-    const text = `I just signed the Pretext pact: at least ${d.floor} ${Number(d.floor) === 1 ? 'post' : 'posts'} a week this winter, and ${d.stretch} on a very good week. Join me:`;
-    $('#shareX').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}${site ? '&url=' + encodeURIComponent(site) : ''}`;
-    if (site) $('#shareLi').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(site)}`; else $('#shareLi').hidden = true;
+    $('#doneText').textContent = `Welcome to the winter run, ${first}. A confirmation email with your goals is on its way, and the daily check-in link will follow just before we start${CFG.SLACK_URL ? ', and you can join the Slack below' : ''}. Writing starts on ${dayMonth(START)}.` + (result === 'preview' ? ' (Preview mode: this sign-up was not saved.)' : '');
     if (CFG.SLACK_URL) { $('#slack').href = CFG.SLACK_URL; $('#slack').hidden = false; }
     const done = $('#done'); done.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => done.classList.add('on')));
   });
