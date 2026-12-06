@@ -248,7 +248,7 @@
     if (d.target === '' || t < f || t > 14) return bad('target', 'Your target should be at least your floor, and no more than 14.');
     if (d.stretch === '' || s < t || s > 14) return bad('stretch', 'Your stretch should be at least your target, and no more than 14.');
     if (d.blog && !/^https?:\/\/[^\s.]+\.[^\s]{2,}/i.test(d.blog)) return bad('blog', "That blog link doesn't look quite right. You can also leave it blank.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return bad('email', 'Please add an email so we can send you the check-in link.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return bad('email', 'Please add an email so we can reach you.');
     return '';
   }
 
@@ -285,7 +285,7 @@
     await celebrate(r.left + r.width / 2, r.top + r.height / 2);
     // welcome
     const first = d.name.split(/\s+/)[0];
-    $('#doneText').textContent = `Welcome to the winter run, ${first}. An email with your goals and the daily check-in link is on its way${CFG.SLACK_URL ? ', and you can join the Slack below' : ''}. Writing starts on ${dayMonth(START)}.` + (result === 'preview' ? ' (Preview mode: this sign-up was not saved.)' : '');
+    $('#doneText').textContent = `Welcome to the winter run, ${first}. An email with your goals is on its way, and the daily check-in link will follow just before we start${CFG.SLACK_URL ? ', and you can join the Slack below' : ''}. Writing starts on ${dayMonth(START)}.` + (result === 'preview' ? ' (Preview mode: this sign-up was not saved.)' : '');
     const url = await cardP; $('#shareImg').src = url; $('#dl').href = url;
     const site = siteUrl();
     const text = `I just signed the Pretext pact: at least ${d.floor} ${Number(d.floor) === 1 ? 'post' : 'posts'} a week this winter, and ${d.stretch} on a very good week. Join me:`;
