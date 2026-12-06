@@ -172,6 +172,14 @@ function welcome_(d) {
   }
 }
 
+/** Sends one sample welcome email to ORGANISER_EMAIL, without creating a sign-up. Run it by hand from the editor. */
+function sendTestWelcome() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const mail = welcomeEmail_({ name: 'Max Blackbourn', floor: 1, target: 3, stretch: 5, pod: 'Yes' }, FormApp.openById(p.CHECKIN_FORM_ID).getPublishedUrl());
+  MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: '[Test] ' + mail.subject, body: mail.text, htmlBody: mail.html, name: CONFIG.PROGRAM_NAME });
+  Logger.log('Test welcome email sent to ' + CONFIG.ORGANISER_EMAIL);
+}
+
 /** The welcome email, as HTML plus a plain-text fallback. Pure string-building, so it can be previewed outside Apps Script. */
 function welcomeEmail_(d, checkinUrl) {
   const site = CONFIG.WEBSITE_URL || 'https://www.pretextwriting.com';
@@ -199,7 +207,7 @@ function welcomeEmail_(d, checkinUrl) {
     '<!doctype html><html><body style="margin:0;padding:0;background:#f4f1f3">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1f3"><tr><td align="center" style="padding:28px 12px">' +
     '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fbfafa;border-radius:18px;overflow:hidden">' +
-    '<tr><td><a href="' + site + '"><img src="' + site + '/img/email-header.png" width="600" alt="Pretext" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
+    '<tr><td><a href="' + site + '"><img src="' + site + '/img/email-header.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:28px;color:#141217;padding:0"></a></td></tr>' +
     '<tr><td style="padding:12px 44px 40px">' +
     '<p style="margin:0 0 6px;font-style:italic;font-weight:400;font-size:34px;line-height:1.2;font-family:' + serif + ';color:' + INK + '">Welcome, ' + first + '.</p>' +
     para('Your pact is signed. Pretext runs from <b>Monday 21 December</b> to <b>Sunday 17 January</b>, and you\'ll be writing alongside everyone else who signed.') +
