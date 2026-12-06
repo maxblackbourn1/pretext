@@ -181,12 +181,12 @@ function welcomeEmail_(d, checkinUrl) {
   const pod = /^yes/i.test(d.pod || '');
   const INK = '#141217', MUTE = '#6b6472', PLUM = '#5a1f6e', LINE = '#ece7ee';
   const serif = "Georgia,'Times New Roman',serif", sans = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
-  const h = function (t) { return '<p style="margin:34px 0 10px;font:italic 400 22px/1.3 ' + serif + ';color:' + PLUM + '">' + t + '</p>'; };
-  const para = function (t) { return '<p style="margin:0 0 14px;font:400 16px/1.65 ' + sans + ';color:' + INK + '">' + t + '</p>'; };
+  const h = function (t) { return '<p style="margin:34px 0 10px;font-style:italic;font-weight:400;font-size:22px;line-height:1.3;font-family:' + serif + ';color:' + PLUM + '">' + t + '</p>'; };
+  const para = function (t) { return '<p style="margin:0 0 14px;font-weight:400;font-size:16px;line-height:1.65;font-family:' + sans + ';color:' + INK + '">' + t + '</p>'; };
   const tier = function (label, n, note) {
-    return '<tr><td style="padding:12px 0;border-top:1px solid ' + LINE + ';font:600 15px ' + sans + ';color:' + INK + ';width:90px">' + label + '</td>' +
-      '<td style="padding:12px 0;border-top:1px solid ' + LINE + ';font:italic 400 20px ' + serif + ';color:' + PLUM + ';width:120px">' + posts(n) + '</td>' +
-      '<td style="padding:12px 0;border-top:1px solid ' + LINE + ';font:400 14px/1.5 ' + sans + ';color:' + MUTE + '">' + note + '</td></tr>';
+    return '<tr><td style="padding:12px 0;border-top:1px solid ' + LINE + ';font-weight:600;font-size:15px;font-family:' + sans + ';color:' + INK + ';width:90px">' + label + '</td>' +
+      '<td style="padding:12px 0;border-top:1px solid ' + LINE + ';font-style:italic;font-weight:400;font-size:20px;font-family:' + serif + ';color:' + PLUM + ';width:120px">' + posts(n) + '</td>' +
+      '<td style="padding:12px 0;border-top:1px solid ' + LINE + ';font-weight:400;font-size:14px;line-height:1.5;font-family:' + sans + ';color:' + MUTE + '">' + note + '</td></tr>';
   };
   const steps = [
     "<b>Before the 21st:</b> if you don't have somewhere to publish yet, a free Substack takes a few minutes. It also helps to jot down a list of things you might write about.",
@@ -201,7 +201,7 @@ function welcomeEmail_(d, checkinUrl) {
     '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fbfafa;border-radius:18px;overflow:hidden">' +
     '<tr><td><a href="' + site + '"><img src="' + site + '/img/email-header.png" width="600" alt="Pretext" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
     '<tr><td style="padding:12px 44px 40px">' +
-    '<p style="margin:0 0 6px;font:italic 400 34px/1.2 ' + serif + ';color:' + INK + '">Welcome, ' + first + '.</p>' +
+    '<p style="margin:0 0 6px;font-style:italic;font-weight:400;font-size:34px;line-height:1.2;font-family:' + serif + ';color:' + INK + '">Welcome, ' + first + '.</p>' +
     para('Your pact is signed. Pretext runs from <b>Monday 21 December</b> to <b>Sunday 17 January</b>, and you\'ll be writing alongside everyone else who signed.') +
     h('Your weekly goals') +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
@@ -212,15 +212,15 @@ function welcomeEmail_(d, checkinUrl) {
     h('The one rule') +
     para('Check in every day: share a link to what you published, or write 50 or more words on how the day went. Days off are fine, as long as you check in to say so. It takes about 30 seconds.') +
     '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 8px"><tr><td style="border-radius:999px;background:' + INK + '">' +
-      '<a href="' + esc(checkinUrl) + '" style="display:inline-block;padding:14px 26px;font:600 15px ' + sans + ';color:#ffffff;text-decoration:none">Open your daily check-in</a></td></tr></table>' +
-    '<p style="margin:0 0 6px;font:400 13px ' + sans + ';color:' + MUTE + '">Worth bookmarking: it\'s the same link every day.</p>' +
+      '<a href="' + esc(checkinUrl) + '" style="display:inline-block;padding:14px 26px;font-weight:600;font-size:15px;font-family:' + sans + ';color:#ffffff;text-decoration:none">Open your daily check-in</a></td></tr></table>' +
+    '<p style="margin:0 0 6px;font-weight:400;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Worth bookmarking: it\'s the same link every day.</p>' +
     h('What happens next') +
     steps.map(function (t) { return para(t); }).join('') +
     para('Any questions, just reply to this email.') +
-    '<p style="margin:30px 0 0;font:italic 400 20px ' + serif + ';color:' + INK + '">Max</p>' +
-    '<p style="margin:2px 0 0;font:400 13px ' + sans + ';color:' + MUTE + '">Organiser, Pretext</p>' +
+    '<p style="margin:30px 0 0;font-style:italic;font-weight:400;font-size:20px;font-family:' + serif + ';color:' + INK + '">Max</p>' +
+    '<p style="margin:2px 0 0;font-weight:400;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Organiser, Pretext</p>' +
     '</td></tr></table>' +
-    '<p style="margin:18px 0 0;font:400 12px ' + sans + ';color:#9a93a0">You\'re getting this because you signed the pact at <a href="' + site + '" style="color:#9a93a0">pretextwriting.com</a>.</p>' +
+    '<p style="margin:18px 0 0;font-weight:400;font-size:12px;font-family:' + sans + ';color:#9a93a0">You\'re getting this because you signed the pact at <a href="' + site + '" style="color:#9a93a0">pretextwriting.com</a>.</p>' +
     '</td></tr></table></body></html>';
 
   const text = [
