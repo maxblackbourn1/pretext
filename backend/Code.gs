@@ -218,10 +218,7 @@ function welcomeEmail_(d, checkinUrl) {
       tier('Stretch', d.stretch, 'A week you\'d be very proud of.') +
     '</table>' +
     h('The one rule') +
-    para('Check in every day: share a link to what you published, or write 50 or more words on how the day went. Days off are fine, as long as you check in to say so. It takes about 30 seconds.') +
-    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 8px"><tr><td style="border-radius:999px;background:' + INK + '">' +
-      '<a href="' + esc(checkinUrl) + '" style="display:inline-block;padding:14px 26px;font-weight:600;font-size:15px;font-family:' + sans + ';color:#ffffff;text-decoration:none">Open your daily check-in</a></td></tr></table>' +
-    '<p style="margin:0 0 6px;font-weight:400;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Worth bookmarking: it\'s the same link every day.</p>' +
+    para('Check in every day: share a link to what you published, or write 50 or more words on how the day went. Days off are fine, as long as you check in to say so. It takes about 30 seconds, and I\'ll email you the check-in link just before we start.') +
     h('What happens next') +
     steps.map(function (t) { return para(t); }).join('') +
     para('Any questions, just reply to this email.') +
@@ -235,8 +232,8 @@ function welcomeEmail_(d, checkinUrl) {
     'Welcome, ' + String(d.name).trim().split(/\s+/)[0] + '.', '',
     'Your pact is signed. Pretext runs from Monday 21 December to Sunday 17 January.', '',
     'Your weekly goals', 'Floor: ' + posts(d.floor) + '. Target: ' + posts(d.target) + '. Stretch: ' + posts(d.stretch) + '.', '',
-    'The one rule', 'Check in every day: share a link to what you published, or write 50 or more words on how the day went. Days off are fine, as long as you check in to say so.',
-    'Your daily check-in (worth bookmarking): ' + checkinUrl, '',
+    'The one rule', 'Check in every day: share a link to what you published, or write 50 or more words on how the day went. Days off are fine, as long as you check in to say so. It takes about 30 seconds.',
+    'I\'ll email you the check-in link just before we start.', '',
     'What happens next',
     steps.map(function (t) { return '- ' + t.replace(/<[^>]+>/g, ''); }).join('\n'), '',
     'Any questions, just reply to this email.', '', 'Max', 'Organiser, Pretext',
