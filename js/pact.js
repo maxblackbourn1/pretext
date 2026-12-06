@@ -74,7 +74,12 @@
   const fit = el => { const n = Math.max(el.value.length, Number(el.dataset.min) || el.placeholder.length || 3); el.style.width = (n + 1.2) + 'ch'; };
   inputs.forEach(el => { fit(el); el.addEventListener('input', () => { fit(el); el.classList.remove('bad'); }); });
   const nameIn = form.elements.name, floorIn = form.elements.floor;
-  nameIn.addEventListener('input', () => { $('#sigText').textContent = nameIn.value.trim(); });
+  // the signature shrinks to fit long names rather than running off the line
+  function setSig(t) {
+    const el = $('#sigText'); el.textContent = t; el.style.fontSize = '';
+    let fs = 52; while (el.scrollWidth > el.clientWidth + 1 && fs > 26) { fs -= 2; el.style.fontSize = fs + 'px'; }
+  }
+  nameIn.addEventListener('input', () => setSig(nameIn.value.trim()));
   floorIn.addEventListener('input', () => { $('#pl').textContent = Number(floorIn.value) === 1 || floorIn.value === '' ? 'post' : 'posts'; });
   ['floor', 'target', 'stretch'].forEach(n => form.elements[n].addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); fit(e.target); }));
 
@@ -268,7 +273,7 @@
     if (result === 'fail') { $('#err').textContent = "That didn't go through. Check your connection and try again."; btn.disabled = false; btn.textContent = 'Sign and seal'; busy = false; return; }
     try { localStorage.setItem('pretext-signed', d.name); } catch (e) {}
     // seal it
-    $('#sigText').textContent = d.name;
+    setSig(d.name);
     placeStamp();
     const seal = $('#seal'); seal.classList.add('pressed');
     setTimeout(() => form.classList.add('thud'), 330);
