@@ -21,5 +21,5 @@ window.PRETEXT = {
   SLACK_URL: "",
 
   // Show the sign-up count and the "Signed so far" list on the homepage. Off until the numbers are worth showing.
-  SHOW_SIGNUPS: false
+  SHOW_SIGNUPS: true
 };
