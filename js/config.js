@@ -21,5 +21,7 @@ window.PRETEXT = {
   SLACK_URL: "",
 
   // Show the sign-up count and the "Signed so far" list on the homepage. Off until the numbers are worth showing.
-  SHOW_SIGNUPS: true
+  SHOW_SIGNUPS: true,
+  // Test or fake sign-ups to keep off the site (also taken off the count). Deleting the row in the admin sheet is the permanent fix.
+  HIDE_NAMES: ["asdsad"]
 };

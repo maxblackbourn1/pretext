@@ -31,7 +31,10 @@
       try {
         const [summary, people] = await Promise.all([sheet(id, 'Summary'), sheet(id, 'People')]);
         const sum = Object.fromEntries(summary.map(r => [r.Key, r.Value]));
-        return { count: Number(sum.writers || 0), people };
+        const hide = ((window.PRETEXT || {}).HIDE_NAMES || []).map(n => n.toLowerCase());
+        const shown = people.filter(p => !hide.includes(String(p.Name).trim().toLowerCase()));
+        const hiddenCount = people.length - shown.length;
+        return { count: Math.max(0, Number(sum.writers || 0) - hiddenCount), people: shown };
       } catch (e) { console.warn('Live data unavailable', e); return null; }
     },
     async apply() {
