@@ -215,7 +215,7 @@ function welcomeEmail_(d, checkinUrl) {
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
       tier('Floor', d.floor, 'What you\'ll manage even in a bad week.') +
       tier('Target', d.target, 'About 70% likely.') +
-      tier('Stretch', d.stretch, 'A week you\'d be very proud of.') +
+      tier('Aspirational', d.stretch, 'A week you\'d be very proud of.') +
     '</table>' +
     h('Checking in') +
     para('One check-in every day, by midnight your time with twelve hours\' grace. Rest days are one tap, and you can log them ahead of time (Christmas, a trip away), so you won\'t need to check in on those days.') +
@@ -232,7 +232,7 @@ function welcomeEmail_(d, checkinUrl) {
   const text = [
     'Welcome, ' + String(d.name).trim().split(/\s+/)[0] + '.', '',
     'Your pact is signed. Pretext runs from Monday 21 December to Sunday 17 January.', '',
-    'Your weekly goals', 'Floor: ' + posts(d.floor) + '. Target: ' + posts(d.target) + '. Stretch: ' + posts(d.stretch) + '.', '',
+    'Your weekly goals', 'Floor: ' + posts(d.floor) + '. Target: ' + posts(d.target) + '. Aspirational: ' + posts(d.stretch) + '.', '',
     'Checking in', 'One check-in every day, by midnight your time with twelve hours\' grace. Rest days are one tap, and you can log them ahead of time (Christmas, a trip away), so you won\'t need to check in on those days.',
     'I\'ll email you the check-in link just before we start.', '',
     'What happens next',
