@@ -354,6 +354,7 @@ function upgradeCheckinFormV2() {
     .setAllowResponseEdits(false);
   const find = function (title) { return f.getItems().filter(function (i) { return i.getTitle() === title; })[0]; };
   const indexOf = function (item) { return f.getItems().map(function (i) { return i.getId(); }).indexOf(item.getId()); };
+  const move = function (item, to) { const from = indexOf(item); if (from !== to) f.moveItem(from, from < to ? to - 1 : to); };
   const del = function (title) { const it = find(title); if (it) f.deleteItem(it); };
   const today = function (item, extra) {
     const mc = item.asMultipleChoiceItem();
@@ -387,37 +388,42 @@ function upgradeCheckinFormV2() {
   const pagePub = find('You published a piece').asPageBreakItem();
   pagePub.setTitle('You published a piece').setHelpText('');
   let dayPub = find(DAY_PUB_Q);
-  if (!dayPub) { dayPub = f.addMultipleChoiceItem().setTitle(DAY_PUB_Q); f.moveItem(dayPub, indexOf(pagePub) + 1); }
+  if (!dayPub) dayPub = f.addMultipleChoiceItem().setTitle(DAY_PUB_Q);
+  move(dayPub, indexOf(pagePub) + 1);
   today(dayPub);
   const link = find('Post link').asTextItem();
   link.setTitle('Post link').setHelpText('500+ words, written by you. Published two pieces? Submit this form once for each.');
-  f.moveItem(link, indexOf(dayPub) + 1);
+  move(link, indexOf(dayPub) + 1);
   let long = find(LONG_Q);
-  if (!long) { long = f.addCheckboxItem().setTitle(LONG_Q); f.moveItem(long, indexOf(link) + 1); }
+  if (!long) long = f.addCheckboxItem().setTitle(LONG_Q);
+  move(long, indexOf(link) + 1);
   long.asCheckboxItem().setChoiceValues(['Yes, 2,000 words or more (counts as two posts)']).setRequired(false);
 
   // Progress section
   const pageProg = (find('Progress note') || find('Progress')).asPageBreakItem();
   pageProg.setTitle('Progress').setHelpText('');
   let dayProg = find(DAY_PROG_Q);
-  if (!dayProg) { dayProg = f.addMultipleChoiceItem().setTitle(DAY_PROG_Q); f.moveItem(dayProg, indexOf(pageProg) + 1); }
+  if (!dayProg) dayProg = f.addMultipleChoiceItem().setTitle(DAY_PROG_Q);
+  move(dayProg, indexOf(pageProg) + 1);
   today(dayProg);
   const note = find('Progress update') || find('What did you do?');
   note.asParagraphTextItem().setTitle('What did you do?').setHelpText('One line is plenty, e.g. "Drafted the intro" or "Read two papers for my next post".');
-  f.moveItem(note, indexOf(dayProg) + 1);
+  move(note, indexOf(dayProg) + 1);
 
   // Rest section
   const pageRest = find('Rest day').asPageBreakItem();
   pageRest.setHelpText('Enjoy it. Christmas Day and New Year\'s Day are already covered for everyone.');
   let dayRest = find(DAY_REST_Q);
-  if (!dayRest) { dayRest = f.addMultipleChoiceItem().setTitle(DAY_REST_Q); f.moveItem(dayRest, indexOf(pageRest) + 1); }
+  if (!dayRest) dayRest = f.addMultipleChoiceItem().setTitle(DAY_REST_Q);
+  move(dayRest, indexOf(pageRest) + 1);
   today(dayRest, [PLAN_AHEAD]);
   let first = find(FIRST_OFF_Q);
-  if (!first) { first = f.addDateItem().setTitle(FIRST_OFF_Q); f.moveItem(first, indexOf(dayRest) + 1); }
+  if (!first) first = f.addDateItem().setTitle(FIRST_OFF_Q);
+  move(first, indexOf(dayRest) + 1);
   first.asDateItem().setHelpText('Only if you\'re planning ahead.').setRequired(false);
   const back = find('Back on');
   back.asDateItem().setHelpText('Optional. Away for more than a day? Put the day you\'re back and every day until then is covered.');
-  f.moveItem(back, indexOf(first) + 1);
+  move(back, indexOf(first) + 1);
 
   // Branching: each section goes straight to submit
   kind.setChoices([
