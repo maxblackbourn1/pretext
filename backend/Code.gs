@@ -342,6 +342,52 @@ const DAY_REST_Q = 'Which day is your rest day?';
 const FIRST_OFF_Q = 'First day off';
 const LONG_Q = '2,000+ words?';
 const PLAN_AHEAD = 'A later day (planning ahead)';
+const LINKS_Q = 'Links to anything you published';
+const LONG_COUNT_Q = 'How many of these are 2,000+ words?';
+const WRITING_CHOICE = 'Writing day';
+const CHECKIN_DESCRIPTION_V3 = 'Once a day, by midnight your time (with twelve hours\' grace).\n\n' +
+  'This isn\'t a test of how much you wrote. On a writing day, say in a line what you did, and paste links if you published anything. Taking the day off? Log a rest day. Both count.';
+
+/** One-off: merges "published" and "progress" into a single writing-day section. Safe to run twice. */
+function upgradeCheckinFormV3() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const f = FormApp.openById(p.CHECKIN_FORM_ID);
+  f.setDescription(CHECKIN_DESCRIPTION_V3);
+  const find = function (title) { return f.getItems().filter(function (i) { return i.getTitle() === title; })[0]; };
+  const indexOf = function (item) { return f.getItems().map(function (i) { return i.getId(); }).indexOf(item.getId()); };
+  const move = function (item, to) { const from = indexOf(item); if (from !== to) f.moveItem(from, from < to ? to - 1 : to); };
+
+  const kind = find('What are you logging?') || find('What kind of day was it?');
+  const mc = kind.asMultipleChoiceItem();
+  const pageWrite = (find('Progress') || find('Writing day')).asPageBreakItem();
+  const pageRest = find('Rest day').asPageBreakItem();
+
+  // Point the choices at the two remaining sections before removing the published section
+  mc.setTitle('What kind of day was it?').setChoices([
+    mc.createChoice(WRITING_CHOICE, pageWrite),
+    mc.createChoice(REST_CHOICE, pageRest),
+  ]);
+  pageWrite.setGoToPage(FormApp.PageNavigationType.CONTINUE);
+  pageRest.setGoToPage(FormApp.PageNavigationType.SUBMIT); // writing section ends the form
+
+  ['You published a piece', DAY_PUB_Q, 'Post link', LONG_Q].forEach(function (t) { const it = find(t); if (it) f.deleteItem(it); });
+
+  pageWrite.setTitle('Writing day').setHelpText('');
+  const note = find('What did you do?');
+  note.asParagraphTextItem().setHelpText('One line is plenty, e.g. "Drafted the intro", "Read two papers for my next post", or "Published my piece on evals and started the next one".');
+  let links = find(LINKS_Q);
+  if (!links) { f.addParagraphTextItem().setTitle(LINKS_Q); links = find(LINKS_Q); }
+  links.asParagraphTextItem().setRequired(false)
+    .setHelpText('Optional. One link per line. A piece counts if it\'s 500+ words and written by you.');
+  move(links, indexOf(note) + 1);
+  let long = find(LONG_COUNT_Q);
+  if (!long) { f.addMultipleChoiceItem().setTitle(LONG_COUNT_Q); long = find(LONG_COUNT_Q); }
+  long.asMultipleChoiceItem().setChoiceValues(['1', '2', '3']).setRequired(false)
+    .setHelpText('Only if you pasted links. Each long piece counts as two posts.');
+  move(long, indexOf(links) + 1);
+  CacheService.getScriptCache().remove('prefill_base');
+  Logger.log('Check-in form updated: ' + f.getPublishedUrl());
+}
 const CHECKIN_DESCRIPTION_V2 = 'Once a day, by midnight your time (with twelve hours\' grace).\n\n' +
   'This isn\'t a test of how much you wrote. Published something? Paste the link. Did something real (drafting, editing, reading for a piece)? Say what in a line. Didn\'t? Log a rest day. All three count.';
 
@@ -603,8 +649,7 @@ function checkinLinkEmail_(d, link) {
     '<p style="margin:0 0 6px;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Or copy this link: <a href="' + esc(link) + '" style="color:' + MUTE + '">' + esc(link.replace(/^https?:\/\//, '')) + '</a></p>';
 
   const ways = [
-    '<b>Published a piece?</b> Paste the link.',
-    '<b>Made progress?</b> One line on what you did. Drafting, editing and reading for a piece all count.',
+    '<b>Writing day?</b> One line on what you did (drafting, editing and reading for a piece all count), plus links to anything you published.',
     '<b>Rest day?</b> One tap. Away for a while? Add the day you\'re back and every day until then is covered. Christmas Day and New Year\'s Day are covered for everyone.',
   ];
   const extras = [];
@@ -766,19 +811,22 @@ function buildModel_(admin, tz) {
       const bi = dayIndex_(back instanceof Date ? Utilities.formatDate(back, tz, 'yyyy-MM-dd') : String(back));
       for (let d = di + 1; d < Math.min(bi, di + 15); d++) markDay_(x, d, todayIdx);
     }
-    if (/^I published/i.test(kind)) {
-      const url = String(checkins.get(r, 'Post link') || '').trim();
-      if (url && !x.urls[url]) {
-        x.urls[url] = true;
-        const words = toNum_(checkins.get(r, 'Word count'));
-        const long = String(checkins.get(r, LONG_Q) || '') !== '';
-        const credit = long || words >= CONFIG.LONG_PIECE_WORDS ? 2 : 1;
-        x.pieces += credit;
-        x.weekPieces[w] += credit;
-        x.words += Math.min(words, CONFIG.WORD_CAP_PER_PIECE);
-        x.posts.push({ date: date, title: String(checkins.get(r, 'Post title') || url), url: url, words: words });
-      }
-    }
+    const urls = (String(checkins.get(r, 'Post link') || '') + '\n' + String(checkins.get(r, LINKS_Q) || ''))
+      .match(/https?:\/\/[^\s<>"]+/g) || [];
+    const words = toNum_(checkins.get(r, 'Word count'));
+    let longLeft = String(checkins.get(r, LONG_Q) || '') !== '' || words >= CONFIG.LONG_PIECE_WORDS ? 1 : 0;
+    longLeft += toNum_(checkins.get(r, LONG_COUNT_Q));
+    urls.forEach(function (raw) {
+      const url = raw.replace(/[).,;]+$/, '');
+      if (x.urls[url]) return;
+      x.urls[url] = true;
+      const credit = longLeft > 0 ? 2 : 1;
+      if (longLeft > 0) longLeft--;
+      x.pieces += credit;
+      x.weekPieces[w] += credit;
+      x.words += Math.min(words, CONFIG.WORD_CAP_PER_PIECE);
+      x.posts.push({ date: date, title: String(checkins.get(r, 'Post title') || url), url: url, words: words });
+    });
     x.comments += String(checkins.get(r, 'Comment links') || '').split(/\s+/).filter(function (s) { return /^https?:\/\//.test(s); }).length;
   });
 
