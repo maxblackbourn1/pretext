@@ -595,6 +595,7 @@ function personDays_(admin, email, personTz) {
     if (e.email !== email) return;
     if (e.status === 'writing') days[e.date] = { s: 'writing', note: e.note, links: e.links, long: e.long };
     else if (e.status === 'rest') days[e.date] = { s: 'rest' };
+    else if (e.status === 'on') days[e.date] = { s: 'on' };
   });
   return days;
 }
@@ -620,7 +621,8 @@ function saveDay_(p) {
   if (!email) return { ok: false, error: 'link' };
   const date = String(p.date || '');
   const status = String(p.status || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || ['writing', 'rest', 'clear'].indexOf(status) < 0) return { ok: false, error: 'bad' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || ['writing', 'rest', 'on', 'clear'].indexOf(status) < 0) return { ok: false, error: 'bad' };
+  if (status === 'on' && (CONFIG.FREE_DAYS || []).indexOf(date) < 0) return { ok: false, error: 'bad' };
   // Server-side guard (the page enforces the friendly rules): check-ins only near today; rest days only from yesterday on.
   const todayUtc = Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd');
   const diff = Math.round((Date.UTC.apply(null, ymd_(date)) - Date.UTC.apply(null, ymd_(todayUtc))) / 86400000);
@@ -646,7 +648,7 @@ function saveDay_(p) {
   } finally {
     lock.releaseLock();
   }
-  return { ok: true, date: date, day: status === 'writing' ? { s: 'writing', note: note, links: links, long: long } : status === 'rest' ? { s: 'rest' } : null };
+  return { ok: true, date: date, day: status === 'writing' ? { s: 'writing', note: note, links: links, long: long } : status === 'clear' ? null : { s: status } };
 }
 
 // ------------------------------------------------------------------ PERSONAL LINKS
@@ -964,6 +966,7 @@ function buildModel_(admin, tz) {
   // Check-ins and rest days from the calendar page (pretextwriting.com/me)
   readLog_(admin).forEach(function (e) {
     const x = byEmail[e.email];
+    if (x && e.status === 'on') { (x.onDays = x.onDays || {})[e.date] = true; return; }
     if (!x || (e.status !== 'writing' && e.status !== 'rest')) return;
     const di = dayIndex_(e.date);
     if (di < 0 || di >= totalDays) return;
@@ -973,7 +976,7 @@ function buildModel_(admin, tz) {
 
   const people = Object.keys(byEmail).map(function (k) { return byEmail[k]; });
   people.forEach(function (x) {
-    (CONFIG.FREE_DAYS || []).forEach(function (fd) { markDay_(x, dayIndex_(fd), todayIdx); });
+    (CONFIG.FREE_DAYS || []).forEach(function (fd) { if (!(x.onDays && x.onDays[fd])) markDay_(x, dayIndex_(fd), todayIdx); });
     x.posts.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
     x.checkinDays = Object.keys(x.days).length;
     x.checkedInToday = !!x.days[todayStr];

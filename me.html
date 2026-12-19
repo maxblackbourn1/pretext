@@ -7,54 +7,61 @@
 <title>Your Pretext</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/site.css?v=10">
-<link rel="stylesheet" href="css/me.css?v=1">
+<link rel="stylesheet" href="css/me.css?v=2">
 </head>
 <body>
-<main class="me" id="app">
-  <header class="me-top">
-    <a class="logo" href="./" aria-label="Pretext home"><span class="word">pretext</span></a>
+<div class="page">
+  <div class="rb-host page-art" id="pageArt" aria-hidden="true"><canvas class="rb-base"></canvas></div>
+
+  <nav class="nav" id="nav"><div class="wrap">
+    <a class="logo" href="./" aria-label="Pretext home"><span class="word">pretext</span><span class="lr" aria-hidden="true"></span></a>
     <span class="me-streak" id="streak" hidden></span>
-  </header>
+  </div></nav>
 
-  <section id="loading" class="me-loading">
-    <p>Loading your page<span class="dots"><i></i><i></i><i></i></span></p>
-  </section>
+  <main class="me" id="app">
+    <section id="loading" class="me-loading">
+      <p>Opening your Pretext<span class="dots"><i></i><i></i><i></i></span></p>
+    </section>
 
-  <section id="error" class="me-error" hidden>
-    <h1>Hmm, that link didn't work.</h1>
-    <p>Use the personal link from your Pretext email. If it still doesn't work, reply to that email and Max will sort it out.</p>
-  </section>
+    <section id="error" class="me-error" hidden>
+      <h1>Hmm, that link didn&rsquo;t work.</h1>
+      <p>Use the personal link from your Pretext email. If it still doesn&rsquo;t work, reply to that email and Max will sort it out.</p>
+    </section>
 
-  <section id="main" hidden>
-    <h1 class="me-hello" id="hello"></h1>
-    <p class="me-sub" id="sub"></p>
+    <section id="main" hidden>
+      <p class="kick" id="kick"></p>
+      <h1 class="me-hello" id="hello"></h1>
+      <p class="me-sub" id="sub"></p>
 
-    <div class="week">
-      <div class="week-head">
-        <button class="wk-nav" id="prev" aria-label="Previous week">&#8249;</button>
-        <div class="wk-title"><b id="wkName"></b><span id="wkDates"></span></div>
-        <button class="wk-nav" id="next" aria-label="Next week">&#8250;</button>
+      <div class="panel week">
+        <div class="week-head">
+          <button class="wk-nav" id="prev" aria-label="Previous week">&#8249;</button>
+          <div class="wk-title"><b id="wkName"></b><span id="wkDates"></span></div>
+          <button class="wk-nav" id="next" aria-label="Next week">&#8250;</button>
+        </div>
+        <div class="strip" id="strip" role="list"></div>
+        <div class="legend"><span><i class="lg done"></i>Checked in</span><span><i class="lg rest"></i>Rest day</span><span><i class="lg empty"></i>Tap a future day to take it off</span></div>
       </div>
-      <div class="strip" id="strip" role="list"></div>
-      <p class="strip-hint">Tap a future day to book it off. Tap it again to switch it back on.</p>
-    </div>
 
-    <div class="card" id="card"></div>
+      <div class="panel card" id="card"></div>
 
-    <div class="goals" id="goals"></div>
+      <div class="panel goals" id="goals"></div>
 
-    <div class="past" id="pastWrap" hidden>
-      <h2>Your weeks</h2>
-      <div id="past"></div>
-    </div>
+      <div class="past" id="pastWrap" hidden>
+        <h2>Your weeks</h2>
+        <div id="past"></div>
+      </div>
 
-    <p class="me-foot">This page is yours: the link is your sign-in, so bookmark it and don't share it.</p>
-  </section>
+      <p class="me-foot">This page is yours. The link is your sign-in, so bookmark it and keep it to yourself.</p>
+    </section>
+  </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</main>
+</div>
 
 <script src="js/config.js?v=13"></script>
-<script src="js/me.js?v=1"></script>
+<script src="js/ribbons.js?v=10"></script>
+<script src="js/brand.js?v=10"></script>
+<script src="js/me.js?v=2"></script>
 </body>
 </html>
