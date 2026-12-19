@@ -38,9 +38,10 @@ const CONFIG = {
   SLACK_WEBHOOK_URL: '',           // Optional. Slack incoming-webhook URL for reminders.
   REMINDER_HOUR: 20,               // Daily Slack reminder hour, in the script's timezone.
   FREE_DAYS: ['2026-12-25', '2027-01-01'], // Count as checked in for everyone, no check-in needed.
+  SKIP_EMAILS: [],                 // Test sign-ups that should never get program emails.
 };
 
-const SIGNUP_HEADERS = ['Timestamp', 'Name', 'Email', 'Blog URL', 'Timezone', 'Floor', 'Target', 'Stretch', 'Pod', 'Public listing'];
+const SIGNUP_HEADERS = ['Timestamp', 'Name', 'Email', 'Blog URL', 'Timezone', 'Floor', 'Target', 'Stretch', 'Pod', 'Public listing', 'Token', 'Link sent'];
 
 // ------------------------------------------------------------------ SETUP
 
@@ -111,7 +112,14 @@ function resetSetup() {
 // ------------------------------------------------------------------ SIGN-UPS (web app)
 
 /** Health check: open the /exec URL in a browser and you should see {"ok":true}. */
-function doGet() {
+/** GET ?checkin=TOKEN returns the person's pre-filled check-in form link (used by pretextwriting.com/checkin). */
+function doGet(e) {
+  const q = (e && e.parameter) || {};
+  if (q.checkin !== undefined) {
+    const token = String(q.checkin || '').trim();
+    const email = token ? emailForToken_(token) : '';
+    return json_({ ok: true, personal: !!email, url: email ? prefilledUrl_(email) : checkinFormUrl_() });
+  }
   return json_({ ok: true, program: CONFIG.PROGRAM_NAME });
 }
 
@@ -137,8 +145,14 @@ function doPost(e) {
     const props = PropertiesService.getScriptProperties().getProperties();
     const admin = SpreadsheetApp.openById(props.ADMIN_SS_ID);
     const sh = ensureSheet_(admin, 'Signups', SIGNUP_HEADERS);
-    sh.appendRow([new Date(), d.name, d.email, d.blog, d.timezone, d.floor, d.target, d.stretch, d.pod, d.public]
-      .map(function (v) { return typeof v === 'string' ? safeCell_(v) : v; }));
+    const cols = signupCols_(sh);
+    d.token = tokenForEmail_(sh, cols, d.email) || newToken_();
+    const row = [new Date(), d.name, d.email, d.blog, d.timezone, d.floor, d.target, d.stretch, d.pod, d.public]
+      .map(function (v) { return typeof v === 'string' ? safeCell_(v) : v; });
+    while (row.length < sh.getLastColumn()) row.push('');
+    row[cols.token] = d.token;
+    if (props.LINKS_SENT === 'yes') row[cols.sent] = 'in welcome email';
+    sh.appendRow(row);
   } finally {
     lock.releaseLock();
   }
@@ -160,7 +174,7 @@ function validate_(d) {
 
 function welcome_(d) {
   const p = PropertiesService.getScriptProperties().getProperties();
-  const checkinUrl = FormApp.openById(p.CHECKIN_FORM_ID).getPublishedUrl();
+  const checkinUrl = p.LINKS_SENT === 'yes' ? personalLink_(d.token) : '';
   if (CONFIG.SEND_WELCOME_EMAIL && MailApp.getRemainingDailyQuota() > 5) {
     const mail = welcomeEmail_(d, checkinUrl);
     MailApp.sendEmail({ to: d.email, subject: mail.subject, body: mail.text, htmlBody: mail.html,
@@ -198,8 +212,8 @@ function welcomeEmail_(d, checkinUrl) {
   };
   const steps = [
     "<b>Before the 21st:</b> if you don't have somewhere to publish yet, a free Substack takes a few minutes. It also helps to jot down a list of things you might write about.",
-    pod ? '<b>In week one:</b> check in on at least five of the first seven days and you\'ll be placed in a pod of four from week two.'
-        : "<b>In week one:</b> you chose to go solo, which is completely fine. If you change your mind, reply to this email and we'll find you a pod.",
+    pod ? '<b>In week one:</b> check in on at least five of the first seven days and you\'ll be matched with a writing partner from week two.'
+        : "<b>In week one:</b> you chose to go solo, which is completely fine. If you change your mind, reply to this email and we'll find you a partner.",
   ];
   if (CONFIG.SLACK_INVITE_URL) steps.push('<b>Join the Slack</b> to meet everyone else: <a href="' + esc(CONFIG.SLACK_INVITE_URL) + '" style="color:' + PLUM + '">join here</a>.');
 
@@ -219,7 +233,8 @@ function welcomeEmail_(d, checkinUrl) {
     '</table>' +
     h('Checking in') +
     para('One check-in every day, by midnight your time with twelve hours\' grace. Rest days are one tap, and you can log them ahead of time (Christmas, a trip away), so you won\'t need to check in on those days.') +
-    para('I\'ll email you the check-in link just before we start.') +
+    (checkinUrl ? para('Your personal check-in link (bookmark it): <a href="' + esc(checkinUrl) + '" style="color:' + PLUM + '">' + esc(checkinUrl.replace(/^https?:\/\//, '')) + '</a>')
+      : para('I\'ll email you the check-in link just before we start.')) +
     h('What happens next') +
     steps.map(function (t) { return para(t); }).join('') +
     para('Any questions, just reply to this email.') +
@@ -234,7 +249,7 @@ function welcomeEmail_(d, checkinUrl) {
     'Your pact is signed. Pretext runs from Monday 21 December to Sunday 17 January.', '',
     'Your weekly goals', 'Floor: ' + posts(d.floor) + '. Target: ' + posts(d.target) + '. Aspirational: ' + posts(d.stretch) + '.', '',
     'Checking in', 'One check-in every day, by midnight your time with twelve hours\' grace. Rest days are one tap, and you can log them ahead of time (Christmas, a trip away), so you won\'t need to check in on those days.',
-    'I\'ll email you the check-in link just before we start.', '',
+    checkinUrl ? 'Your personal check-in link (bookmark it): ' + checkinUrl : 'I\'ll email you the check-in link just before we start.', '',
     'What happens next',
     steps.map(function (t) { return '- ' + t.replace(/<[^>]+>/g, ''); }).join('\n'), '',
     'Any questions, just reply to this email.', '', 'Max', 'Organiser, Pretext',
@@ -316,6 +331,302 @@ function upgradeCheckinForm() {
   ]);
   note.asPageBreakItem().setGoToPage(comments.asPageBreakItem());
   Logger.log('Check-in form updated: ' + f.getPublishedUrl());
+}
+
+
+// ------------------------------------------------------------------ CHECK-IN FORM v2 (19 Dec)
+
+const DAY_PUB_Q = 'Which day is this piece for?';
+const DAY_PROG_Q = 'Which day are you logging?';
+const DAY_REST_Q = 'Which day is your rest day?';
+const FIRST_OFF_Q = 'First day off';
+const LONG_Q = '2,000+ words?';
+const PLAN_AHEAD = 'A later day (planning ahead)';
+const CHECKIN_DESCRIPTION_V2 = 'Once a day, by midnight your time (with twelve hours\' grace).\n\n' +
+  'This isn\'t a test of how much you wrote. Published something? Paste the link. Did something real (drafting, editing, reading for a piece)? Say what in a line. Didn\'t? Log a rest day. All three count.';
+
+/** One-off: restructures the live check-in form. Safe to run twice. */
+function upgradeCheckinFormV2() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const f = FormApp.openById(p.CHECKIN_FORM_ID);
+  f.setDescription(CHECKIN_DESCRIPTION_V2)
+    .setConfirmationMessage('Logged. See you tomorrow.')
+    .setAllowResponseEdits(false);
+  const find = function (title) { return f.getItems().filter(function (i) { return i.getTitle() === title; })[0]; };
+  const indexOf = function (item) { return f.getItems().map(function (i) { return i.getId(); }).indexOf(item.getId()); };
+  const del = function (title) { const it = find(title); if (it) f.deleteItem(it); };
+  const today = function (item, extra) {
+    const mc = item.asMultipleChoiceItem();
+    mc.setChoiceValues(['Today', 'Yesterday'].concat(extra || [])).setRequired(true);
+    return mc;
+  };
+
+  // Drop what we no longer ask
+  ['Check-in date', 'Post title', 'Word count', 'Comment links', 'Comments (optional)'].forEach(del);
+
+  // Page 1
+  const email = find('Email');
+  email.asTextItem().setHelpText('Already filled in if you used your personal link.');
+  const kind = find('What are you logging?').asMultipleChoiceItem();
+  kind.setHelpText('');
+
+  // Published section: day, link, long piece
+  const pagePub = find('You published a piece').asPageBreakItem();
+  pagePub.setTitle('You published a piece').setHelpText('');
+  let dayPub = find(DAY_PUB_Q);
+  if (!dayPub) { dayPub = f.addMultipleChoiceItem().setTitle(DAY_PUB_Q); f.moveItem(dayPub, indexOf(pagePub) + 1); }
+  today(dayPub);
+  const link = find('Post link').asTextItem();
+  link.setTitle('Post link').setHelpText('500+ words, written by you. Published two pieces? Submit this form once for each.');
+  f.moveItem(link, indexOf(dayPub) + 1);
+  let long = find(LONG_Q);
+  if (!long) { long = f.addCheckboxItem().setTitle(LONG_Q); f.moveItem(long, indexOf(link) + 1); }
+  long.asCheckboxItem().setChoiceValues(['Yes, 2,000 words or more (counts as two posts)']).setRequired(false);
+
+  // Progress section
+  const pageProg = find('Progress note').asPageBreakItem();
+  pageProg.setTitle('Progress').setHelpText('');
+  let dayProg = find(DAY_PROG_Q);
+  if (!dayProg) { dayProg = f.addMultipleChoiceItem().setTitle(DAY_PROG_Q); f.moveItem(dayProg, indexOf(pageProg) + 1); }
+  today(dayProg);
+  const note = find('Progress update') || find('What did you do?');
+  note.asParagraphTextItem().setTitle('What did you do?').setHelpText('One line is plenty, e.g. "Drafted the intro" or "Read two papers for my next post".');
+  f.moveItem(note, indexOf(dayProg) + 1);
+
+  // Rest section
+  const pageRest = find('Rest day').asPageBreakItem();
+  pageRest.setHelpText('Enjoy it. Christmas Day and New Year\'s Day are already covered for everyone.');
+  let dayRest = find(DAY_REST_Q);
+  if (!dayRest) { dayRest = f.addMultipleChoiceItem().setTitle(DAY_REST_Q); f.moveItem(dayRest, indexOf(pageRest) + 1); }
+  today(dayRest, [PLAN_AHEAD]);
+  let first = find(FIRST_OFF_Q);
+  if (!first) { first = f.addDateItem().setTitle(FIRST_OFF_Q); f.moveItem(first, indexOf(dayRest) + 1); }
+  first.asDateItem().setHelpText('Only if you\'re planning ahead.').setRequired(false);
+  const back = find('Back on');
+  back.asDateItem().setHelpText('Optional. Away for more than a day? Put the day you\'re back and every day until then is covered.');
+  f.moveItem(back, indexOf(first) + 1);
+
+  // Branching: each section goes straight to submit
+  kind.setChoices([
+    kind.createChoice('I published a piece', pagePub),
+    kind.createChoice('I made progress', pageProg),
+    kind.createChoice(REST_CHOICE, pageRest),
+  ]);
+  pageProg.setGoToPage(FormApp.PageNavigationType.SUBMIT); // after the published section
+  pageRest.setGoToPage(FormApp.PageNavigationType.SUBMIT); // after the progress section
+  CacheService.getScriptCache().remove('prefill_base');
+  Logger.log('Check-in form updated: ' + f.getPublishedUrl());
+}
+
+/** The local date a check-in row is for. Old rows used a date picker; new ones say Today, Yesterday or plan ahead. */
+function checkinDate_(sheet, r, personTz, scriptTz) {
+  const asDate = function (v) { return v instanceof Date ? Utilities.formatDate(v, scriptTz, 'yyyy-MM-dd') : String(v || ''); };
+  const old = sheet.get(r, 'Check-in date');
+  if (old) return asDate(old);
+  const choice = String(sheet.get(r, DAY_PUB_Q) || sheet.get(r, DAY_PROG_Q) || sheet.get(r, DAY_REST_Q) || 'Today');
+  if (choice === PLAN_AHEAD) {
+    const first = sheet.get(r, FIRST_OFF_Q);
+    if (first) return asDate(first);
+  }
+  const ts = sheet.get(r, 'Timestamp');
+  const when = ts instanceof Date ? ts : new Date(ts);
+  let local = Utilities.formatDate(when, scriptTz, 'yyyy-MM-dd');
+  const zone = ianaZone_(personTz);
+  if (zone) { try { local = Utilities.formatDate(when, zone, 'yyyy-MM-dd'); } catch (e) { /* unknown zone: keep script time */ } }
+  if (/^Yesterday/i.test(choice)) {
+    const m = ymd_(local);
+    local = Utilities.formatDate(new Date(Date.UTC(m[0], m[1], m[2] - 1)), 'UTC', 'yyyy-MM-dd');
+  }
+  return local;
+}
+
+/** Sign-ups store e.g. "UTC+0 Europe/London". */
+function ianaZone_(s) { const m = String(s || '').match(/([A-Za-z_]+\/[A-Za-z_\/+\-]+)/); return m ? m[1] : ''; }
+
+// ------------------------------------------------------------------ PERSONAL LINKS
+
+function newToken_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 16); }
+function personalLink_(token) { return (CONFIG.WEBSITE_URL || 'https://www.pretextwriting.com') + '/checkin?id=' + token; }
+function checkinFormUrl_() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  return FormApp.openById(p.CHECKIN_FORM_ID).getPublishedUrl();
+}
+
+/** Column positions in Signups (0-based), adding Token and Link sent if missing. */
+function signupCols_(sh) {
+  let header = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  ['Token', 'Link sent'].forEach(function (h) {
+    if (header.indexOf(h) < 0) { sh.getRange(1, header.length + 1).setValue(h); header.push(h); }
+  });
+  const at = function (h) { return header.indexOf(h); };
+  return { email: at('Email'), name: at('Name'), token: at('Token'), sent: at('Link sent'), floor: at('Floor'),
+    target: at('Target'), stretch: at('Stretch'), pod: at('Pod') };
+}
+
+function tokenForEmail_(sh, cols, email) {
+  if (sh.getLastRow() < 2) return '';
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  for (let i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i][cols.email]).trim().toLowerCase() === email && rows[i][cols.token]) return String(rows[i][cols.token]);
+  }
+  return '';
+}
+
+/** Gives every sign-up a token (one per email). Safe to run again. */
+function ensureTokens() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const sh = SpreadsheetApp.openById(p.ADMIN_SS_ID).getSheetByName('Signups');
+  const cols = signupCols_(sh);
+  const rng = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn());
+  const rows = rng.getValues();
+  const byEmail = {};
+  rows.forEach(function (r) { const e = String(r[cols.email]).trim().toLowerCase(); if (r[cols.token]) byEmail[e] = r[cols.token]; });
+  let made = 0;
+  const col = rows.map(function (r) {
+    const e = String(r[cols.email]).trim().toLowerCase();
+    if (!e) return [r[cols.token]];
+    if (!byEmail[e]) { byEmail[e] = newToken_(); made++; }
+    return [byEmail[e]];
+  });
+  sh.getRange(2, cols.token + 1, col.length, 1).setValues(col);
+  Logger.log('Tokens ready. New ones made: ' + made);
+}
+
+function emailForToken_(token) {
+  if (!/^[a-f0-9]{16}$/.test(token)) return '';
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('tok_' + token);
+  if (hit) return hit;
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const sh = SpreadsheetApp.openById(p.ADMIN_SS_ID).getSheetByName('Signups');
+  const cols = signupCols_(sh);
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][cols.token]) === token) {
+      const email = String(rows[i][cols.email]).trim().toLowerCase();
+      cache.put('tok_' + token, email, 21600);
+      return email;
+    }
+  }
+  return '';
+}
+
+/** The form link with the email question filled in. */
+function prefilledUrl_(email) {
+  const cache = CacheService.getScriptCache();
+  let base = cache.get('prefill_base');
+  const MARK = 'pretext.placeholder@example.com';
+  if (!base) {
+    const p = PropertiesService.getScriptProperties().getProperties();
+    const f = FormApp.openById(p.CHECKIN_FORM_ID);
+    const item = f.getItems().filter(function (i) { return i.getTitle() === 'Email'; })[0].asTextItem();
+    base = f.createResponse().withItemResponse(item.createResponse(MARK)).toPrefilledUrl();
+    cache.put('prefill_base', base, 21600);
+  }
+  return base.replace(encodeURIComponent(MARK), encodeURIComponent(email)).replace(MARK, encodeURIComponent(email));
+}
+
+// ------------------------------------------------------------------ CHECK-IN LINK EMAIL
+
+/** Sends the check-in link email to ORGANISER_EMAIL only. Run this first and read it. */
+function sendTestCheckinLink() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const sh = SpreadsheetApp.openById(p.ADMIN_SS_ID).getSheetByName('Signups');
+  const cols = signupCols_(sh);
+  const token = tokenForEmail_(sh, cols, CONFIG.ORGANISER_EMAIL.toLowerCase()) || 'test';
+  const mail = checkinLinkEmail_({ name: 'Max Blackbourn', floor: 1, target: 3, stretch: 5, pod: 'Yes' }, personalLink_(token));
+  MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: '[Test] ' + mail.subject, body: mail.text, htmlBody: mail.html, name: CONFIG.PROGRAM_NAME });
+  Logger.log('Test sent to ' + CONFIG.ORGANISER_EMAIL + '. Link used: ' + personalLink_(token));
+}
+
+/** Emails every signer their personal check-in link. Skips anyone already sent, so it's safe to re-run if it stops partway. */
+function sendCheckinLinks() {
+  ensureTokens();
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const sh = SpreadsheetApp.openById(p.ADMIN_SS_ID).getSheetByName('Signups');
+  const cols = signupCols_(sh);
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  const skip = (CONFIG.SKIP_EMAILS || []).map(function (e) { return e.toLowerCase(); });
+  const latest = {}; // email -> last row index (a re-signed pact replaces the earlier one)
+  rows.forEach(function (r, i) { const e = String(r[cols.email]).trim().toLowerCase(); if (e) latest[e] = i; });
+  const done = {};
+  rows.forEach(function (r) { if (r[cols.sent]) done[String(r[cols.email]).trim().toLowerCase()] = true; });
+  let sent = 0, stopped = false;
+  Object.keys(latest).forEach(function (email) {
+    if (stopped || done[email] || skip.indexOf(email) > -1) return;
+    if (MailApp.getRemainingDailyQuota() < 10) { stopped = true; return; }
+    const r = rows[latest[email]];
+    const d = { name: String(r[cols.name]).replace(/^'/, ''), floor: r[cols.floor], target: r[cols.target], stretch: r[cols.stretch], pod: r[cols.pod] };
+    const mail = checkinLinkEmail_(d, personalLink_(r[cols.token]));
+    MailApp.sendEmail({ to: email, subject: mail.subject, body: mail.text, htmlBody: mail.html,
+      name: CONFIG.PROGRAM_NAME, replyTo: CONFIG.ORGANISER_EMAIL || undefined });
+    sh.getRange(latest[email] + 2, cols.sent + 1).setValue(Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd HH:mm') + ' UTC');
+    sent++;
+  });
+  if (!stopped) PropertiesService.getScriptProperties().setProperty('LINKS_SENT', 'yes');
+  Logger.log('Sent ' + sent + ' emails.' + (stopped ? ' Stopped: daily email quota nearly used up. Run again tomorrow to finish.' : ' Everyone has their link. New signers will now get it in their welcome email.'));
+}
+
+function checkinLinkEmail_(d, link) {
+  const site = CONFIG.WEBSITE_URL || 'https://www.pretextwriting.com';
+  const esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const firstRaw = String(d.name).trim().split(/\s+/)[0];
+  const first = esc(firstRaw);
+  const posts = function (n) { return n + (Number(n) === 1 ? ' post' : ' posts'); };
+  const pod = /^yes/i.test(d.pod || '');
+  const INK = '#141217', MUTE = '#6b6472', PLUM = '#5a1f6e';
+  const serif = "Georgia,'Times New Roman',serif", sans = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+  const h = function (t) { return '<p style="margin:30px 0 10px;font-style:italic;font-weight:400;font-size:22px;line-height:1.3;font-family:' + serif + ';color:' + PLUM + '">' + t + '</p>'; };
+  const para = function (t) { return '<p style="margin:0 0 14px;font-weight:400;font-size:16px;line-height:1.65;font-family:' + sans + ';color:' + INK + '">' + t + '</p>'; };
+  const li = function (t) { return '<li style="margin:0 0 8px;font-weight:400;font-size:16px;line-height:1.6;font-family:' + sans + ';color:' + INK + '">' + t + '</li>'; };
+  const button = '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 10px"><tr><td style="background:' + PLUM + ';border-radius:999px">' +
+    '<a href="' + esc(link) + '" style="display:inline-block;padding:14px 30px;font-weight:600;font-size:16px;font-family:' + sans + ';color:#ffffff;text-decoration:none">Check in</a></td></tr></table>' +
+    '<p style="margin:0 0 6px;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Or copy this link: <a href="' + esc(link) + '" style="color:' + MUTE + '">' + esc(link.replace(/^https?:\/\//, '')) + '</a></p>';
+
+  const ways = [
+    '<b>Published a piece?</b> Paste the link.',
+    '<b>Made progress?</b> One line on what you did. Drafting, editing and reading for a piece all count.',
+    '<b>Rest day?</b> One tap. Away for a while? Add the day you\'re back and every day until then is covered. Christmas Day and New Year\'s Day are covered for everyone.',
+  ];
+  const extras = [];
+  if (CONFIG.SLACK_INVITE_URL) extras.push('Come and say hello on the Slack: <a href="' + esc(CONFIG.SLACK_INVITE_URL) + '" style="color:' + PLUM + '">join here</a>.');
+  if (pod) extras.push('During the first week I\'ll send a short form to match you with a writing partner from week two. Checking in on five of the first seven days keeps you in for it.');
+
+  const html =
+    '<!doctype html><html><body style="margin:0;padding:0;background:#f4f1f3">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1f3"><tr><td align="center" style="padding:28px 12px">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fbfafa;border-radius:18px;overflow:hidden">' +
+    '<tr><td><a href="' + site + '"><img src="' + site + '/img/email-header.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:28px;color:#141217;padding:0"></a></td></tr>' +
+    '<tr><td style="padding:12px 44px 40px">' +
+    '<p style="margin:0 0 6px;font-style:italic;font-weight:400;font-size:34px;line-height:1.2;font-family:' + serif + ';color:' + INK + '">See you Monday, ' + first + '.</p>' +
+    para('Pretext starts on <b>Monday 21 December</b>. Here\'s your check-in link. It\'s yours alone (your email is already filled in), so bookmark it.') +
+    button +
+    h('Each day') +
+    para('Check in once a day, by midnight your time with twelve hours\' grace. Whatever the day looked like, there\'s an answer:') +
+    '<ul style="margin:0 0 14px;padding-left:20px">' + ways.map(li).join('') + '</ul>' +
+    (d.floor ? para('Your weekly goals: <b>' + posts(d.floor) + '</b> floor, <b>' + posts(d.target) + '</b> target, <b>' + posts(d.stretch) + '</b> aspirational.') : '') +
+    (extras.length ? h('Also') + extras.map(para).join('') : '') +
+    para('Any questions, just reply to this email.') +
+    '<p style="margin:30px 0 0;font-style:italic;font-weight:400;font-size:20px;font-family:' + serif + ';color:' + INK + '">Max</p>' +
+    '<p style="margin:2px 0 0;font-weight:400;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Organiser, Pretext</p>' +
+    '</td></tr></table>' +
+    '<p style="margin:18px 0 0;font-weight:400;font-size:12px;font-family:' + sans + ';color:#9a93a0">You\'re getting this because you signed the pact at <a href="' + site + '" style="color:#9a93a0">pretextwriting.com</a>.</p>' +
+    '</td></tr></table></body></html>';
+
+  const strip = function (t) { return t.replace(/<[^>]+>/g, ''); };
+  const text = [
+    'See you Monday, ' + firstRaw + '.', '',
+    'Pretext starts on Monday 21 December. Here\'s your check-in link. It\'s yours alone (your email is already filled in), so bookmark it:', '',
+    link, '',
+    'Each day',
+    'Check in once a day, by midnight your time with twelve hours\' grace. Whatever the day looked like, there\'s an answer:',
+    ways.map(function (t) { return '- ' + strip(t); }).join('\n'), '',
+    d.floor ? 'Your weekly goals: ' + posts(d.floor) + ' floor, ' + posts(d.target) + ' target, ' + posts(d.stretch) + ' aspirational.' : '',
+    extras.length ? '\n' + extras.map(strip).join('\n\n') : '', '',
+    'Any questions, just reply to this email.', '', 'Max', 'Organiser, Pretext',
+  ].join('\n');
+
+  return { subject: 'Pretext starts Monday: your check-in link', html: html, text: text };
 }
 
 // ------------------------------------------------------------------ STATS
@@ -423,9 +734,8 @@ function buildModel_(admin, tz) {
   const unmatched = [];
   checkins.rows.forEach(function (r) {
     const email = String(checkins.get(r, 'Email') || '').trim().toLowerCase();
-    const raw = checkins.get(r, 'Check-in date');
-    const date = raw instanceof Date ? Utilities.formatDate(raw, tz, 'yyyy-MM-dd') : String(raw || '');
     const x = byEmail[email];
+    const date = checkinDate_(checkins, r, x ? x.tz : '', tz);
     if (!x) { unmatched.push({ ts: checkins.get(r, 'Timestamp'), email: email, date: date }); return; }
     const di = dayIndex_(date);
     if (di < 0 || di >= totalDays) return; // outside the programme window (test entries)
@@ -442,7 +752,8 @@ function buildModel_(admin, tz) {
       if (url && !x.urls[url]) {
         x.urls[url] = true;
         const words = toNum_(checkins.get(r, 'Word count'));
-        const credit = words >= CONFIG.LONG_PIECE_WORDS ? 2 : 1;
+        const long = String(checkins.get(r, LONG_Q) || '') !== '';
+        const credit = long || words >= CONFIG.LONG_PIECE_WORDS ? 2 : 1;
         x.pieces += credit;
         x.weekPieces[w] += credit;
         x.words += Math.min(words, CONFIG.WORD_CAP_PER_PIECE);

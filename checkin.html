@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pretext check-in</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css?v=10">
+<style>
+  body{background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;margin:0}
+  .box{text-align:center;padding:40px 24px;max-width:460px}
+  .box h1{font:italic 400 44px/1.1 var(--serif);color:var(--ink);margin:0 0 12px}
+  .box p{font:400 16px/1.6 var(--sans);color:var(--ink2);margin:0 0 18px}
+  .box a.btn{display:inline-block;background:var(--plum);color:#fff;text-decoration:none;font:600 16px var(--sans);padding:14px 30px;border-radius:999px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--plum);margin:0 3px;animation:b 1s infinite ease-in-out}
+  .dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,80%,100%{opacity:.2}40%{opacity:1}}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>pretext</h1>
+  <p id="msg">Opening your check-in<br><span class="dot"></span><span class="dot"></span><span class="dot"></span></p>
+  <p id="fallback" hidden><a class="btn" id="go" href="#">Open the check-in form</a></p>
+</div>
+<script src="js/config.js?v=13"></script>
+<script>
+(function () {
+  var CFG = window.PRETEXT || {};
+  var id = (new URLSearchParams(location.search).get('id') || '').trim();
+  var msg = document.getElementById('msg'), fb = document.getElementById('fallback'), go = document.getElementById('go');
+  function show(url, text) {
+    msg.textContent = text;
+    go.href = url;
+    fb.hidden = false;
+  }
+  var generic = CFG.CHECKIN_FORM_URL || '';
+  if (!CFG.APPS_SCRIPT_URL) { if (generic) location.replace(generic); return; }
+  var done = false;
+  var timer = setTimeout(function () {
+    if (!done && generic) show(generic, 'This is taking longer than usual. You can open the form directly and type your email.');
+  }, 8000);
+  fetch(CFG.APPS_SCRIPT_URL + '?checkin=' + encodeURIComponent(id))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      done = true; clearTimeout(timer);
+      if (d && d.url) location.replace(d.url);
+      else if (generic) location.replace(generic);
+    })
+    .catch(function () {
+      done = true; clearTimeout(timer);
+      if (generic) show(generic, 'Couldn\u2019t load your personal link. Open the form and type the email you signed up with.');
+      else msg.textContent = 'Something went wrong. Please reply to the email you got from Max.';
+    });
+})();
+</script>
+</body>
+</html>

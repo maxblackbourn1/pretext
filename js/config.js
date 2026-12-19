@@ -14,6 +14,9 @@ window.PRETEXT = {
   // The web app URL from Apps Script: Deploy > New deployment > Web app
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwXt1YS4nV1FhwI4loR8GV_qKoR1jkJv_rql0jlw9uAueyI7cyAUxuKd0V6Lh4-VSws/exec",
 
+  // The plain check-in form (fallback for /checkin when a personal link can't load)
+  CHECKIN_FORM_URL: "",
+
   // Shown in the FAQ and footer
   CONTACT_EMAIL: "maxblackbourn@college.harvard.edu",
 
