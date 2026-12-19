@@ -15,7 +15,7 @@ window.PRETEXT = {
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwXt1YS4nV1FhwI4loR8GV_qKoR1jkJv_rql0jlw9uAueyI7cyAUxuKd0V6Lh4-VSws/exec",
 
   // The plain check-in form (fallback for /checkin when a personal link can't load)
-  CHECKIN_FORM_URL: "",
+  CHECKIN_FORM_URL: "https://docs.google.com/forms/d/e/1FAIpQLSdJCTPzsbG3o7c3ykaMPpBoLJzTOrqx1txjKthr_WY7mOGHSg/viewform",
 
   // Shown in the FAQ and footer
   CONTACT_EMAIL: "maxblackbourn@college.harvard.edu",
