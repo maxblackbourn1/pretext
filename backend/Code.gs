@@ -115,6 +115,7 @@ function resetSetup() {
 /** GET ?checkin=TOKEN returns the person's pre-filled check-in form link (used by pretextwriting.com/checkin). */
 function doGet(e) {
   const q = (e && e.parameter) || {};
+  if (q.me !== undefined) return json_(personPayload_(String(q.me || '').trim()));
   if (q.checkin !== undefined) {
     const token = String(q.checkin || '').trim();
     const email = token ? emailForToken_(token) : '';
@@ -127,6 +128,7 @@ function doGet(e) {
 function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.website) return json_({ ok: true });                 // honeypot: bots fill the hidden field
+  if (p.action === 'save') return json_(saveDay_(p));
   const d = {
     name: clean_(p.name, 80),
     email: clean_(p.email, 120).toLowerCase(),
@@ -508,6 +510,145 @@ function checkinDate_(sheet, r, personTz, scriptTz) {
 /** Sign-ups store e.g. "UTC+0 Europe/London". */
 function ianaZone_(s) { const m = String(s || '').match(/([A-Za-z_]+\/[A-Za-z_\/+\-]+)/); return m ? m[1] : ''; }
 
+
+// ------------------------------------------------------------------ CALENDAR PAGE (pretextwriting.com/me)
+
+const LOG_HEADERS = ['Updated', 'Email', 'Date', 'Status', 'Note', 'Links', 'Long'];
+
+function logSheet_(admin) {
+  let sh = admin.getSheetByName('Log');
+  if (!sh) {
+    sh = admin.insertSheet('Log');
+    sh.getRange(1, 1, 1, LOG_HEADERS.length).setValues([LOG_HEADERS]);
+    sh.setFrozenRows(1);
+    sh.getRange('C:C').setNumberFormat('@');
+  }
+  return sh;
+}
+
+function urlsIn_(text) { return (String(text || '').match(/https?:\/\/[^\s<>"]+/g) || []).map(function (u) { return u.replace(/[).,;]+$/, ''); }); }
+
+/** All calendar-page entries: [{email, date, status, note, links, long}] */
+function readLog_(admin) {
+  const sh = admin.getSheetByName('Log');
+  if (!sh || sh.getLastRow() < 2) return [];
+  const tz = admin.getSpreadsheetTimeZone();
+  return sh.getRange(2, 1, sh.getLastRow() - 1, LOG_HEADERS.length).getValues().map(function (r, i) {
+    return {
+      row: i + 2,
+      email: String(r[1]).trim().toLowerCase(),
+      date: r[2] instanceof Date ? Utilities.formatDate(r[2], tz, 'yyyy-MM-dd') : String(r[2]).replace(/^'/, ''),
+      status: String(r[3]), note: String(r[4]).replace(/^'/, ''), links: urlsIn_(r[5]), long: toNum_(r[6]),
+    };
+  }).filter(function (e) { return e.email && /^\d{4}-\d{2}-\d{2}$/.test(e.date); });
+}
+
+function signupFor_(admin, email) {
+  const sh = admin.getSheetByName('Signups');
+  const cols = signupCols_(sh);
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  const header = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  const tzCol = header.indexOf('Timezone');
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const r = rows[i];
+    if (String(r[cols.email]).trim().toLowerCase() === email) {
+      return { name: String(r[cols.name]).replace(/^'/, '').trim(), floor: toNum_(r[cols.floor]), target: toNum_(r[cols.target]),
+        stretch: toNum_(r[cols.stretch]), tz: tzCol > -1 ? String(r[tzCol]) : '' };
+    }
+  }
+  return null;
+}
+
+/** One person's days, from the Google Form and the calendar page (the page wins on the same date). */
+function personDays_(admin, email, personTz) {
+  const tz = admin.getSpreadsheetTimeZone();
+  const days = {};
+  const sh = admin.getSheetByName('Checkins');
+  if (sh) {
+    const c = readSheet_(sh);
+    c.rows.forEach(function (r) {
+      if (String(c.get(r, 'Email') || '').trim().toLowerCase() !== email) return;
+      const date = checkinDate_(c, r, personTz, tz);
+      const kind = String(c.get(r, 'What kind of day') || c.get(r, 'What are you logging') || '');
+      if (/^Rest/i.test(kind)) {
+        days[date] = { s: 'rest', src: 'form' };
+        const back = c.get(r, 'Back on');
+        if (back) {
+          const b = back instanceof Date ? Utilities.formatDate(back, tz, 'yyyy-MM-dd') : String(back);
+          const d0 = ymd_(date);
+          for (let k = 1; k < 15; k++) {
+            const d = Utilities.formatDate(new Date(Date.UTC(d0[0], d0[1], d0[2] + k)), 'UTC', 'yyyy-MM-dd');
+            if (d >= b) break;
+            days[d] = { s: 'rest', src: 'form' };
+          }
+        }
+      } else {
+        const prev = days[date] && days[date].s === 'writing' ? days[date] : null;
+        const links = urlsIn_(String(c.get(r, 'Post link') || '') + '\n' + String(c.get(r, LINKS_Q) || ''));
+        const note = String(c.get(r, 'What did you do') || c.get(r, 'Progress update') || '').replace(/^'/, '');
+        days[date] = { s: 'writing', src: 'form', note: prev ? prev.note + '\n' + note : note,
+          links: (prev ? prev.links : []).concat(links), long: (prev ? prev.long : 0) + toNum_(c.get(r, LONG_COUNT_Q)) };
+      }
+    });
+  }
+  readLog_(admin).forEach(function (e) {
+    if (e.email !== email) return;
+    if (e.status === 'writing') days[e.date] = { s: 'writing', note: e.note, links: e.links, long: e.long };
+    else if (e.status === 'rest') days[e.date] = { s: 'rest' };
+  });
+  return days;
+}
+
+function personPayload_(token) {
+  const email = token ? emailForToken_(token) : '';
+  if (!email) return { ok: false, error: 'link' };
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const admin = SpreadsheetApp.openById(p.ADMIN_SS_ID);
+  const me = signupFor_(admin, email);
+  if (!me) return { ok: false, error: 'link' };
+  return {
+    ok: true, name: me.name, floor: me.floor, target: me.target, stretch: me.stretch,
+    start: CONFIG.START_DATE, weeks: CONFIG.WEEKS, freeDays: CONFIG.FREE_DAYS || [],
+    days: personDays_(admin, email, me.tz),
+  };
+}
+
+/** Save one day from the calendar page. status: writing | rest | clear. */
+function saveDay_(p) {
+  const token = String(p.id || '').trim();
+  const email = emailForToken_(token);
+  if (!email) return { ok: false, error: 'link' };
+  const date = String(p.date || '');
+  const status = String(p.status || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || ['writing', 'rest', 'clear'].indexOf(status) < 0) return { ok: false, error: 'bad' };
+  // Server-side guard (the page enforces the friendly rules): check-ins only near today; rest days only from yesterday on.
+  const todayUtc = Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd');
+  const diff = Math.round((Date.UTC.apply(null, ymd_(date)) - Date.UTC.apply(null, ymd_(todayUtc))) / 86400000);
+  if (status === 'writing' && (diff < -2 || diff > 1)) return { ok: false, error: 'locked' };
+  if (status !== 'writing' && diff < -2) return { ok: false, error: 'locked' };
+  if (dayIndex_(date) >= CONFIG.WEEKS * 7) return { ok: false, error: 'bad' };
+  const note = clean_(p.note, 1000);
+  if (status === 'writing' && !note) return { ok: false, error: 'note' };
+  const links = urlsIn_(String(p.links || '').slice(0, 3000)).slice(0, 10);
+  const long = Math.max(0, Math.min(links.length, Math.floor(toNum_(p.long))));
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const props = PropertiesService.getScriptProperties().getProperties();
+    const admin = SpreadsheetApp.openById(props.ADMIN_SS_ID);
+    const sh = logSheet_(admin);
+    const hit = readLog_(admin).filter(function (e) { return e.email === email && e.date === date; })[0];
+    const row = [new Date(), email, date, status, safeCell_(note), safeCell_(links.join('\n')), long];
+    if (status === 'clear') { if (hit) sh.deleteRow(hit.row); }
+    else if (hit) sh.getRange(hit.row, 1, 1, row.length).setValues([row]);
+    else { sh.appendRow(row); }
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, date: date, day: status === 'writing' ? { s: 'writing', note: note, links: links, long: long } : status === 'rest' ? { s: 'rest' } : null };
+}
+
 // ------------------------------------------------------------------ PERSONAL LINKS
 
 function newToken_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 16); }
@@ -816,18 +957,18 @@ function buildModel_(admin, tz) {
     const words = toNum_(checkins.get(r, 'Word count'));
     let longLeft = String(checkins.get(r, LONG_Q) || '') !== '' || words >= CONFIG.LONG_PIECE_WORDS ? 1 : 0;
     longLeft += toNum_(checkins.get(r, LONG_COUNT_Q));
-    urls.forEach(function (raw) {
-      const url = raw.replace(/[).,;]+$/, '');
-      if (x.urls[url]) return;
-      x.urls[url] = true;
-      const credit = longLeft > 0 ? 2 : 1;
-      if (longLeft > 0) longLeft--;
-      x.pieces += credit;
-      x.weekPieces[w] += credit;
-      x.words += Math.min(words, CONFIG.WORD_CAP_PER_PIECE);
-      x.posts.push({ date: date, title: String(checkins.get(r, 'Post title') || url), url: url, words: words });
-    });
+    addPosts_(x, w, date, urls, longLeft, words, String(checkins.get(r, 'Post title') || ''));
     x.comments += String(checkins.get(r, 'Comment links') || '').split(/\s+/).filter(function (s) { return /^https?:\/\//.test(s); }).length;
+  });
+
+  // Check-ins and rest days from the calendar page (pretextwriting.com/me)
+  readLog_(admin).forEach(function (e) {
+    const x = byEmail[e.email];
+    if (!x || (e.status !== 'writing' && e.status !== 'rest')) return;
+    const di = dayIndex_(e.date);
+    if (di < 0 || di >= totalDays) return;
+    markDay_(x, di, todayIdx);
+    if (e.status === 'writing') addPosts_(x, Math.floor(di / 7), e.date, e.links, e.long, 0, '');
   });
 
   const people = Object.keys(byEmail).map(function (k) { return byEmail[k]; });
@@ -847,6 +988,21 @@ function buildModel_(admin, tz) {
     x.missesThisWeek = misses;
   });
   return { people: people, unmatched: unmatched, todayIdx: todayIdx, curWeek: curWeek };
+}
+
+function addPosts_(x, w, date, urls, longN, words, title) {
+  let longLeft = longN || 0;
+  (urls || []).forEach(function (raw) {
+    const url = String(raw).replace(/[).,;]+$/, '');
+    if (!url || x.urls[url]) return;
+    x.urls[url] = true;
+    const credit = longLeft > 0 ? 2 : 1;
+    if (longLeft > 0) longLeft--;
+    x.pieces += credit;
+    x.weekPieces[w] += credit;
+    x.words += Math.min(words || 0, CONFIG.WORD_CAP_PER_PIECE);
+    x.posts.push({ date: date, title: title || url, url: url, words: words || 0 });
+  });
 }
 
 function markDay_(x, di, todayIdx) {

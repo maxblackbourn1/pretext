@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Your Pretext</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css?v=10">
+<link rel="stylesheet" href="css/me.css?v=1">
+</head>
+<body>
+<main class="me" id="app">
+  <header class="me-top">
+    <a class="logo" href="./" aria-label="Pretext home"><span class="word">pretext</span></a>
+    <span class="me-streak" id="streak" hidden></span>
+  </header>
+
+  <section id="loading" class="me-loading">
+    <p>Loading your page<span class="dots"><i></i><i></i><i></i></span></p>
+  </section>
+
+  <section id="error" class="me-error" hidden>
+    <h1>Hmm, that link didn't work.</h1>
+    <p>Use the personal link from your Pretext email. If it still doesn't work, reply to that email and Max will sort it out.</p>
+  </section>
+
+  <section id="main" hidden>
+    <h1 class="me-hello" id="hello"></h1>
+    <p class="me-sub" id="sub"></p>
+
+    <div class="week">
+      <div class="week-head">
+        <button class="wk-nav" id="prev" aria-label="Previous week">&#8249;</button>
+        <div class="wk-title"><b id="wkName"></b><span id="wkDates"></span></div>
+        <button class="wk-nav" id="next" aria-label="Next week">&#8250;</button>
+      </div>
+      <div class="strip" id="strip" role="list"></div>
+      <p class="strip-hint">Tap a future day to book it off. Tap it again to switch it back on.</p>
+    </div>
+
+    <div class="card" id="card"></div>
+
+    <div class="goals" id="goals"></div>
+
+    <div class="past" id="pastWrap" hidden>
+      <h2>Your weeks</h2>
+      <div id="past"></div>
+    </div>
+
+    <p class="me-foot">This page is yours: the link is your sign-in, so bookmark it and don't share it.</p>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script src="js/config.js?v=13"></script>
+<script src="js/me.js?v=1"></script>
+</body>
+</html>
