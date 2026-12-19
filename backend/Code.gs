@@ -361,6 +361,19 @@ function upgradeCheckinFormV2() {
     return mc;
   };
 
+  // Re-point navigation first, so nothing still jumps to the comments page we're removing
+  const kind0 = find('What are you logging?').asMultipleChoiceItem();
+  const pub0 = find('You published a piece').asPageBreakItem();
+  const prog0 = find('Progress note') || find('Progress');
+  const rest0 = find('Rest day').asPageBreakItem();
+  kind0.setChoices([
+    kind0.createChoice('I published a piece', pub0),
+    kind0.createChoice('I made progress', prog0.asPageBreakItem()),
+    kind0.createChoice(REST_CHOICE, rest0),
+  ]);
+  prog0.asPageBreakItem().setGoToPage(FormApp.PageNavigationType.SUBMIT);
+  rest0.setGoToPage(FormApp.PageNavigationType.SUBMIT);
+
   // Drop what we no longer ask
   ['Check-in date', 'Post title', 'Word count', 'Comment links', 'Comments (optional)'].forEach(del);
 
@@ -384,7 +397,7 @@ function upgradeCheckinFormV2() {
   long.asCheckboxItem().setChoiceValues(['Yes, 2,000 words or more (counts as two posts)']).setRequired(false);
 
   // Progress section
-  const pageProg = find('Progress note').asPageBreakItem();
+  const pageProg = (find('Progress note') || find('Progress')).asPageBreakItem();
   pageProg.setTitle('Progress').setHelpText('');
   let dayProg = find(DAY_PROG_Q);
   if (!dayProg) { dayProg = f.addMultipleChoiceItem().setTitle(DAY_PROG_Q); f.moveItem(dayProg, indexOf(pageProg) + 1); }
