@@ -388,14 +388,14 @@ function upgradeCheckinFormV2() {
   const pagePub = find('You published a piece').asPageBreakItem();
   pagePub.setTitle('You published a piece').setHelpText('');
   let dayPub = find(DAY_PUB_Q);
-  if (!dayPub) dayPub = f.addMultipleChoiceItem().setTitle(DAY_PUB_Q);
+  if (!dayPub) { f.addMultipleChoiceItem().setTitle(DAY_PUB_Q); dayPub = find(DAY_PUB_Q); }
   move(dayPub, indexOf(pagePub) + 1);
   today(dayPub);
   const link = find('Post link').asTextItem();
   link.setTitle('Post link').setHelpText('500+ words, written by you. Published two pieces? Submit this form once for each.');
   move(link, indexOf(dayPub) + 1);
   let long = find(LONG_Q);
-  if (!long) long = f.addCheckboxItem().setTitle(LONG_Q);
+  if (!long) { f.addCheckboxItem().setTitle(LONG_Q); long = find(LONG_Q); }
   move(long, indexOf(link) + 1);
   long.asCheckboxItem().setChoiceValues(['Yes, 2,000 words or more (counts as two posts)']).setRequired(false);
 
@@ -403,7 +403,7 @@ function upgradeCheckinFormV2() {
   const pageProg = (find('Progress note') || find('Progress')).asPageBreakItem();
   pageProg.setTitle('Progress').setHelpText('');
   let dayProg = find(DAY_PROG_Q);
-  if (!dayProg) dayProg = f.addMultipleChoiceItem().setTitle(DAY_PROG_Q);
+  if (!dayProg) { f.addMultipleChoiceItem().setTitle(DAY_PROG_Q); dayProg = find(DAY_PROG_Q); }
   move(dayProg, indexOf(pageProg) + 1);
   today(dayProg);
   const note = find('Progress update') || find('What did you do?');
@@ -414,11 +414,11 @@ function upgradeCheckinFormV2() {
   const pageRest = find('Rest day').asPageBreakItem();
   pageRest.setHelpText('Enjoy it. Christmas Day and New Year\'s Day are already covered for everyone.');
   let dayRest = find(DAY_REST_Q);
-  if (!dayRest) dayRest = f.addMultipleChoiceItem().setTitle(DAY_REST_Q);
+  if (!dayRest) { f.addMultipleChoiceItem().setTitle(DAY_REST_Q); dayRest = find(DAY_REST_Q); }
   move(dayRest, indexOf(pageRest) + 1);
   today(dayRest, [PLAN_AHEAD]);
   let first = find(FIRST_OFF_Q);
-  if (!first) first = f.addDateItem().setTitle(FIRST_OFF_Q);
+  if (!first) { f.addDateItem().setTitle(FIRST_OFF_Q); first = find(FIRST_OFF_Q); }
   move(first, indexOf(dayRest) + 1);
   first.asDateItem().setHelpText('Only if you\'re planning ahead.').setRequired(false);
   const back = find('Back on');
