@@ -25,6 +25,7 @@
 
   // ---------- state ----------
   var D = null;               // payload from the backend
+  var TEST = new URLSearchParams(location.search).get('test') === '1';
   var today = localToday();
   var yesterday = addDays(today, -1);
   var START, END, weekAnchor, selected, mode = null, editing = false, longPick = 0, popDay = null;
@@ -64,6 +65,7 @@
   function fail() { $('loading').hidden = true; $('error').hidden = false; }
 
   function save(date, payload, before) {
+    if (TEST) return Promise.resolve({ ok: true });   // test mode: nothing leaves the page
     var body = new URLSearchParams(Object.assign({ action: 'save', id: token, date: date }, payload));
     return fetch(API, { method: 'POST', body: body })
       .then(function (r) { return r.json(); })
@@ -95,6 +97,50 @@
     $('prev').onclick = function () { weekAnchor = addDays(weekAnchor, -7); render(); };
     $('next').onclick = function () { weekAnchor = addDays(weekAnchor, 7); render(); };
     render();
+    if (TEST) testPanel();
+  }
+
+  /* ---------- test mode (&test=1): try goals, posts and dates without saving anything ---------- */
+  function testPanel() {
+    var fake = 0;
+    var box = document.createElement('div');
+    box.className = 'testbox';
+    box.innerHTML =
+      '<b>Test mode</b><span class="tb-note">Nothing is saved. Reload to reset.</span>' +
+      '<label>Goals <input id="tg" value="' + D.floor + ' ' + D.target + ' ' + D.stretch + '" placeholder="1 3 5"></label>' +
+      '<div class="tb-row"><button data-g="1 3 5">1 3 5</button><button data-g="2 2 2">2 2 2</button><button data-g="1 1 3">1 1 3</button><button data-g="1 5 5">1 5 5</button><button data-g="2 3 10">2 3 10</button><button data-g="7 14 21">7 14 21</button></div>' +
+      '<label>Pretend today is <input id="tday" type="date" value="' + today + '"></label>' +
+      '<div class="tb-row"><button id="tp1">+1 post today</button><button id="tpl">+1 long post</button><button id="tclr">Clear this week</button></div>';
+    document.body.appendChild(box);
+    var setGoals = function (str) {
+      var n = String(str).trim().split(/[\s,\/]+/).map(Number).filter(function (x) { return x > 0; });
+      if (n.length !== 3) { toast('Type three numbers, e.g. 1 3 5'); return; }
+      D.floor = n[0]; D.target = n[1]; D.stretch = n[2];
+      document.getElementById('tg').value = n.join(' ');
+      prevCounts = null; shownWeek = null; render();
+    };
+    document.getElementById('tg').addEventListener('keydown', function (e) { if (e.key === 'Enter') setGoals(this.value); });
+    document.getElementById('tg').addEventListener('change', function () { setGoals(this.value); });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { setGoals(b.getAttribute('data-g')); }; });
+    document.getElementById('tday').onchange = function () {
+      if (!this.value) return;
+      today = this.value; yesterday = addDays(today, -1); selected = today; weekAnchor = monday(today);
+      prevCounts = null; shownWeek = null; render();
+    };
+    var addPost = function (long) {
+      var x = D.days[today];
+      if (!x || x.s !== 'writing') x = D.days[today] = { s: 'writing', note: 'Test check-in', links: [], long: 0 };
+      fake++; x.links = x.links.concat('https://example.com/test-post-' + fake);
+      if (long) x.long = (x.long || 0) + 1;
+      selected = today; weekAnchor = monday(today); render();
+    };
+    document.getElementById('tp1').onclick = function () { addPost(false); };
+    document.getElementById('tpl').onclick = function () { addPost(true); };
+    document.getElementById('tclr').onclick = function () {
+      var mon = goalWeek();
+      for (var i = 0; i < 7; i++) delete D.days[addDays(mon, i)];
+      prevCounts = null; shownWeek = null; render();
+    };
   }
 
   // ---------- render ----------

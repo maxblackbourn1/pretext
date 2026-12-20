@@ -162,3 +162,14 @@ body{background:#f7f5f4;margin:0}
   .day .dot{width:28px;height:28px}
   .day .dn{font-size:20px}
 }
+
+/* test mode panel (&test=1) */
+.testbox{position:fixed;right:16px;bottom:16px;z-index:70;width:300px;background:rgba(20,18,23,.92);color:#fff;border-radius:16px;padding:14px 14px 12px;font:13px/1.4 var(--sans);box-shadow:0 20px 40px -16px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.testbox b{display:block;font-size:14px}
+.testbox .tb-note{display:block;color:#bdb5c2;font-size:12px;margin-bottom:8px}
+.testbox label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 6px;color:#e9e4ec}
+.testbox input{width:120px;border:0;border-radius:8px;padding:6px 8px;font:13px var(--sans)}
+.testbox .tb-row{display:flex;flex-wrap:wrap;gap:5px}
+.testbox button{border:0;border-radius:999px;padding:5px 10px;font:600 12px var(--sans);background:#3b3540;color:#fff;cursor:pointer}
+.testbox button:hover{background:#5a1f6e}
+@media (max-width:640px){.testbox{left:10px;right:10px;width:auto;bottom:10px}}
