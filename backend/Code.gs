@@ -840,31 +840,64 @@ function sendTestCheckinLink() {
 
 /** Emails every signer their personal check-in link. Skips anyone already sent, so it's safe to re-run if it stops partway. */
 function sendCheckinLinks() {
-  ensureTokens();
-  const p = PropertiesService.getScriptProperties().getProperties();
-  const sh = SpreadsheetApp.openById(p.ADMIN_SS_ID).getSheetByName('Signups');
-  const cols = signupCols_(sh);
-  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
-  const skip = (CONFIG.SKIP_EMAILS || []).map(function (e) { return e.toLowerCase(); });
-  const latest = {}; // email -> last row index (a re-signed pact replaces the earlier one)
-  rows.forEach(function (r, i) { const e = String(r[cols.email]).trim().toLowerCase(); if (e) latest[e] = i; });
-  const done = {};
-  rows.forEach(function (r) { if (r[cols.sent]) done[String(r[cols.email]).trim().toLowerCase()] = true; });
-  const count = communitySize_(rows, cols);
-  let sent = 0, stopped = false;
-  Object.keys(latest).forEach(function (email) {
-    if (stopped || done[email] || skip.indexOf(email) > -1) return;
-    if (MailApp.getRemainingDailyQuota() < 10) { stopped = true; return; }
-    const r = rows[latest[email]];
-    const d = { name: String(r[cols.name]).replace(/^'/, ''), floor: r[cols.floor], target: r[cols.target], stretch: r[cols.stretch], pod: r[cols.pod] };
-    const mail = checkinLinkEmail_(d, personalLink_(r[cols.token]), count);
-    MailApp.sendEmail({ to: email, subject: mail.subject, body: mail.text, htmlBody: mail.html,
-      name: CONFIG.PROGRAM_NAME, replyTo: CONFIG.ORGANISER_EMAIL || undefined });
-    sh.getRange(latest[email] + 2, cols.sent + 1).setValue(Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd HH:mm') + ' UTC');
-    sent++;
-  });
-  if (!stopped) PropertiesService.getScriptProperties().setProperty('LINKS_SENT', 'yes');
-  Logger.log('Sent ' + sent + ' emails.' + (stopped ? ' Stopped: daily email quota nearly used up. Run again tomorrow to finish.' : ' Everyone has their link. New signers will now get it in their welcome email.'));
+  // Only one send at a time, and clear the one-off trigger that started this run.
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) { Logger.log('Another send is already running.'); return; }
+  try {
+    ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'sendCheckinLinks') ScriptApp.deleteTrigger(t); });
+    const t0 = Date.now();
+    ensureTokens();
+    const p = PropertiesService.getScriptProperties().getProperties();
+    const sh = SpreadsheetApp.openById(p.ADMIN_SS_ID).getSheetByName('Signups');
+    const cols = signupCols_(sh);
+    const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+    const skip = (CONFIG.SKIP_EMAILS || []).map(function (e) { return e.toLowerCase(); });
+    const latest = {}; // email -> last row index (a re-signed pact replaces the earlier one)
+    rows.forEach(function (r, i) { const e = String(r[cols.email]).trim().toLowerCase(); if (e) latest[e] = i; });
+    const done = {};
+    rows.forEach(function (r) { if (r[cols.sent]) done[String(r[cols.email]).trim().toLowerCase()] = true; });
+    const count = communitySize_(rows, cols);
+    let sent = 0, stopped = '';
+    Object.keys(latest).forEach(function (email) {
+      if (stopped || done[email] || skip.indexOf(email) > -1) return;
+      if (MailApp.getRemainingDailyQuota() < 10) { stopped = 'quota'; return; }
+      if (Date.now() - t0 > 4.5 * 60 * 1000) { stopped = 'time'; return; }   // stay well inside Google's 6-minute limit
+      const r = rows[latest[email]];
+      if (!r[cols.token]) return;
+      const d = { name: String(r[cols.name]).replace(/^'/, ''), floor: r[cols.floor], target: r[cols.target], stretch: r[cols.stretch], pod: r[cols.pod] };
+      const mail = checkinLinkEmail_(d, personalLink_(r[cols.token]), count);
+      MailApp.sendEmail({ to: email, subject: mail.subject, body: mail.text, htmlBody: mail.html,
+        name: CONFIG.PROGRAM_NAME, replyTo: CONFIG.ORGANISER_EMAIL || undefined });
+      sh.getRange(latest[email] + 2, cols.sent + 1).setValue(Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd HH:mm') + ' UTC');
+      SpreadsheetApp.flush();
+      sent++;
+    });
+    if (stopped === 'time') {
+      ScriptApp.newTrigger('sendCheckinLinks').timeBased().after(60 * 1000).create();   // carry on in a minute; already-sent people are skipped
+      Logger.log('Sent ' + sent + ' emails this run. Continuing automatically in about a minute.');
+    } else if (stopped === 'quota') {
+      Logger.log('Sent ' + sent + ' emails. Stopped: daily email quota nearly used up. Run again tomorrow to finish.');
+    } else {
+      PropertiesService.getScriptProperties().setProperty('LINKS_SENT', 'yes');
+      Logger.log('Sent ' + sent + ' emails. Everyone has their link. New signers will now get it in their welcome email.');
+    }
+  } finally { lock.releaseLock(); }
+}
+
+/** Schedule the launch send for 3pm London time on 20 December (London is on UTC in December). */
+function scheduleLaunchSend() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'sendCheckinLinks') ScriptApp.deleteTrigger(t); });
+  const at = new Date('2026-12-20T15:00:00Z');
+  if (at <= new Date()) throw new Error('3pm has already passed.');
+  ScriptApp.newTrigger('sendCheckinLinks').timeBased().at(at).create();
+  Logger.log('Send scheduled for ' + at.toISOString() + ' (3pm London). Triggers now: ' + ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }).join(', '));
+}
+
+/** Cancel a scheduled launch send. */
+function cancelLaunchSend() {
+  let n = 0;
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'sendCheckinLinks') { ScriptApp.deleteTrigger(t); n++; } });
+  Logger.log('Cancelled ' + n + ' scheduled send(s).');
 }
 
 function checkinLinkEmail_(d, link, count) {
