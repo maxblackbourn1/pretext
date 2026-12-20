@@ -107,9 +107,7 @@
     var box = $('listing'), btns = box.querySelectorAll('.ls-seg button'), busy = false;
     function show(pub) {
       Array.prototype.forEach.call(btns, function (b) { var on = (b.getAttribute('data-v') === 'yes') === pub; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-      $('lsWhat').innerHTML = pub
-        ? 'You\u2019re <b>public</b>: your name, streak, weekly progress and published links appear on the <a href="./">homepage</a>.'
-        : 'You\u2019re <b>private</b>: nobody sees your name or links on the homepage, but your check-ins still count towards the totals.';
+      Array.prototype.forEach.call($('lsWhat').children, function (li) { li.classList.toggle('on', (li.getAttribute('data-v') === 'yes') === pub); });
     }
     show(!!D.isPublic);
     Array.prototype.forEach.call(btns, function (b) {

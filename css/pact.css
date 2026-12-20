@@ -108,3 +108,4 @@ body{background:#f7f5f4}
   .done-card{padding:30px 22px 26px}
   .done h2{font-size:40px}.done h2 em{font-size:46px}
 }
+.opt-note{display:block;margin-top:10px;font:400 13.5px/1.5 var(--sans);color:var(--mute);font-style:normal;max-width:520px}

@@ -314,3 +314,9 @@ body{background:#f7f5f4;margin:0}
 .ls-what a{color:var(--vi2);text-decoration:underline;text-underline-offset:3px}
 .listing.glow{animation:lsglow 2.4s var(--ease)}
 @keyframes lsglow{0%,60%{box-shadow:0 0 0 3px rgba(125,68,201,.45),0 24px 60px -30px rgba(60,20,80,.28)}100%{box-shadow:0 1px 2px rgba(20,18,23,.05),0 24px 60px -30px rgba(60,20,80,.28)}}
+.ls-what{list-style:none;padding:0}
+.ls-what li{position:relative;padding:9px 12px 9px 30px;border-radius:12px;color:var(--mute);transition:background .25s,color .25s}
+.ls-what li::before{content:'';position:absolute;left:11px;top:15px;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #cfc6d6}
+.ls-what li.on{background:#f3eefa;color:var(--ink)}
+.ls-what li.on::before{background:var(--vi2);box-shadow:none}
+.ls-what li+li{margin-top:4px}
