@@ -33,7 +33,7 @@ const CONFIG = {
   LONG_PIECE_WORDS: 2000,          // A piece this long counts as two.
   ORGANISER_EMAIL: 'maxblackbourn@college.harvard.edu',           // Gets a copy of each new sign-up if filled in.
   WEBSITE_URL: 'https://www.pretextwriting.com',               // Once the site is live, e.g. https://pretext.blog
-  SLACK_INVITE_URL: '',            // Optional. Included in the welcome email.
+  SLACK_INVITE_URL: 'https://join.slack.com/t/pretext-workspace/shared_invite/zt-4lgevf7p0-KpVurfXOGiPwXqtvrGmSUg',            // Optional. Included in the welcome email.
   SEND_WELCOME_EMAIL: true,        // Emails each signer the check-in link straight away.
   SLACK_WEBHOOK_URL: '',           // Optional. Slack incoming-webhook URL for reminders.
   REMINDER_HOUR: 20,               // Daily Slack reminder hour, in the script's timezone.
