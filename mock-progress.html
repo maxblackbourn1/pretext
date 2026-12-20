@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/site.css?v=10">
 <link rel="stylesheet" href="css/home.css?v=11">
 <link rel="stylesheet" href="css/progress.css?v=1">
-<link rel="stylesheet" href="css/progress-styles.css?v=6">
+<link rel="stylesheet" href="css/progress-styles.css?v=8">
 </head>
 <body>
 <div class="mock-flag">Mockup with made-up data. Not linked from the site.</div>
@@ -110,28 +110,32 @@
     return d + 'Z';
   }
   (function defineKnots() {
+    // Every goal you hit gets a full, glowing knot. Loops tell them apart: 3 for floor, 4 for target, 5 for aspirational.
     var tiers = {
-      none: { n: 1, amp: 0, w: .9, cols: ['var(--k-faint)'], dash: '1.4 2.2' },
-      flr:  { n: 3, amp: .7, w: .75, cols: ['var(--k-ink)'] },
-      tgt:  { n: 8, amp: 1.4, w: .7, cols: ['var(--k-ink)', 'var(--k-ink)', 'var(--k-ink)', 'var(--k-2)', 'var(--k-ink)', 'var(--k-ink)', 'var(--k-ink)', 'var(--k-3)'] },
-      asp:  { n: 18, amp: 2.2, w: .75, cols: ['var(--k-1)', 'var(--k-2)', 'var(--k-3)', 'var(--k-4)', 'var(--k-5)', 'var(--k-6)'] }
+      none: { n: 1, amp: 0, k: 3, w: .9, cols: ['var(--k-faint)'], dash: '1.4 2.2' },
+      flr:  { n: 14, amp: 2, k: 3, w: .75, cols: ['var(--f1)', 'var(--f2)', 'var(--f3)', 'var(--f2)'] },
+      tgt:  { n: 14, amp: 2.1, k: 4, w: .75, cols: ['var(--t1)', 'var(--t2)', 'var(--t3)', 'var(--t2)'] },
+      asp:  { n: 16, amp: 2.3, k: 5, w: .75, cols: ['var(--k-1)', 'var(--k-2)', 'var(--k-3)', 'var(--k-4)', 'var(--k-5)', 'var(--k-6)'] }
     };
     var svg = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>';
-    Object.keys(tiers).forEach(function (k) {
-      var t = tiers[k]; svg += '<g id="knot-' + k + '">';
+    Object.keys(tiers).forEach(function (key) {
+      var t = tiers[key]; svg += '<g id="knot-' + key + '">';
       for (var i = 0; i < t.n; i++) {
         var u = t.n === 1 ? 0 : i / (t.n - 1) - .5;
-        svg += '<path d="' + knotPath(11.6 + u * 1.6, t.amp, 3, u * Math.PI * 1.2) + '" fill="none" stroke="' + t.cols[i % t.cols.length] + '" stroke-width="' + t.w + '"' + (t.dash ? ' stroke-dasharray="' + t.dash + '"' : '') + ' opacity="' + (k === 'asp' ? (.55 + .45 * Math.cos(u * Math.PI)) : 1) + '"/>';
+        svg += '<path d="' + knotPath(11.4 + u * 1.8, t.amp, t.k, u * Math.PI * 1.2) + '" fill="none" stroke="' + t.cols[i % t.cols.length] + '" stroke-width="' + t.w + '"' + (t.dash ? ' stroke-dasharray="' + t.dash + '"' : '') + ' opacity="' + (t.n > 1 ? (.5 + .5 * Math.cos(u * Math.PI)) : 1) + '"/>';
       }
       svg += '</g>';
     });
-    svg += '<radialGradient id="knot-glow"><stop offset="0" stop-color="var(--k-glow)" stop-opacity=".9"/><stop offset="1" stop-color="var(--k-glow)" stop-opacity="0"/></radialGradient></defs></svg>';
+    ['flr', 'tgt', 'asp'].forEach(function (key) {
+      svg += '<radialGradient id="glow-' + key + '"><stop offset="0" stop-color="var(--g-' + key + ')" stop-opacity=".95"/><stop offset="1" stop-color="var(--g-' + key + ')" stop-opacity="0"/></radialGradient>';
+    });
+    svg += '</defs></svg>';
     document.body.insertAdjacentHTML('afterbegin', svg);
   })();
   function badge(t, n, title, now) {
     if (t === 'fut') return '<span class="bd t-fut" aria-hidden="true"></span>';
     return '<span class="bd t-' + t + (now ? ' now' : '') + '" title="' + (title || '') + '"><svg viewBox="-16 -16 32 32">' +
-      (t === 'asp' ? '<circle r="15" fill="url(#knot-glow)"/>' : '') + '<use href="#knot-' + t + '"/></svg><b>' + (n == null ? '' : n) + '</b></span>';
+      (t !== 'none' ? '<circle r="15" fill="url(#glow-' + t + ')"/>' : '') + '<use href="#knot-' + t + '"/></svg><b>' + (n == null ? '' : n) + '</b></span>';
   }
   function weeks(p, big) {
     var g = p[3][0], w = p[3][1], h = '';
@@ -167,7 +171,7 @@
   function row(p, i) {
     var me = starred[p[0]];
     return '<details class="prow' + (me ? ' starred' : '') + '"><summary>' +
-      '<button class="star' + (me ? ' on' : '') + '" data-n="' + p[0] + '" aria-label="Star">&#9733;</button>' +
+      '<button class="star' + (me ? ' on' : '') + '" data-n="' + p[0] + '" aria-label="' + (me ? 'Unstar ' : 'Star ') + p[0] + '" aria-pressed="' + !!me + '">' + (me ? '&#9733;' : '&#9734;') + '</button>' +
       '<span class="pn"><a class="pname" href="#">' + p[0] + '</a><small>' + p[5] + '</small></span>' +
       '<span class="pstreak">' + (p[1] ? '<span class="flame">&#x1F525;</span>' + p[1] : '<span class="mute">&ndash;</span>') + '</span>' +
       weeks(p) +
@@ -282,7 +286,7 @@
               var u = k - .5, pts = [];
               for (var X = -20; X <= Wd + 20; X += 2) {
                 var t = X / Wd, tt = flip ? 1 - t : t, w = 9 + 13 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, tt))), 1.5);
-                pts.push([X, y0 + (flip ? -1 : 1) * 8 * Math.sin(tt * Math.PI * 2.4 - .6) + u * w * Math.cos(tt * Math.PI * 3 + u * .7)]);
+                pts.push([X, y0 + (flip ? -1 : 1) * 11 * Math.sin(tt * Math.PI * 2.7 - .6) + u * w * Math.cos(tt * Math.PI * 3.2 + u * .7)]);
               }
               return pts;
             } });
