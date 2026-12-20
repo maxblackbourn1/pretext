@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/site.css?v=10">
 <link rel="stylesheet" href="css/home.css?v=11">
 <link rel="stylesheet" href="css/progress.css?v=1">
-<link rel="stylesheet" href="css/progress-styles.css?v=5">
+<link rel="stylesheet" href="css/progress-styles.css?v=6">
 </head>
 <body>
 <div class="mock-flag">Mockup with made-up data. Not linked from the site.</div>
@@ -274,17 +274,20 @@
     var sc = new R.Scene(document.getElementById('pulseArt'), {
       glow: { duration: 7000, halfWidth: .07, strength: .9, step: 2, gapMin: 1500, gapRand: 3000 },
       make: function (Wd, H) {
-        var top = H - 64;   // the ribbon lives in the strip below the labels, never behind the numbers
-        return [R.customRibbon({ n: 120, w: .7, colors: R.DUSK, glowGain: 2.2,
-          alpha: function (k) { return .5 * Math.pow(Math.sin(Math.PI * k), .5) + .1; },
-          path: function (i, k) {
-            var u = k - .5, pts = [];
-            for (var X = -20; X <= Wd + 20; X += 2) {
-              var t = X / Wd, w = 10 + 14 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 1.5);
-              pts.push([X, top + 28 + 9 * Math.sin(t * Math.PI * 2.4 - .6) + u * w * Math.cos(t * Math.PI * 3 + u * .7)]);
-            }
-            return pts;
-          } })];
+        // Two silk ribbons frame the numbers: one along the top edge, one along the bottom, mirrored
+        function band(y0, flip) {
+          return R.customRibbon({ n: 120, w: .7, colors: R.SILK, glowGain: 2.2,
+            alpha: function (k) { return .5 * Math.pow(Math.sin(Math.PI * k), .5) + .1; },
+            path: function (i, k) {
+              var u = k - .5, pts = [];
+              for (var X = -20; X <= Wd + 20; X += 2) {
+                var t = X / Wd, tt = flip ? 1 - t : t, w = 9 + 13 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, tt))), 1.5);
+                pts.push([X, y0 + (flip ? -1 : 1) * 8 * Math.sin(tt * Math.PI * 2.4 - .6) + u * w * Math.cos(tt * Math.PI * 3 + u * .7)]);
+              }
+              return pts;
+            } });
+        }
+        return [band(34, true), band(H - 36, false)];
       }
     });
     sc.drawIn(2400, 200).then(function () { sc.startGlow(); });
