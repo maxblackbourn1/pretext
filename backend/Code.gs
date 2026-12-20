@@ -959,7 +959,7 @@ function checkinLinkEmail_(d, link, count) {
     'Any questions, just reply to this email.', '', 'Max', 'Organiser, Pretext',
   ].join('\n');
 
-  return { subject: '[ACTION REQUIRED] Pretext starts on Monday!', html: html, text: text };
+  return { subject: 'Action needed: Pretext starts on Monday!', html: html, text: text };
 }
 
 // ------------------------------------------------------------------ STATS
