@@ -236,7 +236,7 @@
   function renderCard() {
     var d = selected, x = day(d), st = status(d), c = $('card'), h = '';
     h += '<h2>' + (d === today ? 'Today' : d === yesterday ? 'Yesterday' : longDate(d)) + '</h2>';
-    var named = { '2026-12-25': 'Christmas Day', '2027-01-01': 'New Year\u2019s Day' }[d];
+    var named = '';
     var whenBits = [];
     if (d === today || d === yesterday) whenBits.push(longDate(d));
     if (named) whenBits.push(named);

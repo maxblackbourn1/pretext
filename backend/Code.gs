@@ -37,7 +37,7 @@ const CONFIG = {
   SEND_WELCOME_EMAIL: true,        // Emails each signer the check-in link straight away.
   SLACK_WEBHOOK_URL: '',           // Optional. Slack incoming-webhook URL for reminders.
   REMINDER_HOUR: 20,               // Daily Slack reminder hour, in the script's timezone.
-  FREE_DAYS: ['2026-12-25', '2027-01-01'], // Count as checked in for everyone, no check-in needed.
+  FREE_DAYS: [],                   // Days counted as off for everyone. Left empty: everyone books their own rest days.
   SKIP_EMAILS: ['jhhjhh@gsad.com'],                 // Test sign-ups that should never get program emails.
 };
 
@@ -235,7 +235,7 @@ function welcomeEmail_(d, checkinUrl) {
       tier('Aspirational', d.stretch, 'A week you\'d be very proud of.') +
     '</table>' +
     h('Checking in') +
-    para('One check-in every day, by midnight your time with twelve hours\' grace. Rest days are one tap, and you can log them ahead of time (Christmas, a trip away), so you won\'t need to check in on those days.') +
+    para('One check-in every day, by midnight your time with twelve hours\' grace. Rest days are one tap, and you can log them ahead of time (a holiday, a trip away), so you won\'t need to check in on those days.') +
     (checkinUrl ? para('Your personal check-in link (bookmark it): <a href="' + esc(checkinUrl) + '" style="color:' + PLUM + '">' + esc(checkinUrl.replace(/^https?:\/\//, '')) + '</a>')
       : para('I\'ll email you the check-in link just before we start.')) +
     h('What happens next') +
@@ -251,7 +251,7 @@ function welcomeEmail_(d, checkinUrl) {
     'Welcome, ' + String(d.name).trim().split(/\s+/)[0] + '.', '',
     'Your pact is signed. Pretext runs from Monday 21 December to Sunday 17 January.', '',
     'Your weekly goals', 'Floor: ' + posts(d.floor) + '. Target: ' + posts(d.target) + '. Aspirational: ' + posts(d.stretch) + '.', '',
-    'Checking in', 'One check-in every day, by midnight your time with twelve hours\' grace. Rest days are one tap, and you can log them ahead of time (Christmas, a trip away), so you won\'t need to check in on those days.',
+    'Checking in', 'One check-in every day, by midnight your time with twelve hours\' grace. Rest days are one tap, and you can log them ahead of time (a holiday, a trip away), so you won\'t need to check in on those days.',
     checkinUrl ? 'Your personal check-in link (bookmark it): ' + checkinUrl : 'I\'ll email you the check-in link just before we start.', '',
     'What happens next',
     steps.map(function (t) { return '- ' + t.replace(/<[^>]+>/g, ''); }).join('\n'), '',
@@ -461,7 +461,7 @@ function upgradeCheckinFormV2() {
 
   // Rest section
   const pageRest = find('Rest day').asPageBreakItem();
-  pageRest.setHelpText('Enjoy it. Christmas Day and New Year\'s Day are already covered for everyone.');
+  pageRest.setHelpText('Enjoy it.');
   let dayRest = find(DAY_REST_Q);
   if (!dayRest) { f.addMultipleChoiceItem().setTitle(DAY_REST_Q); dayRest = find(DAY_REST_Q); }
   move(dayRest, indexOf(pageRest) + 1);
@@ -771,6 +771,17 @@ function communitySize_(rows, cols) {
   return Object.keys(seen).length;
 }
 
+/** One-off: the live check-in form's rest page used to say Christmas and New Year were covered for everyone. */
+function fixRestHelpText() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const form = FormApp.openById(p.CHECKIN_FORM_ID);
+  let n = 0;
+  form.getItems().forEach(function (it) {
+    if (/Christmas/.test(it.getHelpText())) { it.setHelpText(it.getHelpText().replace(/\s*Christmas Day and New Year.s Day are already covered for everyone\./, '').trim()); n++; }
+  });
+  Logger.log('Updated ' + n + ' item(s).');
+}
+
 function sendTestCheckinLink() {
   const p = PropertiesService.getScriptProperties().getProperties();
   const sh = SpreadsheetApp.openById(p.ADMIN_SS_ID).getSheetByName('Signups');
@@ -834,8 +845,8 @@ function checkinLinkEmail_(d, link, count) {
   // Max's wording, as he wrote it.
   const ways = [
     '<b>Writing day:</b> one line on any progress you made (drafting, editing and reading for a piece all count), plus links to anything you published.',
-    '<b>Rest day:</b> one click away. You can book them ahead on the calendar. Christmas Day and New Year\'s Day are off for everyone by default.',
-    '<b>Forgot to check-in?</b> Yesterday remains open until noon your time. After that, the day locks, and the progress made can be recorded in the next check-in.',
+    '<b>Rest day:</b> one click away. You can book them ahead on the calendar.',
+    '<b>Forgot to check in?</b> Yesterday remains open until noon your time. After that, the day locks, and the progress made can be recorded in the next check-in.',
   ];
   const goals = d.floor ? 'Your weekly goals: <b>' + posts(d.floor) + '</b> floor, <b>' + posts(d.target) + '</b> target, <b>' + posts(d.stretch) + '</b> aspirational. As a reminder, a post is 500+ words published publicly.' : '';
   const meme = site + '/img/email-antarctica.jpg';
@@ -853,22 +864,22 @@ function checkinLinkEmail_(d, link, count) {
     (count ? para('You\'re one of <b>' + count + ' people</b> who have signed the pact, writing from every continent (except Antarctica!).') : '') +
     para('Pretext starts on <b>Monday 21 December</b>, at midnight wherever you are. Three things to do before then (will take ~2 mins!):') +
     step(1, 'Open your Pretext page') +
-    para('This is your home for the next four weeks. You check-in here once a day, book your rest days, submit published pieces and track your progress! The link provided is your personal link that acts as your \u201caccount\u201d for this program. Bookmark it and don\u2019t share it so others cannot edit your check-ins and progress.') +
+    para('This is your home for the next four weeks. You check in here once a day, book your rest days, submit published pieces and track your progress! The link provided is your personal link that acts as your \u201caccount\u201d for this program. Bookmark it and don\u2019t share it so others cannot edit your check-ins and progress.') +
     btn(link, 'Open your page', true) +
     '<p style="margin:0 0 6px;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Or copy this link: <a href="' + esc(link) + '" style="color:' + MUTE + '">' + esc(link.replace(/^https?:\/\//, '')) + '</a></p>' +
     (slack ? step(2, 'Join our Slack') +
-      para('This is where our community will be based! Say hello in #introductions and share what you publish in #published. From week two, this slack will be where you\u2019ll find your group and accountability partner for those who opted in.') +
+      para('This is where our community will be based! Say hello in #introductions and share what you publish in #published. From week two, this Slack will be where you\u2019ll find your group and accountability partner for those who opted in.') +
       btn(slack, 'Join the Slack', true) : '') +
     step(slack ? 3 : 2, 'Check out your peers\u2019 progress') +
     para('The homepage now shows our live run with live numbers of all those who chose to be listed publicly. Star people to follow them more easily (find your friends!) and see what everyone is publishing.') +
     btn(site, 'See everyone\'s progress', true) +
     small('Want to update your listing status? Change to public or private <a href="' + esc(link + '#listing') + '" style="color:' + MUTE + '">here</a>.') +
     h('Each day') +
-    para('Check-in once a day on your page, by midnight your time with twelve hours\' grace.') +
+    para('Check in once a day on your page, by midnight your time with twelve hours\' grace.') +
     '<ul style="margin:0 0 14px;padding-left:20px">' + ways.map(li).join('') + '</ul>' +
     (goals ? para(goals) : '') +
     h('Week one, then partners and groups') +
-    para('Week one is just you. Please note that you must check in at least five of the seven days this upcoming week to be eligible for partner and group sorting. This ensures that groups are composed of active and consistent members to spur each other on \uD83D\uDE42') +
+    para('Week one is just you. Please note that you must check in on at least five of the seven days this upcoming week to be eligible for partner and group sorting. This ensures that groups are composed of active and consistent members to spur each other on \uD83D\uDE42') +
     para('In the next few days I\u2019ll send a short matching form by email and on Slack. Everyone who wants to be matched must answer it. You will also be able to update the preferences you originally signed up with (e.g. you didn\u2019t want an accountability partner but want one now).') +
     para('Let\u2019s set some good foundations this week, and I can\u2019t wait to see what we\u2019ll all do!') +
     para('Any questions, just reply to this email.') +
@@ -885,19 +896,19 @@ function checkinLinkEmail_(d, link, count) {
     count ? 'You\'re one of ' + count + ' people who have signed the pact, writing from every continent (except Antarctica!).\n' : '',
     'Pretext starts on Monday 21 December, at midnight wherever you are. Three things to do before then (will take ~2 mins!):', '',
     'Step 1: Open your Pretext page',
-    'This is your home for the next four weeks. You check-in here once a day, book your rest days, submit published pieces and track your progress! The link provided is your personal link that acts as your \u201caccount\u201d for this program. Bookmark it and don\u2019t share it so others cannot edit your check-ins and progress.',
+    'This is your home for the next four weeks. You check in here once a day, book your rest days, submit published pieces and track your progress! The link provided is your personal link that acts as your \u201caccount\u201d for this program. Bookmark it and don\u2019t share it so others cannot edit your check-ins and progress.',
     link, '',
-    slack ? 'Step 2: Join our Slack\nThis is where our community will be based! Say hello in #introductions and share what you publish in #published. From week two, this slack will be where you\u2019ll find your group and accountability partner for those who opted in.\n' + slack + '\n' : '',
+    slack ? 'Step 2: Join our Slack\nThis is where our community will be based! Say hello in #introductions and share what you publish in #published. From week two, this Slack will be where you\u2019ll find your group and accountability partner for those who opted in.\n' + slack + '\n' : '',
     'Step ' + (slack ? 3 : 2) + ': Check out your peers\u2019 progress',
     'The homepage now shows our live run with live numbers of all those who chose to be listed publicly. Star people to follow them more easily (find your friends!) and see what everyone is publishing.',
     site,
     'Want to update your listing status? Change to public or private here: ' + link + '#listing', '',
     'Each day',
-    'Check-in once a day on your page, by midnight your time with twelve hours\' grace.',
+    'Check in once a day on your page, by midnight your time with twelve hours\' grace.',
     ways.map(function (t) { return '- ' + strip(t); }).join('\n'), '',
     goals ? strip(goals) + '\n' : '',
     'Week one, then partners and groups',
-    'Week one is just you. Please note that you must check in at least five of the seven days this upcoming week to be eligible for partner and group sorting. This ensures that groups are composed of active and consistent members to spur each other on \uD83D\uDE42', '',
+    'Week one is just you. Please note that you must check in on at least five of the seven days this upcoming week to be eligible for partner and group sorting. This ensures that groups are composed of active and consistent members to spur each other on \uD83D\uDE42', '',
     'In the next few days I\u2019ll send a short matching form by email and on Slack. Everyone who wants to be matched must answer it. You will also be able to update the preferences you originally signed up with (e.g. you didn\u2019t want an accountability partner but want one now).', '',
     'Let\u2019s set some good foundations this week, and I can\u2019t wait to see what we\u2019ll all do!', '',
     'Any questions, just reply to this email.', '', 'Max', 'Organiser, Pretext',
