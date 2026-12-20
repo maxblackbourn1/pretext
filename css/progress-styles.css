@@ -222,3 +222,7 @@
 .s-b .goals3 span.on.tgt{background:#efe7ff;color:#3d2380;box-shadow:inset 0 0 0 1.5px #7d44c9}
 .s-b .goals3 span.on.asp{background:linear-gradient(135deg,#3d2380,#7d44c9);color:#fff;box-shadow:none}
 .s-b .bd.now::after{background:#7d44c9}
+
+/* v7: every ring closed; floor stays white inside */
+:root,.s-b{--blank:#ffffff}
+.s-b .you{--blank:rgba(255,255,255,0)}
