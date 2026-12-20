@@ -32,8 +32,10 @@
   function day(d) { return (D.days && D.days[d]) || null; }
   function isFree(d) { return (D.freeDays || []).indexOf(d) > -1; }
   function inProgram(d) { return d >= START && d <= END; }
-  function canCheckIn(d) { return d === today || d === yesterday; }
-  function canRest(d) { return d >= yesterday && d <= END; }
+  // The rule on the site: check in by midnight, with twelve hours' grace. So yesterday stays open until noon, then locks.
+  function inGrace() { return new Date().getHours() < 12; }
+  function canCheckIn(d) { return d === today || (d === yesterday && inGrace()); }
+  function canRest(d) { return (d >= today || (d === yesterday && inGrace())) && d <= END; }
   function status(d) {
     var x = day(d);
     if (x && x.s === 'writing') return 'done';
@@ -98,14 +100,14 @@
   // ---------- render ----------
   function render() {
     var dn = diffDays(today, START) + 1;
-    $('kick').textContent = today < START ? 'Winter run \u00B7 starts ' + shortDate(START) : today > END ? 'Winter run \u00B7 finished' : 'Winter run \u00B7 day ' + dn + ' of ' + D.weeks * 7;
     $('sub').textContent = today < START
       ? (diffDays(START, today) === 1 ? 'Pretext starts tomorrow. ' : 'Pretext starts ' + longDate(START) + '. ') + 'You can book rest days now.'
-      : today > END ? 'Pretext is over. Look at everything you wrote.' : status(today) === 'done' ? 'You\u2019ve checked in today. See you tomorrow.' : status(today) === 'rest' ? 'Rest day today. Enjoy it.' : 'One check-in a day. Tell us how today went below.';
+      : today > END ? 'Pretext is over. Look at everything you wrote.' : 'Day ' + dn + ' of ' + D.weeks * 7 + '. ' + (status(today) === 'done' ? 'You\u2019ve checked in today. See you tomorrow.' : status(today) === 'rest' ? 'Rest day today. Enjoy it.' : 'One check-in a day. Tell us how today went below.');
     var s = streak();
     $('streak').hidden = s < 1;
     $('streak').textContent = '\uD83D\uDD25 ' + s + (s === 1 ? ' day' : ' days');
     renderWeek(); renderCard(); renderGoals(); renderPast();
+    checkMilestones();
   }
 
   function renderWeek() {
@@ -167,8 +169,7 @@
     var whenBits = [];
     if (d === today || d === yesterday) whenBits.push(longDate(d));
     if (named) whenBits.push(named);
-    if (inProgram(d)) whenBits.push('Week ' + weekNo(monday(d)));
-    h += '<p class="when">' + whenBits.join(' \u00B7 ') + '</p>';
+    h += '<p class="when">' + whenBits.join(', ') + '</p>';
 
     if (canCheckIn(d)) {
       var m = mode || (x && x.s === 'rest' ? 'rest' : 'writing');
@@ -214,7 +215,8 @@
     } else {
       if (x && x.s === 'writing') { h += '<div class="done-note"><span class="tick">\u2713</span>' + esc(x.note) + '</div>' + linksHtml(x.links, x.long); }
       else if (st === 'rest') h += '<div class="rest-box">Rest day.</div>';
-      else if (st === 'missed') h += '<p class="muted">No check-in this day. That\u2019s OK: today is what counts.</p>';
+      else if (st === 'missed') h += '<p class="muted">No check-in this day, and it\u2019s locked now. If you made progress or published something, add it to today\u2019s check-in.</p>' +
+        (canCheckIn(today) ? '<div class="row"><button class="btn ghost" id="goToday">Go to today</button></div>' : '');
       else h += '<p class="muted">Before Pretext started.</p>';
     }
     c.innerHTML = h;
@@ -235,6 +237,7 @@
     on('segW', function () { mode = 'writing'; renderCard(); });
     on('segR', function () { mode = 'rest'; renderCard(); });
     on('rest', function () { toggleRest(d); });
+    on('goToday', function () { selected = today; weekAnchor = monday(today); render(); });
     on('unrest', function () { toggleRest(d); });
     var links = $('links');
     if (links) links.oninput = function () { $('longWrap').hidden = !/https?:\/\//.test(links.value); };
@@ -263,15 +266,112 @@
 
   function tierFor(n) { return n >= D.stretch ? 'aspirational' : n >= D.target ? 'target' : n >= D.floor ? 'floor' : ''; }
 
+  /* ---------- the weekly meter ---------- */
+  var shownWeek = null, shownN = 0, prevCounts = null;
+  function goalWeek() { var m = weekAnchor, last = monday(END); return m < START ? START : m > last ? last : m; }
+
   function renderGoals() {
-    var mon = monday(selected < START ? START : selected > END ? END : selected);
-    var n = weekPosts(mon), t = tierFor(n);
-    var max = Math.max(D.stretch, n) + 1;
-    var tick = function (v, name) { return '<div class="tick' + (n >= v ? ' hit' : '') + '" style="left:' + (v / max * 100) + '%"><span>' + name + ' ' + v + '</span></div>'; };
-    var line = t === 'aspirational' ? 'Aspirational goal reached. What a week.' : t === 'target' ? 'Target hit.' : t === 'floor' ? 'Floor reached. ' + (D.target - n) + ' more for your target.' : n === 0 ? 'No posts yet this week.' : (D.floor - n) + ' more to reach your floor.';
-    $('goals').innerHTML = '<p class="gk">Week ' + weekNo(mon) + ' posts</p><div class="big"><em>' + n + '</em> ' + (n === 1 ? 'post' : 'posts') + '</div>' +
-      '<div class="bar"><div class="fill" style="width:' + Math.min(100, n / max * 100) + '%"></div>' + tick(D.floor, 'Floor') + tick(D.target, 'Target') + tick(D.stretch, 'Aspirational') + '</div>' +
-      '<p class="muted" style="margin:0">' + line + '</p>';
+    var mon = goalWeek(), n = weekPosts(mon), t = tierFor(n);
+    var max = Math.max(D.stretch * 1.14, n + .6);
+    var pct = function (v) { return Math.min(100, v / max * 100); };
+    // Goals at the same number share one marker; a label too close to the previous one moves above the bar.
+    var groups = [];
+    [['floor', 'Floor', D.floor], ['target', 'Target', D.target], ['aspirational', 'Aspirational', D.stretch]].forEach(function (g) {
+      var last = groups[groups.length - 1];
+      if (last && last.v === g[2]) { last.keys.push(g[0]); last.names.push(g[1]); }
+      else groups.push({ v: g[2], keys: [g[0]], names: [g[1]] });
+    });
+    var lastBelow = -100;
+    var markers = groups.map(function (g) {
+      var p = pct(g.v), up = p - lastBelow < 22;
+      if (!up) lastBelow = p;
+      var label = g.names.length === 1 ? g.names[0] : g.names.length === 2 ? g.names[0] + ' and ' + g.names[1].toLowerCase() : 'All three goals';
+      return '<div class="ms' + (n >= g.v ? ' hit' : '') + (up ? ' up' : '') + '" data-k="' + g.keys.join(' ') + '" style="left:' + p + '%">\u2713<span><b>' + g.v + '</b>' + label + '</span></div>';
+    }).join('');
+    var more = function (k, what) { return k + ' more for your ' + what + '.'; };
+    var line = mon > today && n === 0 ? 'This week hasn\u2019t started yet.'
+      : t === 'aspirational' ? '<b>Aspirational goal hit.</b> That\u2019s a big week.'
+      : t === 'target' ? '<b>Target hit.</b> ' + (D.stretch > n ? more(D.stretch - n, 'aspirational goal') : '')
+      : t === 'floor' ? '<b>Floor hit.</b> ' + more(D.target - n, 'target')
+      : n === 0 ? 'No posts yet this week. A post is 500+ words, published anywhere public.'
+      : more(D.floor - n, 'floor');
+    var fromN = shownWeek === mon ? Math.min(shownN, n) : 0;
+    $('goals').innerHTML = '<h2>Week ' + weekNo(mon) + '</h2><p class="gd">' + shortDate(mon) + ' to ' + shortDate(addDays(mon, 6)) + '</p>' +
+      '<div class="big"><em id="cnt">' + fromN + '</em><small>' + (n === 1 ? 'post' : 'posts') + ' this week</small></div>' +
+      '<div class="meter' + (markers.indexOf(' up"') > -1 ? ' roomy' : '') + '"><div class="track"></div><div class="fill" id="fill" style="width:' + pct(fromN) + '%"></div>' +
+      markers + '</div>' +
+      '<p class="line">' + line + '</p><div class="cheer" id="cheer"></div>';
+    var fill = $('fill');
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      var p = pct(n);
+      fill.style.backgroundSize = (p > 0 ? 10000 / p : 100) + '% 100%';
+      fill.style.width = p + '%';
+      countUp($('cnt'), fromN, n);
+    }); });
+    shownWeek = mon; shownN = n;
+  }
+
+  function countUp(el, from, to) {
+    if (from === to) { el.textContent = to; return; }
+    var t0 = performance.now(), dur = 900;
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* Celebrate when a check-in carries a week past one of the goals. */
+  function checkMilestones() {
+    var counts = {}, w;
+    for (w = 0; w < D.weeks; w++) { var m = addDays(START, w * 7); counts[m] = weekPosts(m); }
+    if (prevCounts) {
+      Object.keys(counts).forEach(function (m) {
+        var a = prevCounts[m] || 0, b = counts[m], hit = null;
+        [['floor', D.floor], ['target', D.target], ['aspirational', D.stretch]].forEach(function (g) { if (a < g[1] && b >= g[1]) hit = g[0]; });
+        if (hit) celebrate(hit, m);
+      });
+    }
+    prevCounts = counts;
+  }
+
+  function celebrate(tier, mon) {
+    if (goalWeek() !== mon) { weekAnchor = mon; renderWeek(); renderGoals(); }
+    var words = { floor: 'Floor hit!', target: 'Target hit!', aspirational: 'Aspirational goal hit!' }[tier];
+    setTimeout(function () {
+      var el = $('goals').querySelector('.ms[data-k~="' + tier + '"]');
+      var cheer = $('cheer');
+      if (cheer) { cheer.textContent = words; cheer.classList.add('show'); }
+      toast(words);
+      if (!el) return;
+      el.classList.add('boom');
+      var r = el.getBoundingClientRect();
+      confetti(r.left + r.width / 2, r.top + r.height / 2, tier === 'aspirational' ? 220 : tier === 'target' ? 150 : 90);
+    }, 950);
+  }
+
+  function confetti(x0, y0, count) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c = $('confetti'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cols = ['#3a1d8f', '#5a1f6e', '#a12d79', '#d6337f', '#ff6b4a', '#ffb35c'], P = [];
+    for (var i = 0; i < count; i++) {
+      var a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 6 + Math.random() * 9;
+      P.push({ x: x0, y: y0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
+        w: 3 + Math.random() * 3, h: 9 + Math.random() * 10, c: cols[i % cols.length], f: Math.random() * 6 });
+    }
+    var t0 = performance.now();
+    (function frame(t) {
+      var k = (t - t0) / 2600;
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      P.forEach(function (p) {
+        p.vy += .28; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.f += .15;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(Math.cos(p.f), 1);
+        g.globalAlpha = Math.max(0, 1 - k * k); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+      });
+      if (k < 1) requestAnimationFrame(frame); else g.clearRect(0, 0, innerWidth, innerHeight);
+    })(t0);
   }
 
   function renderPast() {
