@@ -855,10 +855,12 @@ function rebuild() {
     .map(function (x) {
       const latest = x.posts.length ? x.posts[x.posts.length - 1] : null;
       return [x.name, x.blog, x.floor, x.target, x.stretch, x.pieces, x.words, x.comments, x.checkinDays, x.streak,
-        curWeek >= 0 ? x.weekPieces[curWeek] : 0, latest ? latest.title : '', latest ? latest.url : '', latest ? latest.date : ''];
+        curWeek >= 0 ? x.weekPieces[curWeek] : 0, latest ? latest.title : '', latest ? latest.url : '', latest ? latest.date : '']
+        .concat(x.weekPieces.slice(0, CONFIG.WEEKS));
     });
+  const weekCols = []; for (let w = 1; w <= CONFIG.WEEKS; w++) weekCols.push('W' + w);
   writeTable_(pub, 'People', ['Name', 'Blog', 'Floor', 'Target', 'Stretch', 'Pieces', 'Words', 'Comments',
-    'CheckinDays', 'Streak', 'ThisWeekPieces', 'LatestTitle', 'LatestUrl', 'LatestDate'], peopleRows);
+    'CheckinDays', 'Streak', 'ThisWeekPieces', 'LatestTitle', 'LatestUrl', 'LatestDate'].concat(weekCols), peopleRows);
 
   // Public: Posts (newest first)
   const posts = [];
