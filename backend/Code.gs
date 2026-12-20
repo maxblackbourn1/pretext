@@ -860,7 +860,7 @@ function checkinLinkEmail_(d, link, count) {
     '<tr><td><a href="' + site + '"><img src="' + site + '/img/email-header.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:28px;color:#141217;padding:0"></a></td></tr>' +
     '<tr><td style="padding:12px 44px 40px">' +
     '<p style="margin:0 0 14px;font-style:italic;font-weight:400;font-size:32px;line-height:1.2;font-family:' + serif + ';color:' + INK + '">Welcome again to Pretext, ' + first + '!</p>' +
-    para('I\u2019m extremely glad to have you in this community.') +
+    para('I\u2019m glad to have you in this community.') +
     (count ? para('You\'re one of <b>' + count + ' people</b> who have signed the pact, writing from every continent (except Antarctica!).') : '') +
     para('Pretext starts on <b>Monday 21 December</b>, at midnight wherever you are. Three things to do before then (will take ~2 mins!):') +
     step(1, 'Open your Pretext page') +
@@ -892,7 +892,7 @@ function checkinLinkEmail_(d, link, count) {
 
   const strip = function (t) { return t.replace(/<[^>]+>/g, ''); };
   const text = [
-    'Welcome again to Pretext, ' + firstRaw + '! I\u2019m extremely glad to have you in this community.', '',
+    'Welcome again to Pretext, ' + firstRaw + '! I\u2019m glad to have you in this community.', '',
     count ? 'You\'re one of ' + count + ' people who have signed the pact, writing from every continent (except Antarctica!).\n' : '',
     'Pretext starts on Monday 21 December, at midnight wherever you are. Three things to do before then (will take ~2 mins!):', '',
     'Step 1: Open your Pretext page',
