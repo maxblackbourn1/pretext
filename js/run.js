@@ -249,26 +249,22 @@
   /* Pretext starts at midnight on each person's own clock. Before that: a live countdown. After: Day N of 28. */
   function localStart() { var p = START.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0); }
   function two(n) { return (n < 10 ? '0' : '') + n; }
+  var STATS = { pieces: 0, writers: 0, today: 0 };
   function startClock() {
-    var el = $('statC'), lab = $('statCl'), line = $('startLine');
-    el.setAttribute('data-clock', '');
-    el.removeAttribute('data-count');
+    var el = $('pulseSay');
+    function n(v) { return Number(v).toLocaleString('en-US'); }
     function tick() {
-      var now = new Date(), st = localStart(), ms = st - now;
+      var now = new Date(), st = localStart(), ms = st - now, html;
       if (ms > 0) {
         var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-        el.classList.add('clock');
-        el.textContent = d > 0 ? d + 'd ' + h + 'h' : two(h) + ':' + two(m) + ':' + two(sec);
-        lab.textContent = 'until we start, at midnight your time';
-        if (line) { line.innerHTML = '<i></i><span>Starts in <b>' + (d > 0 ? d + 'd ' + h + 'h ' + two(m) + 'm' : two(h) + ':' + two(m) + ':' + two(sec)) + '</b>, at midnight your time</span>'; line.classList.remove('live'); }
+        html = '<b>' + n(STATS.writers) + '</b> writers have signed the pact. We start in <b class="clock">' +
+          (d > 0 ? d + 'd ' + h + 'h ' + two(m) + 'm' : two(h) + ':' + two(m) + ':' + two(sec)) + '</b>, at midnight your time.';
       } else {
         var day = Math.min(WEEKS * 7, Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - st) / 86400000) + 1);
-        el.classList.remove('clock');
-        if (el.textContent !== String(day)) el.textContent = day;
-        lab.textContent = 'days in, of ' + WEEKS * 7;
-        if (line) { line.innerHTML = '<i></i>' + (day === 1 ? 'Pretext has begun. Today is day 1.' : 'Pretext is live. Today is day ' + day + ' of ' + WEEKS * 7 + '.'); line.classList.add('live'); }
-        if (ms > -2000 && line) { line.classList.add('flash'); }
+        html = 'Day <b>' + day + '</b> of ' + WEEKS * 7 + '. <b>' + n(STATS.today) + '</b> of ' + n(STATS.writers) + ' writers have checked in today, and <b>' +
+          n(STATS.pieces) + '</b> ' + (STATS.pieces === 1 ? 'piece has' : 'pieces have') + ' been published so far.';
       }
+      if (el.innerHTML !== html) el.innerHTML = html;
     }
     tick(); setInterval(tick, 1000);
   }
@@ -345,14 +341,12 @@
     if (ME && ME.name && $('hiMe')) {
       var started = new Date() >= localStart();
       var dn = '';
-      $('hiMe').innerHTML = 'Welcome back, <em>' + esc(String(ME.name).trim().split(/\s+/)[0]) + '</em>.';
+      $('hiMe').textContent = 'Welcome back, ' + String(ME.name).trim().split(/\s+/)[0] + '.';
       $('hiSub').textContent = started ? 'Here\u2019s how everyone is doing, you included.' : 'Here\u2019s everyone you\u2019re about to write alongside.';
     }
     var hidden = res[1].length - PEOPLE.length;
     var pieces = num(sum.pieces), writers = Math.max(0, num(sum.writers) - hidden);
-    $('statA').setAttribute('data-count', pieces);
-    $('statB').setAttribute('data-count', DAY > 0 ? num(sum.checked_in_today) : writers);
-    $('statBl').textContent = DAY > 0 ? 'writers checked in today' : 'writers signed up';
+    STATS = { pieces: pieces, writers: writers, today: num(sum.checked_in_today) };
     startClock();
     $('count').textContent = PEOPLE.length + ' listed publicly';
     if (ME) $('chips').insertAdjacentHTML('beforeend', '<button data-f="like">Goals like yours</button>');

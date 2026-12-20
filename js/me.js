@@ -92,7 +92,7 @@
     weekAnchor = monday(selected < START && diffDays(START, today) > 6 ? START : selected);
     $('loading').hidden = true; $('main').hidden = false;
     var first = String(D.name || '').trim().split(/\s+/)[0] || 'there';
-    $('hello').innerHTML = 'Hi <em>' + esc(first) + '</em>.';
+    $('hello').textContent = 'Hi ' + first + '.';
     try { localStorage.setItem('pretext_id', token); } catch (e) {}
     $('prev').onclick = function () { weekAnchor = addDays(weekAnchor, -7); render(); };
     $('next').onclick = function () { weekAnchor = addDays(weekAnchor, 7); render(); };
@@ -172,7 +172,7 @@
   function render() {
     var dn = diffDays(today, START) + 1;
     $('sub').textContent = today < START
-      ? (diffDays(START, today) === 1 ? 'Pretext starts tomorrow. ' : 'Pretext starts ' + longDate(START) + '. ') + 'You can book rest days now.'
+      ? ''
       : today > END ? 'Pretext is over. Look at everything you wrote.' : 'Day ' + dn + ' of ' + D.weeks * 7 + '. ' + (status(today) === 'done' ? 'You\u2019ve checked in today. See you tomorrow.' : status(today) === 'rest' ? 'Rest day today. Enjoy it.' : 'One check-in a day. Tell us how today went below.');
     var s = streak();
     $('streak').hidden = s < 1;
@@ -257,9 +257,9 @@
       } else {
         h += '<div class="seg"><button id="segW" class="' + (m === 'writing' ? 'on' : '') + '">Writing day</button><button id="segR" class="r ' + (m === 'rest' ? 'on' : '') + '">Rest day</button></div>';
         if (m === 'writing') {
-          h += '<label for="note">What did you do?</label><p class="help">One line is plenty: drafting, editing and reading for a piece all count.</p>';
+          h += '<label for="note">What did you do?</label><p class="help">E.g. drafting, editing, reading for a piece. One sentence is plenty.</p>';
           h += '<textarea id="note" rows="2" maxlength="1000" placeholder="e.g. Drafted the intro of my piece on evals">' + esc(x && x.note || '') + '</textarea>';
-          h += '<label for="links">Published anything?</label><p class="help">Optional. Paste each link on its own line. A piece counts if it\u2019s 500+ words and written by you.</p>';
+          h += '<label for="links">Published anything?</label><p class="help">Submitting here is what counts toward your posts. Paste each link on a new line. A piece counts if it is over 500 words.</p>';
           h += '<textarea id="links" rows="2" placeholder="https://...">' + esc((x && x.links || []).join('\n')) + '</textarea>';
           longPick = x && x.long || 0;
           h += '<div id="longWrap"' + ((x && x.links && x.links.length) ? '' : ' hidden') + '><label>How many are 2,000+ words?</label><p class="help">Each long piece counts as two posts.</p><div class="longs" id="longs">' +

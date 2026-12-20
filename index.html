@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pretext: the run so far</title>
+<title>Pretext: the sprint</title>
 <meta name="description" content="Pretext is a free, remote winter writing sprint for people who take AI risk seriously, 21 December to 17 January. See everyone's progress, live.">
-<meta property="og:title" content="Pretext: the run so far">
+<meta property="og:title" content="Pretext: the sprint">
 <meta property="og:description" content="A free, remote winter writing sprint for people who take AI risk seriously. See everyone's progress, live.">
 <meta property="og:image" content="https://www.pretextwriting.com/img/og.png">
 <meta property="og:type" content="website">
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/progress-styles.css?v=15">
 <link rel="stylesheet" href="css/dash.css?v=4">
 <link rel="stylesheet" href="css/polish.css?v=1">
+<link rel="stylesheet" href="css/human.css?v=1">
 </head>
 <body class="dash">
 
@@ -31,9 +32,8 @@
 </div></nav>
 
 <header class="dash-head"><div class="wrap">
-  <p class="start-line" id="startLine"></p>
   <p class="hi-me" id="hiMe"></p>
-  <h1>The run <em>so far</em></h1>
+  <h1>The sprint</h1>
   <p class="hi-sub" id="hiSub"></p>
   <p class="dash-sub">Pretext is a free, four-week winter writing sprint for people who take AI risk seriously, 21 December to 17 January. This is everyone&rsquo;s progress, live.</p>
   <div class="cta-pair">
@@ -56,9 +56,7 @@
 
   <div class="pulse" id="pulse">
     <div class="rb-host pulse-art" id="pulseArt" aria-hidden="true"><canvas class="rb-base"></canvas></div>
-    <div class="stat"><b class="grad" id="statA" data-count="0">0</b><span>pieces published</span></div>
-    <div class="stat"><b class="grad" id="statB" data-count="0">0</b><span id="statBl">writers signed up</span></div>
-    <div class="stat"><b class="grad" id="statC" data-count="0">0</b><span id="statCl">days until we start</span></div>
+    <p class="pulse-say" id="pulseSay"></p>
   </div>
 
   <div class="you" id="you" hidden>
@@ -117,6 +115,6 @@
     if (window.PretextBrand) { PretextBrand.init(); PretextBrand.form && PretextBrand.form(400); }
   })();
 </script>
-<script src="js/run.js?v=9"></script>
+<script src="js/run.js?v=10"></script>
 </body>
 </html>

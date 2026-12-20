@@ -1,0 +1,111 @@
+/* ============ Plain hands ============
+   Takes out the things that read as machine-made: the italic accent word, floating rounded
+   cards, soft shadows everywhere, pills, gradient text, entrance animations, count-ups.
+   What stays is the brand: the wordmark, the silk ribbons, the purple goal rings. Loaded last. */
+:root{--r:10px;--hair:#e4dfe6}
+
+/* --- type: one voice. Manrope does the talking; the serif italic is the logo's alone. --- */
+h1,h2,h3,h1 em,h2 em,h3 em{font-style:normal}
+h1 em,h2 em,h3 em{font:inherit;color:inherit;letter-spacing:inherit;padding:0}
+.dash-head h1{font:800 clamp(44px,6vw,84px)/1 var(--sans);letter-spacing:-.045em;margin:0 0 18px}
+.dash-head h1 em{font-size:1em}
+.hi-me,.is-member .hi-me{font:600 17px/1.4 var(--sans);color:var(--ink2);margin:0 0 10px;animation:none}
+.hi-sub,.is-member .hi-sub{font-size:17px}
+.dash-sub{font-size:18px;font-weight:400;max-width:600px}
+.friends-head h3,.all-head h3,.panel h2,.card h2,.goals h2,.listing h2,.slackcard b,.pw h2,.me h2{font:700 24px/1.2 var(--sans);font-style:normal;letter-spacing:-.02em}
+.all-head h3 small{font:500 14px var(--sans);color:var(--mute);letter-spacing:0}
+.ribname,.s-b .you h3{font:800 30px/1.1 var(--sans);font-style:normal;letter-spacing:-.03em}
+.rib-u{display:none}
+.cta-t{font:800 30px/1.1 var(--sans);font-style:normal;letter-spacing:-.03em}
+.me-hello{font:800 clamp(40px,5vw,60px)/1 var(--sans);font-style:normal;letter-spacing:-.04em}
+.me-hello em,.hi-me em{font:inherit;background:none;-webkit-text-fill-color:currentColor;color:inherit;animation:none}
+.day .dn{font:700 22px/1 var(--sans);font-style:normal;letter-spacing:-.02em}
+.goals .big em,.big em{font:800 64px/1 var(--sans);font-style:normal;letter-spacing:-.04em;background:none;-webkit-text-fill-color:var(--ink);color:var(--ink)}
+.step .n{font:700 15px/1 var(--sans);font-style:normal;color:var(--mute);letter-spacing:0}
+.fname,.pname{font-style:normal}
+.fcard.add p,.friends:has(>.fcard.add:only-child) .fcard.add p{font:600 16px var(--sans);font-style:normal}
+.tag,.s-b .you .tag,.week-of,.wk-lab{font:500 13px var(--sans);color:var(--mute);letter-spacing:0;text-transform:none}
+.foot-word{font-size:clamp(56px,8vw,104px)}
+
+/* --- the numbers, said as a sentence --- */
+.pulse{display:block;padding:70px 44px 74px;text-align:left}
+.pulse-say{position:relative;z-index:1;max-width:880px;margin:0;font:500 clamp(24px,3.1vw,38px)/1.32 var(--sans);letter-spacing:-.025em;color:var(--ink2)}
+.pulse-say b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* --- surfaces: hairlines and paper, not floating cards --- */
+.pulse,.s-b .you,.fcard,.panel,.pw,.cta,.slackcard,.me-streak,.dw,.fdrawer{border-radius:var(--r);box-shadow:none;border:1px solid var(--hair);backdrop-filter:none;-webkit-backdrop-filter:none}
+.panel,.pw,.goals,.listing,.slackcard{background:#fff}
+.cta-what,.cta-what:hover{box-shadow:none;border:1px solid var(--hair)}
+.cta-join{border-color:var(--ink);box-shadow:none}
+.cta,.cta:hover,.fcard:hover,.btn:hover,.prow:hover{transform:none}
+.cta:hover .cta-go{transform:none}
+.cta-what:hover{border-color:var(--ink)}
+.fcard:hover{box-shadow:none;border-color:#cfc7d3}
+.s-b .fcard.open{box-shadow:none;border-color:var(--ink)}
+.fcard.add{border:1px dashed #d5cdd9;box-shadow:none}
+.friends:has(>.fcard.add:only-child) .fcard.add{background:none;border:0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);border-radius:0;padding:16px 0}
+.slackcard::before{display:none}
+.nav.scrolled{background:var(--paper,#fbfafa);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 0 var(--hair)}
+.facts{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--paper,#fbfafa)}
+
+/* the list is a list: ruled rows */
+.list{gap:0;border-top:1px solid var(--hair)}
+.prow,.prow:hover,.prow[open]{border-radius:0;box-shadow:none;background:none;border:0;border-bottom:1px solid var(--hair)}
+.prow summary{padding:14px 6px}
+.prow:hover summary{background:rgba(20,18,23,.025)}
+.prow.starred{box-shadow:none}
+.prow.starred summary{background:rgba(242,168,29,.07)}
+.dw{border:0;border-radius:0;background:none;padding-left:40px}
+
+/* controls: squared off, quiet */
+.btn,.cta-go,.btn.lg,.more .btn{border-radius:8px;box-shadow:none}
+.btn:hover{box-shadow:none;opacity:.86}
+.btn.ghost:hover{opacity:1}
+.btn:active{transform:translateY(1px)}
+.tools input{border-radius:8px;box-shadow:none;border:1px solid var(--hair)}
+.tools input:focus{box-shadow:none;border-color:var(--ink)}
+.chips{gap:20px}
+.chips button,.chips button:hover{border-radius:0;box-shadow:none;background:none;padding:6px 0;color:var(--mute);font-weight:600;border-bottom:2px solid transparent}
+.s-b .chips button.on,.chips button.on{background:none;color:var(--ink);border-bottom-color:var(--ink)}
+.seg{border-radius:9px;padding:3px}
+.seg button{border-radius:7px}
+.seg button.on{box-shadow:0 1px 2px rgba(20,18,23,.12)}
+.card textarea,.longs button{border-radius:8px}
+.day{border-radius:8px}
+.day.sel{box-shadow:none;outline:1.5px solid var(--ink);outline-offset:-1.5px}
+.wk-nav{border-radius:8px}
+.ls-what li{border-radius:6px}
+.me-streak{background:#fff}
+
+/* --- motion: things are just there --- */
+[data-reveal],[data-reveal].in,[data-hero],body.ready [data-hero]{opacity:1;transform:none;filter:none;transition:none}
+.is-member .pulse,.is-member .you,.is-member .hi-me{animation:none}
+.start-line{display:none}
+.nav .links a::after{display:none}
+.nav .links a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+.listing.glow{animation:none;border-color:var(--ink)}
+
+@media (max-width:900px){
+  .pulse{padding:58px 22px 62px}
+  .cta-t{font-size:26px}
+  .friends-head h3,.all-head h3{font-size:22px}
+  .dw{padding-left:8px}
+}
+
+/* remaining italics: only the wordmark keeps its slant */
+.signed-count b,.futures .legend,.caption,.notes div em,.note blockquote,.one-rule .label,.topic q,.signers li,
+.wk-title b,.meter .ms span b,.cheer,.past h2,.pw summary b,.mk span,.dwh,.fd-head h4,.me-error h1,.facts b,.facts strong,.facts h3,.fact b{font-family:var(--sans);font-style:normal}
+.wk-title b{font:700 17px/1.2 var(--sans);letter-spacing:-.01em}
+.pw summary b{font:700 16px var(--sans)}
+.meter .ms span b{font:700 14px var(--sans)}
+.mk span{font:600 12px var(--sans)}
+.signed-count b{font:800 34px/1 var(--sans);letter-spacing:-.03em;color:var(--ink)}
+.caption{font:400 17px/1.55 var(--sans);color:var(--ink2)}
+.futures .legend{font:600 15px var(--sans)}
+.cheer{font:700 15px var(--sans)}
+.me-error h1{font:800 34px/1.1 var(--sans);letter-spacing:-.03em}
+.run-note{display:none}
+.me-sub:empty{display:block;height:6px;margin:0}
+.fact b{font:700 18px/1.2 var(--sans);letter-spacing:-.01em}
+.eyebrow{color:var(--ink2);font-weight:500}
+.eyebrow i{display:none}
