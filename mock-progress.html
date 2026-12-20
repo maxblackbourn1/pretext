@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/site.css?v=10">
 <link rel="stylesheet" href="css/home.css?v=11">
 <link rel="stylesheet" href="css/progress.css?v=1">
-<link rel="stylesheet" href="css/progress-styles.css?v=1">
+<link rel="stylesheet" href="css/progress-styles.css?v=3">
 </head>
 <body>
 <div class="mock-flag">Mockup with made-up data. Not linked from the site.</div>
@@ -37,19 +37,19 @@
   <div class="you">
     <div class="you-l">
       <p class="tag">You</p>
-      <h3>Max Blackbourn</h3>
+      <h3 class="ribname"><span>Max Blackbourn</span><span class="rib-u" aria-hidden="true"></span></h3>
       <p class="you-streak"><span class="flame">&#x1F525;</span> 9 days in a row</p>
       <a class="btn" href="#">Open your page</a>
     </div>
     <div class="you-m">
       <p class="tag">This week</p>
-      <div class="mini"><div class="mini-fill" style="--w:62%"></div>
+      <div class="rmeter" data-p="62"><div class="rb-host rm-art" aria-hidden="true"></div>
         <i class="mk hit" style="left:20%"><span>1</span></i><i class="mk hit" style="left:60%"><span>3</span></i><i class="mk" style="left:100%"><span>5</span></i></div>
       <p class="you-line"><b>3 posts.</b> Target hit, 2 more for aspirational.</p>
     </div>
     <div class="you-r">
       <p class="tag">Your weeks</p>
-      <div class="weeks big"><span class="wk asp" title="Week 1: aspirational">5</span><span class="wk tgt now" title="Week 2: target so far">3</span><span class="wk fut">3</span><span class="wk fut">4</span></div>
+      <div class="weeks big" id="youWeeks"></div>
       <div class="wk-names"><span>W1</span><span>W2</span><span>W3</span><span>W4</span></div>
     </div>
   </div>
@@ -57,16 +57,17 @@
   <!-- friends -->
   <div class="friends-head"><h3>Your friends</h3><p>Star anyone below to add them here.</p></div>
   <div class="friends" id="friends"></div>
+  <div class="fdrawer" id="fdrawer" hidden></div>
 
   <!-- everyone -->
   <div class="all-head">
     <h3>Everyone <small id="count"></small></h3>
     <div class="tools">
       <input id="q" type="search" placeholder="Find a writer">
-      <div class="chips" id="chips"><button class="on" data-f="all">All</button><button data-f="today">Checked in today</button><button data-f="pub">Published this week</button><button data-f="star">Starred</button></div>
+      <div class="chips" id="chips"><button class="on" data-f="all">All</button><button data-f="t:Technical">Technical</button><button data-f="t:Governance">Governance</button><button data-f="t:Philosophy">Philosophy</button><button data-f="t:Field-building">Field-building</button><button data-f="near">Near your time</button><button data-f="like">Goals like yours</button><button data-f="star">Starred</button></div>
     </div>
   </div>
-  <div class="legend2"><span><i class="wk none"></i>Below floor</span><span><i class="wk flr"></i>Floor</span><span><i class="wk tgt"></i>Target</span><span><i class="wk asp"></i>Aspirational</span><span>The number is posts that week</span></div>
+  <div class="legend2" id="legend"></div>
   <div class="list" id="list"></div>
   <p class="more">Showing 16 of 249 writers. Everyone appears in alphabetical order, so there&rsquo;s no leaderboard.</p>
 </div></section>
@@ -77,73 +78,111 @@
 <script>
 (function () {
   var W = [
-    ['Ada Okafor', 14, true, [[1,3,5],[4,3]], 'Why evals miss the failures that matter'],
-    ['Ben Ruiz', 6, false, [[2,2,4],[2,1]], 'A short history of compute governance'],
-    ['Chloe Martin', 11, true, [[1,2,3],[3,2]], 'Notes on reading Superintelligence in 2026'],
-    ['Daniel Kim', 3, true, [[1,3,5],[0,1]], 'Interpretability, explained to my sister'],
-    ['Esther Abebe', 14, true, [[3,5,7],[7,4]], 'What the frontier labs disagree about'],
-    ['Farid Hassan', 0, false, [[1,2,4],[1,0]], 'Export controls are a bet, not a policy'],
-    ['Grace Liu', 9, true, [[2,3,4],[3,3]], 'The case for boring AI safety work'],
-    ['Hugo Stein', 5, false, [[1,1,2],[1,1]], 'I tried to red-team a chatbot for a week'],
-    ['Isla Murray', 12, true, [[2,4,6],[5,2]], 'Sycophancy is a safety problem'],
-    ['Jonah Weiss', 2, true, [[1,2,3],[1,0]], 'What I got wrong about timelines'],
-    ['Kemi Adeyemi', 14, true, [[1,3,5],[6,3]], 'A field guide to AI policy jobs'],
-    ['Leo Fischer', 7, false, [[2,2,2],[2,1]], 'Reward hacking in the wild'],
-    ['Mira Patel', 10, true, [[1,2,4],[2,2]], 'How I read a technical safety paper'],
-    ['Noah Brennan', 1, true, [[1,3,5],[0,0]], ''],
-    ['Olivia Grant', 13, true, [[3,4,6],[4,4]], 'Why I changed my mind on open weights'],
-    ['Priya Raman', 8, false, [[1,2,3],[2,1]], 'Three cruxes in the AI pause debate']
+    ['Ada Okafor', 14, true, [[1,3,5],[4,3]], 'Why evals miss the failures that matter', 'Technical', 0],
+    ['Ben Ruiz', 6, false, [[2,2,4],[2,1]], 'A short history of compute governance', 'Governance', -5],
+    ['Chloe Martin', 11, true, [[1,2,3],[3,2]], 'Notes on reading Superintelligence in 2026', 'Philosophy', 1],
+    ['Daniel Kim', 3, true, [[1,3,5],[0,1]], 'Interpretability, explained to my sister', 'Technical', -8],
+    ['Esther Abebe', 14, true, [[3,5,7],[7,4]], 'What the frontier labs disagree about', 'Governance', 0],
+    ['Farid Hassan', 0, false, [[1,2,4],[1,0]], 'Export controls are a bet, not a policy', 'Governance', 1],
+    ['Grace Liu', 9, true, [[2,3,4],[3,3]], 'The case for boring AI safety work', 'Field-building', -5],
+    ['Hugo Stein', 5, false, [[1,1,2],[1,1]], 'I tried to red-team a chatbot for a week', 'Technical', 1],
+    ['Isla Murray', 12, true, [[2,4,6],[5,2]], 'Sycophancy is a safety problem', 'Technical', 0],
+    ['Jonah Weiss', 2, true, [[1,2,3],[1,0]], 'What I got wrong about timelines', 'Philosophy', -5],
+    ['Kemi Adeyemi', 14, true, [[1,3,5],[6,3]], 'A field guide to AI policy jobs', 'Field-building', 0],
+    ['Leo Fischer', 7, false, [[2,2,2],[2,1]], 'Reward hacking in the wild', 'Technical', 1],
+    ['Mira Patel', 10, true, [[1,2,4],[2,2]], 'How I read a technical safety paper', 'Field-building', 5.5],
+    ['Noah Brennan', 1, true, [[1,3,5],[0,0]], '', 'Philosophy', -8],
+    ['Olivia Grant', 13, true, [[3,4,6],[4,4]], 'Why I changed my mind on open weights', 'Governance', -5],
+    ['Priya Raman', 8, false, [[1,2,3],[2,1]], 'Three cruxes in the AI pause debate', 'Philosophy', 5.5]
   ];
   var starred = { 'Esther Abebe': 1, 'Grace Liu': 1, 'Isla Murray': 1 };
   var tier = function (n, g) { return n >= g[2] ? 'asp' : n >= g[1] ? 'tgt' : n >= g[0] ? 'flr' : 'none'; };
   var tierName = { asp: 'Aspirational', tgt: 'Target', flr: 'Floor', none: 'Below floor' };
   var pieces = ['Draft notes on deceptive alignment', 'Reading list: AI governance basics', 'A reply to my critics', 'What scaling laws do and do not say', 'Ten questions for a lab safety team', 'On writing in public'];
 
+  /* ---------- badges: little ribbon knots. More strands and more colour as the week goes better ---------- */
+  function knotPath(r, amp, k, ph) {
+    var d = '', N = 96;
+    for (var i = 0; i <= N; i++) {
+      var t = i / N * Math.PI * 2, rr = r + amp * Math.sin(k * t + ph);
+      d += (i ? 'L' : 'M') + (rr * Math.cos(t)).toFixed(2) + ' ' + (rr * Math.sin(t)).toFixed(2);
+    }
+    return d + 'Z';
+  }
+  (function defineKnots() {
+    var tiers = {
+      none: { n: 1, amp: 0, w: .9, cols: ['var(--k-faint)'], dash: '1.4 2.2' },
+      flr:  { n: 3, amp: .7, w: .75, cols: ['var(--k-ink)'] },
+      tgt:  { n: 8, amp: 1.4, w: .7, cols: ['var(--k-ink)', 'var(--k-ink)', 'var(--k-ink)', 'var(--k-2)', 'var(--k-ink)', 'var(--k-ink)', 'var(--k-ink)', 'var(--k-3)'] },
+      asp:  { n: 18, amp: 2.2, w: .75, cols: ['var(--k-1)', 'var(--k-2)', 'var(--k-3)', 'var(--k-4)', 'var(--k-5)', 'var(--k-6)'] }
+    };
+    var svg = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>';
+    Object.keys(tiers).forEach(function (k) {
+      var t = tiers[k]; svg += '<g id="knot-' + k + '">';
+      for (var i = 0; i < t.n; i++) {
+        var u = t.n === 1 ? 0 : i / (t.n - 1) - .5;
+        svg += '<path d="' + knotPath(11.6 + u * 1.6, t.amp, 3, u * Math.PI * 1.2) + '" fill="none" stroke="' + t.cols[i % t.cols.length] + '" stroke-width="' + t.w + '"' + (t.dash ? ' stroke-dasharray="' + t.dash + '"' : '') + ' opacity="' + (k === 'asp' ? (.55 + .45 * Math.cos(u * Math.PI)) : 1) + '"/>';
+      }
+      svg += '</g>';
+    });
+    svg += '<radialGradient id="knot-glow"><stop offset="0" stop-color="var(--k-glow)" stop-opacity=".9"/><stop offset="1" stop-color="var(--k-glow)" stop-opacity="0"/></radialGradient></defs></svg>';
+    document.body.insertAdjacentHTML('afterbegin', svg);
+  })();
+  function badge(t, n, title, now) {
+    if (t === 'fut') return '<span class="bd t-fut" aria-hidden="true"></span>';
+    return '<span class="bd t-' + t + (now ? ' now' : '') + '" title="' + (title || '') + '"><svg viewBox="-16 -16 32 32">' +
+      (t === 'asp' ? '<circle r="15" fill="url(#knot-glow)"/>' : '') + '<use href="#knot-' + t + '"/></svg><b>' + (n == null ? '' : n) + '</b></span>';
+  }
   function weeks(p, big) {
     var g = p[3][0], w = p[3][1], h = '';
     for (var i = 0; i < 4; i++) {
-      if (i < w.length) h += '<span class="wk ' + tier(w[i], g) + (i === w.length - 1 ? ' now' : '') + '" title="Week ' + (i + 1) + ': ' + w[i] + ' posts, ' + tierName[tier(w[i], g)].toLowerCase() + '">' + w[i] + '</span>';
-      else h += '<span class="wk fut"></span>';
+      if (i < w.length) { var t = tier(w[i], g); h += badge(t, w[i], 'Week ' + (i + 1) + ': ' + w[i] + (w[i] === 1 ? ' post, ' : ' posts, ') + tierName[t].toLowerCase(), i === w.length - 1); }
+      else h += badge('fut');
     }
     return '<div class="weeks' + (big ? ' big' : '') + '">' + h + '</div>';
+  }
+  function weekDetail(p, i) {
+    var g = p[3][0], w = p[3][1];
+    return w.map(function (n, k) {
+      var t = tier(n, g);
+      return '<div class="dw"><div class="dwt">' + badge(t, n) + '<div><p class="dwh">Week ' + (k + 1) + '</p><p class="dwn">' + tierName[t] + '</p></div></div><p class="goals3">' +
+        g.map(function (v, j) { var name = ['flr', 'tgt', 'asp'][j]; return '<span class="' + (t === name ? 'on ' + name : '') + '">' + ['Floor', 'Target', 'Aspirational'][j] + ' ' + v + '</span>'; }).join('') +
+        '</p><ul>' +
+        Array.apply(null, Array(Math.min(n, 3))).map(function (_, m) { return '<li><a href="#">' + (m === 0 && k === w.length - 1 && p[4] ? p[4] : pieces[(i + m + k) % pieces.length]) + '</a></li>'; }).join('') +
+        (n > 3 ? '<li class="mute">and ' + (n - 3) + ' more</li>' : '') + (n === 0 ? '<li class="mute">Nothing published</li>' : '') + '</ul></div>';
+    }).join('');
   }
 
   function friendCard(p) {
     var g = p[3][0], n = p[3][1][p[3][1].length - 1], t = tier(n, g), pct = Math.min(100, n / (g[2] * 1.1) * 100);
-    return '<div class="fcard"><button class="star on" data-n="' + p[0] + '" aria-label="Unstar">&#9733;</button>' +
-      '<a class="fname" href="#">' + p[0] + '</a>' +
+    return '<div class="fcard' + (openFriend === p[0] ? ' open' : '') + '" data-f="' + p[0] + '" tabindex="0" role="button" aria-expanded="' + (openFriend === p[0]) + '"><button class="star on" data-n="' + p[0] + '" aria-label="Unstar">&#9733;</button>' +
+      '<span class="fname">' + p[0] + '</span><span class="ftopic">' + p[5] + '</span>' +
       '<p class="fstreak">' + (p[1] ? '<span class="flame">&#x1F525;</span> ' + p[1] + (p[1] === 1 ? ' day' : ' days') : 'No streak yet') + '</p>' +
-      '<div class="mini sm"><div class="mini-fill" style="--w:' + pct + '%"></div>' +
+      '<div class="rmeter sm" data-p="' + pct + '"><div class="rb-host rm-art" aria-hidden="true"></div>' +
       g.map(function (v) { return '<i class="mk' + (n >= v ? ' hit' : '') + '" style="left:' + Math.min(100, v / (g[2] * 1.1) * 100) + '%"></i>'; }).join('') + '</div>' +
       '<p class="fline"><b>' + n + (n === 1 ? ' post' : ' posts') + '</b> this week, ' + tierName[t].toLowerCase() + '</p>' +
-      weeks(p) + '</div>';
+      weeks(p) + '<span class="fmore">' + (openFriend === p[0] ? 'Hide weeks' : 'See their weeks') + '</span></div>';
   }
 
   function row(p, i) {
-    var g = p[3][0], w = p[3][1], me = starred[p[0]];
-    var detail = w.map(function (n, k) {
-      var t = tier(n, g);
-      return '<div class="dw"><p class="dwh">Week ' + (k + 1) + '</p><p class="goals3">' +
-        g.map(function (v, j) { var name = ['flr', 'tgt', 'asp'][j]; return '<span class="' + (t === name ? 'on ' + name : '') + '">' + v + '</span>'; }).join('') +
-        '</p><p class="dwn">' + n + (n === 1 ? ' post' : ' posts') + '</p><ul>' +
-        Array.apply(null, Array(Math.min(n, 3))).map(function (_, m) { return '<li><a href="#">' + (m === 0 && k === w.length - 1 && p[4] ? p[4] : pieces[(i + m + k) % pieces.length]) + '</a></li>'; }).join('') +
-        (n > 3 ? '<li class="mute">and ' + (n - 3) + ' more</li>' : '') + '</ul></div>';
-    }).join('');
+    var me = starred[p[0]];
     return '<details class="prow' + (me ? ' starred' : '') + '"><summary>' +
       '<button class="star' + (me ? ' on' : '') + '" data-n="' + p[0] + '" aria-label="Star">&#9733;</button>' +
-      '<a class="pname" href="#">' + p[0] + '</a>' +
+      '<span class="pn"><a class="pname" href="#">' + p[0] + '</a><small>' + p[5] + '</small></span>' +
       '<span class="pstreak">' + (p[1] ? '<span class="flame">&#x1F525;</span>' + p[1] : '<span class="mute">&ndash;</span>') + '</span>' +
       weeks(p) +
       '<span class="plast">' + (p[4] ? '<a href="#">' + p[4] + '</a>' : '<span class="mute">Nothing published yet</span>') + '</span>' +
-      '<span class="chev">&#8250;</span></summary><div class="pdet">' + detail + '</div></details>';
+      '<span class="chev">&#8250;</span></summary><div class="pdet">' + weekDetail(p, i) + '</div></details>';
   }
 
-  var filter = 'all', q = '';
+  var filter = 'all', q = '', openFriend = null;
+  var ME = { goals: [1, 3, 5], tz: 0 };
   function draw() {
     var shown = W.filter(function (p) {
       if (q && p[0].toLowerCase().indexOf(q) < 0) return false;
-      if (filter === 'today') return p[2];
-      if (filter === 'pub') return p[3][1][p[3][1].length - 1] > 0;
+      if (filter.indexOf('t:') === 0) return p[5] === filter.slice(2);
+      if (filter === 'near') return Math.abs(p[6] - ME.tz) <= 2;
+      if (filter === 'like') return Math.abs(p[3][0][2] - ME.goals[2]) <= 1;
       if (filter === 'star') return starred[p[0]];
       return true;
     });
@@ -152,6 +191,15 @@
     var fr = W.filter(function (p) { return starred[p[0]]; });
     document.getElementById('friends').innerHTML = fr.map(friendCard).join('') +
       '<div class="fcard add"><p>Add friends</p><span>Star anyone in the list below and they&rsquo;ll show up here, on any device you open your link on.</span></div>';
+    var dr = document.getElementById('fdrawer'), of = W.filter(function (p) { return p[0] === openFriend && starred[p[0]]; })[0];
+    dr.hidden = !of;
+    if (of) dr.innerHTML = '<div class="fd-head"><div><p class="tag">' + of[5] + '</p><h4><a href="#">' + of[0] + '</a></h4></div><button class="fd-x" aria-label="Close">&times;</button></div><div class="pdet">' + weekDetail(of, W.indexOf(of)) + '</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('.fcard[data-f]'), function (c) {
+      c.onclick = function (e) { if (e.target.closest('.star')) return; openFriend = openFriend === c.getAttribute('data-f') ? null : c.getAttribute('data-f'); draw(); };
+    });
+    var x = dr.querySelector('.fd-x'); if (x) x.onclick = function () { openFriend = null; draw(); };
+    document.getElementById('youWeeks').innerHTML = badge('asp', 5, 'Week 1: aspirational') + badge('tgt', 3, 'Week 2 so far: target', true) + badge('fut') + badge('fut');
+    document.getElementById('legend').innerHTML = '<span>' + badge('none', '') + 'Below floor</span><span>' + badge('flr', '') + 'Floor</span><span>' + badge('tgt', '') + 'Target</span><span>' + badge('asp', '') + 'Aspirational</span><span>The number is posts that week</span>';
     Array.prototype.forEach.call(document.querySelectorAll('.star'), function (b) {
       b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var n = b.getAttribute('data-n'); if (starred[n]) delete starred[n]; else starred[n] = 1; draw(); };
     });
@@ -160,7 +208,58 @@
   Array.prototype.forEach.call(document.querySelectorAll('#chips button'), function (b) {
     b.onclick = function () { filter = b.getAttribute('data-f'); Array.prototype.forEach.call(document.querySelectorAll('#chips button'), function (x) { x.classList.toggle('on', x === b); }); draw(); };
   });
+  openFriend = 'Esther Abebe';
   draw();
+
+  /* ---------- ribbon meters: the progress bar is a short silk ribbon that twists as it grows ---------- */
+  var scenes = [];
+  function ribbonMeters() {
+    var R = window.Ribbons; if (!R) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.rmeter'), function (m) {
+      var host = m.querySelector('.rm-art'); if (host.dataset.done) return; host.dataset.done = 1;
+      var pct = +m.getAttribute('data-p') / 100, small = m.classList.contains('sm');
+      var sc = new R.Scene(host, {
+        glow: { duration: 2600, halfWidth: .14, strength: 1, step: 1, gapMin: 1800, gapRand: 3000 },
+        make: function (Wd, H) {
+          var L = Math.max(6, Wd * pct), mid = H / 2, amp = small ? 7 : 13;
+          return [R.customRibbon({ n: small ? 40 : 70, w: .7, colors: R.SILK, glowGain: 2,
+            alpha: function (k) { return .55 * Math.pow(Math.sin(Math.PI * k), .5) + .15; },
+            path: function (i, k) {
+              var u = k - .5, pts = [];
+              for (var X = 0; X <= L; X += 1) {
+                var s = X / Math.max(L, 1), w = amp * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, s * 1.05)));
+                pts.push([X, mid + u * w * Math.cos(s * Math.PI * 2.2 + u * .8) + 1.2 * Math.sin(X / 18)]);
+              }
+              return pts;
+            } })];
+        }
+      });
+      sc.drawIn(small ? 1200 : 1800, 250).then(function () { sc.startGlow(); });
+      scenes.push(sc);
+    });
+    var u = document.querySelector('.rib-u');
+    if (u && !u.dataset.done) {
+      u.dataset.done = 1;
+      var us = new R.Scene(u, {
+        glow: { crisp: true, halo: 2.5, duration: 2400, halfWidth: .16, strength: 1, step: 1, gapMin: 5000, gapRand: 6000 },
+        make: function (Wd, H) {
+          return [R.customRibbon({ n: 120, w: .55, colors: R.SILK, glowGain: 1.9,
+            alpha: function (k) { return .5 * Math.pow(Math.sin(Math.PI * k), .45); },
+            path: function (i, k) {
+              var uu = k - .5, pts = [];
+              for (var X = 0; X <= Wd; X += .75) {
+                var s = X / Wd, w = (2 + 11 * Math.pow(s, 1.2));
+                pts.push([X, H * .4 + 2 * Math.sin(s * Math.PI * 1.6 - .4) + uu * w * Math.cos(s * Math.PI * .8 + uu * .5)]);
+              }
+              return pts;
+            } })];
+        }
+      });
+      us.drawIn(1600, 500).then(function () { us.startGlow(); });
+    }
+  }
+  var _draw = draw; draw = function () { _draw(); ribbonMeters(); };
+  ribbonMeters();
 
   // count-up numbers
   Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function (el) {
