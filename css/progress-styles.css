@@ -226,3 +226,24 @@
 /* v7: every ring closed; floor stays white inside */
 :root,.s-b{--blank:#ffffff}
 .s-b .you{--blank:rgba(255,255,255,0)}
+
+/* v8 blend: the You card goes back to white, with the original's faint wash; rings stay Dusk purple */
+.s-b .you{color:var(--ink);
+  background:linear-gradient(120deg,rgba(15,155,142,.06),rgba(43,89,255,.05) 35%,rgba(155,89,208,.07) 65%,rgba(255,179,92,.09)),#fff;
+  box-shadow:inset 0 0 0 1.5px rgba(125,68,201,.16),0 30px 70px -40px rgba(60,20,80,.4);
+  --k-ink:var(--ink);--k-faint:#cfd3ea;--p1:#3d2380;--p2:#7d44c9;--p3:#c2a6ff;--wash:#efe7ff;--blank:#ffffff}
+.s-b .you .tag{color:#7d44c9}
+.s-b .you h3,.s-b .you .you-streak{color:var(--ink)}
+.s-b .you .you-line{color:var(--ink2)}
+.s-b .you .you-line b{color:var(--ink)}
+.s-b .you .btn{background:var(--ink);color:#fff}
+.s-b .you .bd b,.s-b .you .bd.t-flr b,.s-b .you .bd.t-tgt b{color:var(--ink);text-shadow:none}
+.s-b .you .bd.t-asp b{color:#fff;text-shadow:none}
+.s-b .you .bd.now::after{background:#7d44c9}
+.s-b .you .wk-names span{color:var(--mute)}
+.s-b .you .rmeter{background:linear-gradient(#e6e0ea,#e6e0ea) center/100% 1px no-repeat}
+.s-b .you .mk{background:#fff;box-shadow:inset 0 0 0 2px #ddd4df}
+.s-b .you .mk.hit{background:#3d2380;box-shadow:0 0 0 3px #fff}
+.s-b .you .mk span{color:var(--ink2)}
+/* plain white You card, same as the other cards */
+.s-b .you{background:#fff;box-shadow:0 1px 2px rgba(20,18,23,.05),0 30px 70px -40px rgba(60,20,80,.35)}

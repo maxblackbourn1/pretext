@@ -169,7 +169,7 @@
       var host = m.querySelector('.rm-art'); if (!host || host.dataset.done) return; host.dataset.done = 1;
       var pct = +m.getAttribute('data-p') / 100, small = m.classList.contains('sm');
       if (pct <= 0) return;
-      var pal = m.closest('.you') ? ['#b9a2ff', '#e58fb6', '#ffd1b0', '#ffffff'] : R.DUSK;
+      var pal = m.closest('.you') ? R.SILK : R.DUSK;
       var sc = new R.Scene(host, {
         glow: { duration: 2600, halfWidth: .14, strength: 1, step: 1, gapMin: 1800, gapRand: 3000 },
         make: function (Wd, H) {

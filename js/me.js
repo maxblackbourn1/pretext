@@ -421,7 +421,7 @@
     var c = $('confetti'), dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = innerWidth * dpr; c.height = innerHeight * dpr;
     var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var cols = ['#173f9c', '#3d2380', '#7d44c9', '#b99cff', '#e58fb6', '#ffd1b0', '#f2a81d'], P = [];
+    var cols = ['#3a1d8f', '#7d44c9', '#a12d79', '#d6337f', '#ff6b4a', '#ffb35c', '#c2a6ff'], P = [];
     for (var i = 0; i < count; i++) {
       var a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 6 + Math.random() * 9;
       P.push({ x: x0, y: y0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
@@ -467,7 +467,7 @@
     var scene = new R.Scene($('pageArt'), {
       glow: { duration: 8000, halfWidth: .06, strength: .9, step: 2, gapMin: 2000, gapRand: 4000 },
       make: function (W, H) {
-        var left = { n: 260, alpha: .22, w: .75, colors: R.DUSK, join: 1,
+        var left = { n: 260, alpha: .22, w: .75, colors: R.SILK, join: 1,
           pts: [[-W * .06, H * .05], [W * .17, H * .12], [W * -.05, H * .3], [W * .07, H * .46], [0, 0], [W * .17, H * .82], [-W * .06, H * .95]],
           tx: [20, 120, -120, 90, 0, -90, 20], ty: [0, -40, 50, -30, 0, 30, 0] };
         var right = Object.assign({}, left, { pts: left.pts.map(function (p) { return [W - p[0], H - p[1]]; }), tx: left.tx.map(function (v) { return -v; }), ty: left.ty.map(function (v) { return -v; }) });

@@ -261,3 +261,35 @@ body{background:#f7f5f4;margin:0}
 
 @media (prefers-reduced-motion:reduce){.meter .ms svg,.bd svg{animation:none!important}}
 .pw .bd b,.tiers .bd b{font:800 12.5px var(--sans);margin:0}.pw .bd.t-none b{font-weight:600}
+
+/* ============ Blend: the original's white cards and warm colour, with Dusk's purple rings ============ */
+.me-hello em{background:linear-gradient(100deg,#0f9b8e,#3fa7d6 22%,#2b59ff 42%,#9b59d0 62%,#e58fb6 80%,#ffb35c 100%,#0f9b8e 120%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text}
+.day.done .dot{background:linear-gradient(135deg,#3a1d8f,#a12d79 55%,#ff6b4a);box-shadow:0 6px 14px -6px rgba(161,45,121,.6)}
+.lg.done{background:linear-gradient(135deg,#3a1d8f,#ff6b4a)}
+.done-note{background:linear-gradient(135deg,rgba(58,29,143,.06),rgba(255,107,74,.07))}
+.done-note .tick{background:linear-gradient(135deg,#3a1d8f,#a12d79 55%,#ff6b4a)}
+
+/* the weekly meter goes back to a white card, with a faint wash so it still feels like yours */
+.goals{color:var(--ink);
+  background:linear-gradient(120deg,rgba(58,29,143,.05),rgba(155,89,208,.05) 45%,rgba(255,179,92,.08)),rgba(253,252,252,.95);
+  box-shadow:inset 0 0 0 1.5px rgba(125,68,201,.16),0 1px 2px rgba(20,18,23,.05),0 24px 60px -30px rgba(60,20,80,.3);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  --p1:#3d2380;--p2:#7d44c9;--p3:#c2a6ff;--wash:#efe7ff;--blank:#ffffff;--faint:#c9bfd6}
+.goals h2{color:var(--ink)}
+.goals .gd{color:var(--mute)}
+.goals .big{color:var(--ink)}
+.goals .big em{background:linear-gradient(100deg,#3a1d8f,#a12d79 50%,#ff6b4a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.goals .big small{color:var(--ink2)}
+.goals .line{color:var(--ink2)}
+.goals .line b{color:var(--ink)}
+.cheer{color:var(--vi2)}
+.meter .track{background:#f1edf2;box-shadow:inset 0 1px 2px rgba(20,18,23,.06)}
+.meter .fill{background:linear-gradient(90deg,#3a1d8f,#5a1f6e 25%,#a12d79 50%,#d6337f 70%,#ff6b4a 88%,#ffb35c);box-shadow:0 6px 18px -6px rgba(161,45,121,.55)}
+.meter .ms.hit i{color:var(--vi)}
+.meter .ms.hit.t-aspirational i{color:#fff}
+.meter .ms span{color:var(--mute)}
+.meter .ms span b{color:var(--ink2)}
+.meter .ms.hit span{color:var(--ink)}
+.meter .ms.hit span b{color:var(--vi2)}
+/* plain white weekly card, same as the other panels */
+.goals{background:rgba(253,252,252,.95);box-shadow:0 1px 2px rgba(20,18,23,.05),0 24px 60px -30px rgba(60,20,80,.28)}
