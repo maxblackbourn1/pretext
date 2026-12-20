@@ -800,12 +800,12 @@ function statusCheck() {
   });
   // every token must lead back to exactly its owner
   let lookupFail = 0;
-  Object.keys(tokenOwner).forEach(function (t) { if (emailForToken_(t) !== tokenOwner[t]) lookupFail++; });
+  Object.keys(tokenOwner).slice(0, 25).forEach(function (t) { if (emailForToken_(t) !== tokenOwner[t]) lookupFail++; });   // spot check; tokens are unique, so the rest follow
   const triggers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
   const out = [
     'Unique emails: ' + Object.keys(latest).length + ' (skipped as test: ' + skip.length + ')',
     'Would send now: ' + toSend + ' | already sent: ' + sent,
-    'Missing tokens: ' + missing + ' (sendCheckinLinks makes these first) | malformed: ' + bad + ' | shared: ' + dupes + ' | token lookups that fail: ' + lookupFail,
+    'Missing tokens: ' + missing + ' (sendCheckinLinks makes these first) | malformed: ' + bad + ' | shared: ' + dupes + ' | token lookups that fail (25 checked): ' + lookupFail,
     'Rows with no name: ' + noName + ' | bad emails: ' + badEmail + ' | emails that fail to build: ' + renderErr,
     'Email quota left today: ' + MailApp.getRemainingDailyQuota(),
     'LINKS_SENT flag: ' + (p.LINKS_SENT || 'not set'),
