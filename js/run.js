@@ -16,10 +16,10 @@
       if (a.hasAttribute('data-join')) {   // the big "Join us now" box becomes their way in
         a.querySelector('.cta-t').textContent = 'Your Pretext page';
         a.querySelector('.cta-s').textContent = 'Check in for today, book rest days and see how your week is going.';
-        a.querySelector('.cta-go').innerHTML = 'Open your page <i>&rarr;</i>';
+        a.querySelector('.cta-go').textContent = 'Open your page';
         return;
       }
-      a.textContent = a.closest('nav') ? 'Your page' : 'Open your page';
+      a.textContent = a.closest('nav') && !a.closest('.foot-links') ? 'Your page' : a.closest('.foot-links') ? 'Your page' : 'Open your page';
     });
   })();
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -187,7 +187,7 @@
       var host = m.querySelector('.rm-art'); if (!host || host.dataset.done) return; host.dataset.done = 1;
       var pct = +m.getAttribute('data-p') / 100, small = m.classList.contains('sm');
       if (pct <= 0) return;
-      var pal = m.closest('.you') ? R.SILK : R.DUSK;
+      var pal = R.SILK;
       var sc = new R.Scene(host, {
         glow: { duration: 2600, halfWidth: .14, strength: 1, step: 1, gapMin: 1800, gapRand: 3000 },
         make: function (Wd, H) {
@@ -272,6 +272,34 @@
     }
     tick(); setInterval(tick, 1000);
   }
+
+  /* One silk ribbon each for the join box and the closing band, drawn on ink. */
+  function silk(host, shape, delay) {
+    if (!R || !host) return;
+    var sc = new R.Scene(host, {
+      glow: { duration: 7000, halfWidth: .08, strength: .9, step: 2, gapMin: 2500, gapRand: 4000 },
+      make: function (W, H) {
+        return [R.customRibbon({ n: shape.n || 150, w: .7, colors: R.SILK, glowGain: 1.6,
+          alpha: function (k) { return (shape.alpha || .5) * Math.pow(Math.sin(Math.PI * k), .5); },
+          path: function (i, k) {
+            var u = k - .5, pts = [];
+            for (var X = -20; X <= W + 20; X += 1.5) {
+              var t = X / W, y = shape.y(t, H), w = shape.w(t, H);
+              pts.push([X, y + u * w * Math.cos(t * Math.PI * (shape.twist || 2.4) + u * .9 + (shape.phase || 0))]);
+            }
+            return pts;
+          } })];
+      }
+    });
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); sc.drawIn(2200, delay || 0).then(function () { sc.startGlow(); }); } }, { threshold: .15 });
+    io.observe(host);
+  }
+  silk($('joinArt'), { n: 130, alpha: .6, twist: 2.2, phase: .4,
+    y: function (t, H) { return H * (1.06 - .80 * Math.pow(t, H > 230 ? 3.4 : 2.3)); },
+    w: function (t, H) { return H * (.04 + .62 * Math.pow(t, 2)); } }, 300);
+  silk($('dashFootArt'), { n: 190, alpha: .5, twist: 2.8, phase: 1.1,
+    y: function (t, H) { return H * (.16 + .10 * Math.sin(t * Math.PI * 2.1 + .3) + .30 * Math.pow(t, 2.2)); },
+    w: function (t, H) { return H * (.05 + .50 * Math.pow(t, 1.7)); } }, 0);
 
   function countUps() {
     Array.prototype.forEach.call(section.querySelectorAll('[data-count]'), function (el) {
