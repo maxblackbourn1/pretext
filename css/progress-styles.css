@@ -32,7 +32,7 @@
 
 /* ---------------- B. Dusk: cool blues and violets fading to peach, flat and calm ---------------- */
 .s-b{--d1:#173f9c;--d2:#5b3496;--d3:#9b59d0;--d4:#e58fb6;--d5:#ffd1b0}
-.s-b .grad{background:linear-gradient(100deg,var(--d1),var(--d3) 60%,var(--d4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.s-b .grad{background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
 .s-b .you{background:linear-gradient(160deg,#eef0fb,#f6effa 55%,#fff3ea);box-shadow:0 30px 70px -45px rgba(23,63,156,.35)}
 .s-b .tag{color:var(--d1)}
 .s-b .wk{box-shadow:inset 0 0 0 1.5px #d9dcee;color:#8c90a8}
@@ -141,3 +141,12 @@
 .prow summary{grid-template-columns:28px minmax(150px,1.1fr) 64px auto minmax(0,1.6fr) 20px}
 .chips{max-width:640px;justify-content:flex-end}
 .s-a .you{background:radial-gradient(120% 140% at 100% 0%,rgba(255,179,92,.10),transparent 45%),radial-gradient(120% 140% at 0% 100%,rgba(58,29,143,.07),transparent 50%),#fff}
+
+/* Dusk v2: numbers sit above the ribbon, which runs along the bottom of the panel */
+.pulse{padding-bottom:96px}
+.s-b .stat b{font-weight:400}
+.s-b .rmeter .mk.hit{background:var(--d1)}
+.s-b .fcard.open{box-shadow:inset 0 0 0 1.5px var(--d1),0 24px 50px -34px rgba(23,63,156,.4)}
+.s-b .goals3 span.on.flr{background:#e3e5f6}
+.s-b .bd.now::after{background:var(--d1)}
+@media (max-width:640px){.pulse{padding-bottom:80px}}

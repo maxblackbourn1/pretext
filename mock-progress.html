@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/site.css?v=10">
 <link rel="stylesheet" href="css/home.css?v=11">
 <link rel="stylesheet" href="css/progress.css?v=1">
-<link rel="stylesheet" href="css/progress-styles.css?v=3">
+<link rel="stylesheet" href="css/progress-styles.css?v=4">
 </head>
 <body>
 <div class="mock-flag">Mockup with made-up data. Not linked from the site.</div>
@@ -222,7 +222,7 @@
         glow: { duration: 2600, halfWidth: .14, strength: 1, step: 1, gapMin: 1800, gapRand: 3000 },
         make: function (Wd, H) {
           var L = Math.max(6, Wd * pct), mid = H / 2, amp = small ? 7 : 13;
-          return [R.customRibbon({ n: small ? 40 : 70, w: .7, colors: R.SILK, glowGain: 2,
+          return [R.customRibbon({ n: small ? 40 : 70, w: .7, colors: R.DUSK, glowGain: 2,
             alpha: function (k) { return .55 * Math.pow(Math.sin(Math.PI * k), .5) + .15; },
             path: function (i, k) {
               var u = k - .5, pts = [];
@@ -243,7 +243,7 @@
       var us = new R.Scene(u, {
         glow: { crisp: true, halo: 2.5, duration: 2400, halfWidth: .16, strength: 1, step: 1, gapMin: 5000, gapRand: 6000 },
         make: function (Wd, H) {
-          return [R.customRibbon({ n: 120, w: .55, colors: R.SILK, glowGain: 1.9,
+          return [R.customRibbon({ n: 120, w: .55, colors: R.DUSK, glowGain: 1.9,
             alpha: function (k) { return .5 * Math.pow(Math.sin(Math.PI * k), .45); },
             path: function (i, k) {
               var uu = k - .5, pts = [];
@@ -273,9 +273,17 @@
     var sc = new R.Scene(document.getElementById('pulseArt'), {
       glow: { duration: 7000, halfWidth: .07, strength: .9, step: 2, gapMin: 1500, gapRand: 3000 },
       make: function (Wd, H) {
-        return [R.bezierRibbon({ n: 220, alpha: .3, w: .8, colors: R.SILK, join: 1,
-          pts: [[-40, H * .75], [Wd * .2, H * .1], [Wd * .35, H * 1.1], [Wd * .5, H * .5], [0, 0], [Wd * .8, H * .95], [Wd + 40, H * .2]],
-          tx: [10, 60, -80, 70, 0, -60, 10], ty: [20, -70, 80, -60, 0, 50, 20] })];
+        var top = H - 64;   // the ribbon lives in the strip below the labels, never behind the numbers
+        return [R.customRibbon({ n: 120, w: .7, colors: R.DUSK, glowGain: 2.2,
+          alpha: function (k) { return .5 * Math.pow(Math.sin(Math.PI * k), .5) + .1; },
+          path: function (i, k) {
+            var u = k - .5, pts = [];
+            for (var X = -20; X <= Wd + 20; X += 2) {
+              var t = X / Wd, w = 10 + 14 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 1.5);
+              pts.push([X, top + 28 + 9 * Math.sin(t * Math.PI * 2.4 - .6) + u * w * Math.cos(t * Math.PI * 3 + u * .7)]);
+            }
+            return pts;
+          } })];
       }
     });
     sc.drawIn(2400, 200).then(function () { sc.startGlow(); });
@@ -284,7 +292,7 @@
   var notes = {
     '': '<b>Current.</b> The silk gradient fills every badge and bar. This is the Instagram-ish one.',
     's-a': '<b>A. Hairline.</b> Black ink on white. Colour only appears as thin ribbon strands: around an aspirational badge and inside the progress bar, like the wordmark underline.',
-    's-b': '<b>B. Dusk.</b> Cool navy and violet fading to soft peach, from the second ribbon palette. Flat fills, no hot pink or orange. Aspirational badges are rings of colour, like a ribbon cut across.',
+    's-b': '<b>Dusk.</b> Cool navy and violet fading to soft peach, from the second ribbon palette. Flat fills, no hot pink or orange. Aspirational badges are rings of colour, like a ribbon cut across.',
     's-c': '<b>C. Ledger.</b> Warm paper, ink rules and typewriter numbers, like the pact. An aspirational week gets a plum stamp, slightly askew.'
   };
   function setStyle(c) {
@@ -295,7 +303,7 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll('#switcher button'), function (b) { b.onclick = function () { setStyle(b.getAttribute('data-s')); }; });
   var qs = new URLSearchParams(location.search).get('style');
-  setStyle(qs ? 's-' + qs : 's-a');
+  setStyle(qs ? 's-' + qs : 's-b');
   var nav = document.getElementById('nav');
   addEventListener('scroll', function () { nav.classList.toggle('scrolled', scrollY > 10); }, { passive: true });
 })();
