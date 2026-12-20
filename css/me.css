@@ -303,3 +303,14 @@ body{background:#f7f5f4;margin:0}
 .slackcard .btn{white-space:nowrap}
 .sc-hide{border:0;background:none;font:500 12.5px var(--sans);color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:640px){.slackcard{flex-direction:column;align-items:flex-start}.slackcard .sc-act{flex-direction:row;gap:14px}}
+
+/* public or private on the homepage */
+.listing{padding:22px 24px 20px;margin-top:22px}
+.listing h2{font:italic 400 30px/1 var(--serif);margin:0 0 6px}
+.ls-help{font-size:14px;color:var(--mute);margin:0 0 14px;line-height:1.5}
+.ls-seg{margin-bottom:12px}
+.ls-seg button.on[data-v="yes"]{color:var(--vi)}
+.ls-what{font-size:14.5px;line-height:1.55;color:var(--ink2);margin:0}
+.ls-what a{color:var(--vi2);text-decoration:underline;text-underline-offset:3px}
+.listing.glow{animation:lsglow 2.4s var(--ease)}
+@keyframes lsglow{0%,60%{box-shadow:0 0 0 3px rgba(125,68,201,.45),0 24px 60px -30px rgba(60,20,80,.28)}100%{box-shadow:0 1px 2px rgba(20,18,23,.05),0 24px 60px -30px rgba(60,20,80,.28)}}

@@ -97,7 +97,34 @@
     $('prev').onclick = function () { weekAnchor = addDays(weekAnchor, -7); render(); };
     $('next').onclick = function () { weekAnchor = addDays(weekAnchor, 7); render(); };
     render();
+    listing();
     if (TEST) testPanel();
+    if (location.hash === '#listing') setTimeout(function () { var l = $('listing'); l.scrollIntoView({ behavior: 'smooth', block: 'center' }); l.classList.add('glow'); }, 600);
+  }
+
+  /* ---------- public or private on the homepage ---------- */
+  function listing() {
+    var box = $('listing'), btns = box.querySelectorAll('.ls-seg button'), busy = false;
+    function show(pub) {
+      Array.prototype.forEach.call(btns, function (b) { var on = (b.getAttribute('data-v') === 'yes') === pub; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+      $('lsWhat').innerHTML = pub
+        ? 'You\u2019re <b>public</b>: your name, streak, weekly progress and published links appear on the <a href="./">homepage</a>.'
+        : 'You\u2019re <b>private</b>: nobody sees your name or links on the homepage, but your check-ins still count towards the totals.';
+    }
+    show(!!D.isPublic);
+    Array.prototype.forEach.call(btns, function (b) {
+      b.onclick = function () {
+        var pub = b.getAttribute('data-v') === 'yes';
+        if (busy || pub === !!D.isPublic) return;
+        busy = true; var before = !!D.isPublic; D.isPublic = pub; show(pub);
+        var done = function () { busy = false; toast(pub ? 'You\u2019re public. The homepage updates within 15 minutes.' : 'You\u2019re private. The homepage updates within 15 minutes.'); };
+        if (TEST) return done();
+        fetch(API, { method: 'POST', body: new URLSearchParams({ action: 'listing', id: token, public: pub ? 'yes' : 'no' }) })
+          .then(function (r) { return r.json(); })
+          .then(function (res) { if (!res || !res.ok) throw new Error('listing'); done(); })
+          .catch(function () { busy = false; D.isPublic = before; show(before); toast('That didn\u2019t save. Check your connection and try again.'); });
+      };
+    });
   }
 
   /* ---------- test mode (&test=1): try goals, posts and dates without saving anything ---------- */
