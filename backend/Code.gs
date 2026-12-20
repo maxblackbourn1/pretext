@@ -840,13 +840,18 @@ function sendTestCheckinLink() {
 
 /** Emails every signer their personal check-in link. Skips anyone already sent, so it's safe to re-run if it stops partway. */
 function sendCheckinLinks() {
-  // Only one send at a time, and clear the one-off trigger that started this run.
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(1000)) { Logger.log('Another send is already running.'); return; }
+  // Only one send at a time. This uses its own marker, not the shared lock, so check-ins,
+  // rest days, listing changes and sign-ups are never blocked while a long send runs.
+  const props = PropertiesService.getScriptProperties();
+  const running = Number(props.getProperty('SENDING') || 0);
+  if (running && Date.now() - running < 7 * 60 * 1000) { Logger.log('Another send is already running.'); return; }
+  props.setProperty('SENDING', String(Date.now()));
   try {
     ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'sendCheckinLinks') ScriptApp.deleteTrigger(t); });
     const t0 = Date.now();
-    ensureTokens();
+    const lock = LockService.getScriptLock();   // held only for the moment tokens are written
+    lock.waitLock(20000);
+    try { ensureTokens(); } finally { lock.releaseLock(); }
     const p = PropertiesService.getScriptProperties().getProperties();
     const sh = SpreadsheetApp.openById(p.ADMIN_SS_ID).getSheetByName('Signups');
     const cols = signupCols_(sh);
@@ -881,7 +886,7 @@ function sendCheckinLinks() {
       PropertiesService.getScriptProperties().setProperty('LINKS_SENT', 'yes');
       Logger.log('Sent ' + sent + ' emails. Everyone has their link. New signers will now get it in their welcome email.');
     }
-  } finally { lock.releaseLock(); }
+  } finally { props.deleteProperty('SENDING'); }
 }
 
 /** Schedule the launch send for 3pm London time on 20 December (London is on UTC in December). */
