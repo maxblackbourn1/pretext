@@ -207,3 +207,18 @@
 .s-b .you{--p1:#c7b4ff;--p2:#a985ff;--p3:#ead9ff}
 .s-b .you .bd.t-flr b,.s-b .you .bd.t-tgt b{color:#fff;text-shadow:none}
 .s-b .you .bd.t-asp b{color:#2a1f6e;text-shadow:none}
+
+/* v6 rings: open, closed, filled */
+:root,.s-b{--p1:#3d2380;--p2:#7d44c9;--p3:#c2a6ff;--wash:#efe7ff}
+.bd.t-flr svg{animation:none}
+.bd.t-tgt svg{animation:knotspin 14s linear infinite}
+.bd.t-asp svg{animation:knotspin 14s linear infinite;filter:drop-shadow(0 3px 7px rgba(90,52,160,.4))}
+.bd.t-tgt b{color:#3d2380}
+.s-b .you{--p1:#d9c8ff;--p2:#a985ff;--p3:#ffffff;--wash:rgba(255,255,255,.16)}
+.s-b .you .bd.t-tgt b,.s-b .you .bd.t-flr b{color:#fff}
+.s-b .you .bd.t-asp b{color:#2a1f6e}
+/* goal chips in the week detail follow the same open, closed, filled idea */
+.s-b .goals3 span.on.flr{background:#fff;color:#3d2380;box-shadow:inset 0 0 0 1.5px #7d44c9}
+.s-b .goals3 span.on.tgt{background:#efe7ff;color:#3d2380;box-shadow:inset 0 0 0 1.5px #7d44c9}
+.s-b .goals3 span.on.asp{background:linear-gradient(135deg,#3d2380,#7d44c9);color:#fff;box-shadow:none}
+.s-b .bd.now::after{background:#7d44c9}
