@@ -9,7 +9,7 @@
 <link rel="icon" href="img/favicon-64.png?v=2" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/site.css?v=10">
-<link rel="stylesheet" href="css/me.css?v=8">
+<link rel="stylesheet" href="css/me.css?v=9">
 </head>
 <body>
 <div class="page">
@@ -51,6 +51,10 @@
         </div>
 
         <div class="col-b">
+          <div class="panel slackcard" id="slackCard" hidden>
+            <div class="sc-text"><b>Join the Pretext Slack</b><span>Say hello, share what you publish and see what everyone else is writing.</span></div>
+            <div class="sc-act"><a class="btn" id="slackGo" target="_blank" rel="noopener" href="#">Join the Slack</a><button class="sc-hide" id="slackHide" type="button">I've joined</button></div>
+          </div>
           <div class="panel goals" id="goals"></div>
           <div class="past" id="pastWrap" hidden>
             <h2>Your weeks</h2>
@@ -67,9 +71,9 @@
   <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
 </div>
 
-<script src="js/config.js?v=13"></script>
+<script src="js/config.js?v=14"></script>
 <script src="js/ribbons.js?v=10"></script>
 <script src="js/brand.js?v=10"></script>
-<script src="js/me.js?v=6"></script>
+<script src="js/me.js?v=7"></script>
 </body>
 </html>

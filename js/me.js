@@ -480,6 +480,18 @@
     window.addEventListener('scroll', function () { nav.classList.toggle('scrolled', window.scrollY > 10); }, { passive: true });
   }
 
+  /* Join the Slack: stays on the page until they've clicked through or said they've joined. */
+  (function () {
+    var url = (window.PRETEXT || {}).SLACK_URL, card = $('slackCard');
+    var seen = false; try { seen = localStorage.getItem('pretext_slack') === '1'; } catch (e) {}
+    if (!url || !card || seen) return;
+    $('slackGo').href = url;
+    card.hidden = false;
+    var done = function () { try { localStorage.setItem('pretext_slack', '1'); } catch (e) {} };
+    $('slackGo').addEventListener('click', function () { done(); setTimeout(function () { card.hidden = true; }, 800); });
+    $('slackHide').addEventListener('click', function () { done(); card.hidden = true; });
+  })();
+
   ribbons();
   load();
 })();

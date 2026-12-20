@@ -26,7 +26,7 @@
   <p id="msg">Opening your check-in<br><span class="dot"></span><span class="dot"></span><span class="dot"></span></p>
   <p id="fallback" hidden><a class="btn" id="go" href="#">Open the check-in form</a></p>
 </div>
-<script src="js/config.js?v=13"></script>
+<script src="js/config.js?v=14"></script>
 <script>
 (function () {
   var CFG = window.PRETEXT || {};
@@ -38,6 +38,7 @@
     fb.hidden = false;
   }
   var generic = CFG.CHECKIN_FORM_URL || '';
+  if (id) { location.replace('me?id=' + encodeURIComponent(id)); return; }
   if (!CFG.APPS_SCRIPT_URL) { if (generic) location.replace(generic); return; }
   var done = false;
   var timer = setTimeout(function () {

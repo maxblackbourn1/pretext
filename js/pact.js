@@ -284,7 +284,7 @@
     await celebrate(r.left + r.width / 2, r.top + r.height / 2);
     // welcome
     const first = d.name.split(/\s+/)[0];
-    $('#doneText').textContent = `Welcome to the winter run, ${first}. A confirmation email with your goals is on its way, and the daily check-in link will follow just before we start${CFG.SLACK_URL ? ', and you can join the Slack below' : ''}. Writing starts on ${dayMonth(START)}.` + (result === 'preview' ? ' (Preview mode: this sign-up was not saved.)' : '');
+    $('#doneText').textContent = `Welcome to the winter run, ${first}. An email with your goals and the link to your own Pretext page is on its way. That page is where you check in each day.${CFG.SLACK_URL ? ' Join the Slack below too: it is where everyone meets.' : ''}${new Date() < START ? ' Writing starts on ' + dayMonth(START) + '.' : ' Start today: every day you write from now on counts.'}` + (result === 'preview' ? ' (Preview mode: this sign-up was not saved.)' : '');
     if (CFG.SLACK_URL) { $('#slack').href = CFG.SLACK_URL; $('#slack').hidden = false; }
     const done = $('#done'); done.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => done.classList.add('on')));
   });

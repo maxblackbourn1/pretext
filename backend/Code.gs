@@ -38,7 +38,7 @@ const CONFIG = {
   SLACK_WEBHOOK_URL: '',           // Optional. Slack incoming-webhook URL for reminders.
   REMINDER_HOUR: 20,               // Daily Slack reminder hour, in the script's timezone.
   FREE_DAYS: ['2026-12-25', '2027-01-01'], // Count as checked in for everyone, no check-in needed.
-  SKIP_EMAILS: [],                 // Test sign-ups that should never get program emails.
+  SKIP_EMAILS: ['jhhjhh@gsad.com'],                 // Test sign-ups that should never get program emails.
 };
 
 const SIGNUP_HEADERS = ['Timestamp', 'Name', 'Email', 'Blog URL', 'Timezone', 'Floor', 'Target', 'Stretch', 'Pod', 'Public listing', 'Token', 'Link sent'];
@@ -654,7 +654,7 @@ function saveDay_(p) {
 // ------------------------------------------------------------------ PERSONAL LINKS
 
 function newToken_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 16); }
-function personalLink_(token) { return (CONFIG.WEBSITE_URL || 'https://www.pretextwriting.com') + '/checkin?id=' + token; }
+function personalLink_(token) { return (CONFIG.WEBSITE_URL || 'https://www.pretextwriting.com') + '/me?id=' + token; }
 function checkinFormUrl_() {
   const p = PropertiesService.getScriptProperties().getProperties();
   return FormApp.openById(p.CHECKIN_FORM_ID).getPublishedUrl();
@@ -737,12 +737,21 @@ function prefilledUrl_(email) {
 // ------------------------------------------------------------------ CHECK-IN LINK EMAIL
 
 /** Sends the check-in link email to ORGANISER_EMAIL only. Run this first and read it. */
+/** How many people are taking part: one per email address, test sign-ups left out. */
+function communitySize_(rows, cols) {
+  const skip = (CONFIG.SKIP_EMAILS || []).map(function (e) { return e.toLowerCase(); });
+  const seen = {};
+  rows.forEach(function (r) { const e = String(r[cols.email]).trim().toLowerCase(); if (e && skip.indexOf(e) < 0) seen[e] = 1; });
+  return Object.keys(seen).length;
+}
+
 function sendTestCheckinLink() {
   const p = PropertiesService.getScriptProperties().getProperties();
   const sh = SpreadsheetApp.openById(p.ADMIN_SS_ID).getSheetByName('Signups');
   const cols = signupCols_(sh);
   const token = tokenForEmail_(sh, cols, CONFIG.ORGANISER_EMAIL.toLowerCase()) || 'test';
-  const mail = checkinLinkEmail_({ name: 'Max Blackbourn', floor: 1, target: 3, stretch: 5, pod: 'Yes' }, personalLink_(token));
+  const all = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  const mail = checkinLinkEmail_({ name: 'Max Blackbourn', floor: 1, target: 3, stretch: 5, pod: 'Yes' }, personalLink_(token), communitySize_(all, cols));
   MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: '[Test] ' + mail.subject, body: mail.text, htmlBody: mail.html, name: CONFIG.PROGRAM_NAME });
   Logger.log('Test sent to ' + CONFIG.ORGANISER_EMAIL + '. Link used: ' + personalLink_(token));
 }
@@ -759,13 +768,14 @@ function sendCheckinLinks() {
   rows.forEach(function (r, i) { const e = String(r[cols.email]).trim().toLowerCase(); if (e) latest[e] = i; });
   const done = {};
   rows.forEach(function (r) { if (r[cols.sent]) done[String(r[cols.email]).trim().toLowerCase()] = true; });
+  const count = communitySize_(rows, cols);
   let sent = 0, stopped = false;
   Object.keys(latest).forEach(function (email) {
     if (stopped || done[email] || skip.indexOf(email) > -1) return;
     if (MailApp.getRemainingDailyQuota() < 10) { stopped = true; return; }
     const r = rows[latest[email]];
     const d = { name: String(r[cols.name]).replace(/^'/, ''), floor: r[cols.floor], target: r[cols.target], stretch: r[cols.stretch], pod: r[cols.pod] };
-    const mail = checkinLinkEmail_(d, personalLink_(r[cols.token]));
+    const mail = checkinLinkEmail_(d, personalLink_(r[cols.token]), count);
     MailApp.sendEmail({ to: email, subject: mail.subject, body: mail.text, htmlBody: mail.html,
       name: CONFIG.PROGRAM_NAME, replyTo: CONFIG.ORGANISER_EMAIL || undefined });
     sh.getRange(latest[email] + 2, cols.sent + 1).setValue(Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd HH:mm') + ' UTC');
@@ -775,8 +785,9 @@ function sendCheckinLinks() {
   Logger.log('Sent ' + sent + ' emails.' + (stopped ? ' Stopped: daily email quota nearly used up. Run again tomorrow to finish.' : ' Everyone has their link. New signers will now get it in their welcome email.'));
 }
 
-function checkinLinkEmail_(d, link) {
+function checkinLinkEmail_(d, link, count) {
   const site = CONFIG.WEBSITE_URL || 'https://www.pretextwriting.com';
+  const slack = CONFIG.SLACK_INVITE_URL || '';
   const esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   const firstRaw = String(d.name).trim().split(/\s+/)[0];
   const first = esc(firstRaw);
@@ -787,17 +798,18 @@ function checkinLinkEmail_(d, link) {
   const h = function (t) { return '<p style="margin:30px 0 10px;font-style:italic;font-weight:400;font-size:22px;line-height:1.3;font-family:' + serif + ';color:' + PLUM + '">' + t + '</p>'; };
   const para = function (t) { return '<p style="margin:0 0 14px;font-weight:400;font-size:16px;line-height:1.65;font-family:' + sans + ';color:' + INK + '">' + t + '</p>'; };
   const li = function (t) { return '<li style="margin:0 0 8px;font-weight:400;font-size:16px;line-height:1.6;font-family:' + sans + ';color:' + INK + '">' + t + '</li>'; };
-  const button = '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 10px"><tr><td style="background:' + PLUM + ';border-radius:999px">' +
-    '<a href="' + esc(link) + '" style="display:inline-block;padding:14px 30px;font-weight:600;font-size:16px;font-family:' + sans + ';color:#ffffff;text-decoration:none">Check in</a></td></tr></table>' +
-    '<p style="margin:0 0 6px;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Or copy this link: <a href="' + esc(link) + '" style="color:' + MUTE + '">' + esc(link.replace(/^https?:\/\//, '')) + '</a></p>';
+  const btn = function (href, label, solid) {
+    return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 10px"><tr><td style="border-radius:999px;' + (solid ? 'background:' + PLUM : 'background:#ffffff;border:1.5px solid ' + PLUM) + '">' +
+      '<a href="' + esc(href) + '" style="display:inline-block;padding:' + (solid ? '14px 30px' : '12.5px 28px') + ';font-weight:600;font-size:16px;font-family:' + sans + ';color:' + (solid ? '#ffffff' : PLUM) + ';text-decoration:none">' + label + '</a></td></tr></table>';
+  };
+  const step = function (n, title) { return '<p style="margin:30px 0 6px;font-weight:600;font-size:13px;letter-spacing:.02em;font-family:' + sans + ';color:' + MUTE + '">Step ' + n + '</p>' +
+    '<p style="margin:0 0 8px;font-style:italic;font-weight:400;font-size:24px;line-height:1.25;font-family:' + serif + ';color:' + INK + '">' + title + '</p>'; };
 
   const ways = [
-    '<b>Writing day?</b> One line on what you did (drafting, editing and reading for a piece all count), plus links to anything you published.',
-    '<b>Rest day?</b> One tap. Away for a while? Add the day you\'re back and every day until then is covered. Christmas Day and New Year\'s Day are covered for everyone.',
+    '<b>Writing day:</b> one line on what you did (drafting, editing and reading for a piece all count), plus links to anything you published.',
+    '<b>Rest day:</b> one tap. You can book them ahead on the calendar. Christmas Day and New Year\'s Day are already off for everyone.',
+    '<b>Forgot?</b> Yesterday stays open until noon. After that the day locks, but anything you wrote still counts: just add it to today\'s check-in.',
   ];
-  const extras = [];
-  if (CONFIG.SLACK_INVITE_URL) extras.push('Come and say hello on the Slack: <a href="' + esc(CONFIG.SLACK_INVITE_URL) + '" style="color:' + PLUM + '">join here</a>.');
-  if (pod) extras.push('During the first week I\'ll send a short form to match you with a writing partner from week two. Checking in on five of the first seven days keeps you in for it.');
 
   const html =
     '<!doctype html><html><body style="margin:0;padding:0;background:#f4f1f3">' +
@@ -806,13 +818,22 @@ function checkinLinkEmail_(d, link) {
     '<tr><td><a href="' + site + '"><img src="' + site + '/img/email-header.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:28px;color:#141217;padding:0"></a></td></tr>' +
     '<tr><td style="padding:12px 44px 40px">' +
     '<p style="margin:0 0 6px;font-style:italic;font-weight:400;font-size:34px;line-height:1.2;font-family:' + serif + ';color:' + INK + '">See you Monday, ' + first + '.</p>' +
-    para('Pretext starts on <b>Monday 21 December</b>. Here\'s your check-in link. It\'s yours alone (your email is already filled in), so bookmark it.') +
-    button +
+    (count ? para('You\'re one of <b>' + count + ' people</b> who have signed the pact, writing from every continent except Antarctica. That\'s far more than I hoped for, and I can\'t wait to read what you all write.') : '') +
+    para('Pretext starts on <b>Monday 21 December</b>, at midnight wherever you are. Two things to do before then, and they take about two minutes.') +
+    step(1, 'Open your Pretext page') +
+    para('This is your home for the next four weeks. You check in here once a day, book rest days, and watch your week fill up. The link is yours alone, so bookmark it and don\'t share it.') +
+    btn(link, 'Open your page', true) +
+    '<p style="margin:0 0 6px;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Or copy this link: <a href="' + esc(link) + '" style="color:' + MUTE + '">' + esc(link.replace(/^https?:\/\//, '')) + '</a></p>' +
+    (slack ? step(2, 'Join the Slack') +
+      para('This is where everyone is. Say hello in #introductions and share what you publish in #published. From week two, it\'s also where your partner and group will be.') +
+      btn(slack, 'Join the Slack', false) : '') +
     h('Each day') +
-    para('Check in once a day, by midnight your time with twelve hours\' grace. Whatever the day looked like, there\'s an answer:') +
+    para('Check in once a day on your page, by midnight your time with twelve hours\' grace.') +
     '<ul style="margin:0 0 14px;padding-left:20px">' + ways.map(li).join('') + '</ul>' +
-    (d.floor ? para('Your weekly goals: <b>' + posts(d.floor) + '</b> floor, <b>' + posts(d.target) + '</b> target, <b>' + posts(d.stretch) + '</b> aspirational.') : '') +
-    (extras.length ? h('Also') + extras.map(para).join('') : '') +
+    (d.floor ? para('Your weekly goals: <b>' + posts(d.floor) + '</b> floor, <b>' + posts(d.target) + '</b> target, <b>' + posts(d.stretch) + '</b> aspirational. A post is 500+ words, written by you and published anywhere public.') : '') +
+    h('Week one, then partners and groups') +
+    para('Week one is just you and your page: no partners or groups yet. In the next few days I\'ll send a short matching form, by email and on the Slack. On it you choose what you want from week two: an accountability partner who reads your work first, a group of about fifteen with its own Slack channel (a smaller community inside the big one), or both.') +
+    para('<b>Check in on five of the first seven days to be matched.</b> That\'s the only requirement, so week one is the week to build the habit.') +
     para('Any questions, just reply to this email.') +
     '<p style="margin:30px 0 0;font-style:italic;font-weight:400;font-size:20px;font-family:' + serif + ';color:' + INK + '">Max</p>' +
     '<p style="margin:2px 0 0;font-weight:400;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Organiser, Pretext</p>' +
@@ -823,17 +844,23 @@ function checkinLinkEmail_(d, link) {
   const strip = function (t) { return t.replace(/<[^>]+>/g, ''); };
   const text = [
     'See you Monday, ' + firstRaw + '.', '',
-    'Pretext starts on Monday 21 December. Here\'s your check-in link. It\'s yours alone (your email is already filled in), so bookmark it:', '',
+    count ? 'You\'re one of ' + count + ' people who have signed the pact, writing from every continent except Antarctica. That\'s far more than I hoped for, and I can\'t wait to read what you all write.\n' : '',
+    'Pretext starts on Monday 21 December, at midnight wherever you are. Two things to do before then, and they take about two minutes.', '',
+    'Step 1: Open your Pretext page',
+    'This is your home for the next four weeks. You check in here once a day, book rest days, and watch your week fill up. The link is yours alone, so bookmark it and don\'t share it:',
     link, '',
+    slack ? 'Step 2: Join the Slack\nThis is where everyone is. Say hello in #introductions and share what you publish in #published. From week two, it\'s also where your partner and group will be.\n' + slack + '\n' : '',
     'Each day',
-    'Check in once a day, by midnight your time with twelve hours\' grace. Whatever the day looked like, there\'s an answer:',
+    'Check in once a day on your page, by midnight your time with twelve hours\' grace.',
     ways.map(function (t) { return '- ' + strip(t); }).join('\n'), '',
-    d.floor ? 'Your weekly goals: ' + posts(d.floor) + ' floor, ' + posts(d.target) + ' target, ' + posts(d.stretch) + ' aspirational.' : '',
-    extras.length ? '\n' + extras.map(strip).join('\n\n') : '', '',
+    d.floor ? 'Your weekly goals: ' + posts(d.floor) + ' floor, ' + posts(d.target) + ' target, ' + posts(d.stretch) + ' aspirational. A post is 500+ words, written by you and published anywhere public.' : '',
+    '', 'Week one, then partners and groups',
+    'Week one is just you and your page: no partners or groups yet. In the next few days I\'ll send a short matching form, by email and on the Slack. On it you choose what you want from week two: an accountability partner who reads your work first, a group of about fifteen with its own Slack channel (a smaller community inside the big one), or both.', '',
+    'Check in on five of the first seven days to be matched. That\'s the only requirement, so week one is the week to build the habit.', '',
     'Any questions, just reply to this email.', '', 'Max', 'Organiser, Pretext',
   ].join('\n');
 
-  return { subject: 'Pretext starts Monday: your check-in link', html: html, text: text };
+  return { subject: 'Pretext starts Monday: your page and the Slack', html: html, text: text };
 }
 
 // ------------------------------------------------------------------ STATS

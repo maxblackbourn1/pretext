@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is Pretext? Upskill through writing</title>
+<meta name="description" content="A free, remote writing sprint for people who take AI risk seriously. Four weeks, 21 December to 17 January, each working towards a weekly goal they set themselves.">
+<meta property="og:title" content="Pretext: upskill through writing">
+<meta property="og:description" content="A free, remote winter writing sprint for people who take AI risk seriously. 21 December to 17 January.">
+<meta property="og:image" content="https://www.pretextwriting.com/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbfafa">
+<link rel="icon" href="img/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="icon" href="img/favicon-64.png?v=2" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+<link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=10">
+<link rel="stylesheet" href="css/home.css?v=11">
+<script>
+  // Decide before first paint whether the opening animation plays (once per visit, never with reduced motion).
+  (function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,s=false;
+    try{s=sessionStorage.getItem('pretext-intro')==='1'}catch(e){}
+    document.documentElement.className=(r||s)?'no-intro':'intro-on';})();
+</script>
+<style>.no-intro .intro{display:none}</style>
+</head>
+<body>
+
+<!-- Opening animation: a draft titled "pretense" is corrected to "pretext" and published;
+     the word then flies up to become the logo. -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="ed" id="ed">
+    <div class="ed-bar">
+      <span class="ed-tools"><b>B</b><i>I</i><u>U</u><span class="ed-sep"></span><span>Link</span></span>
+      <span class="ed-status" id="edStatus">Draft</span>
+      <button class="ed-pub" id="edPub" tabindex="-1">Publish</button>
+    </div>
+    <div class="ed-title"><span id="edTitle" class="ph">Title</span><span class="ed-caret" id="edCaret"></span></div>
+    <div class="ed-lines"><i></i><i></i><i style="width:58%"></i></div>
+  </div>
+  <svg class="ed-ptr" id="edPtr" viewBox="0 0 24 24"><path d="M4 2.5 L4 19 L8.6 14.8 L11.6 21.4 L14.4 20.2 L11.4 13.7 L17.6 13.4 Z" fill="#141217" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+  <div class="ed-toast" id="edToast"><svg viewBox="0 0 16 16"><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Your post is live</div>
+  <button class="intro-skip" id="introSkip">Skip intro</button>
+</div>
+
+<nav class="nav" id="nav"><div class="wrap">
+  <a class="logo" href="./" aria-label="Pretext home"><span class="word" id="logoWord">pretext</span><span class="lr" aria-hidden="true"></span></a>
+  <div class="links"><a href="./">The run so far</a><a href="#why">Why now</a><a href="#how">How it works</a><a href="#questions">Questions</a></div>
+  <a class="btn" href="pact.html">Join us</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="rb-host" id="heroArt"><canvas class="rb-lattice"></canvas><canvas class="rb-base"></canvas></div>
+  <div class="wrap">
+    <div class="eyebrow" data-hero style="--d:0"><i></i>A winter writing sprint for people who take AI risk seriously</div>
+    <h1 data-hero style="--d:1">Upskill through <em>writing.</em></h1>
+    <p class="lede" data-hero style="--d:2">AI timelines may be short, and many of us could be contributing more than we currently are, whether we've just finished an intro course or have been engaged in the field far longer. Pretext is four weeks of writing alongside a community committed to improving their thinking about AI safety, each working towards their own weekly goals.</p>
+    <div class="actions" data-hero style="--d:3"><a class="btn lg" href="pact.html">Join us now</a><a class="btn lg ghost" href="./">See the run so far</a></div>
+    <p class="signed-count" data-hero style="--d:4" data-live-show hidden><b data-live="count"></b><span><span data-live="count-label">people have</span> signed the pact so far</span></p>
+    <p class="meta" data-hero style="--d:4">Free, fully remote and open to everyone. Inspired by Inkhaven, not affiliated.</p>
+  </div>
+</header>
+
+<div class="facts"><div class="wrap">
+  <div class="fact" data-reveal style="--d:0"><b>21 Dec to 17 Jan</b><span>four weeks over winter</span></div>
+  <div class="fact" data-reveal style="--d:1"><b>Free and open</b><span>no application, anyone can join</span></div>
+  <div class="fact" data-reveal style="--d:2"><b>Your own bar</b><span>a floor, a target and an aspirational goal</span></div>
+  <div class="fact" data-reveal style="--d:3"><b>Kept honest</b><span>a 30-second daily check-in, then a writing partner from week two</span></div>
+</div></div>
+
+<section id="why"><div class="wrap">
+  <div class="sh"><h2 data-reveal>Why write <em>now?</em></h2><p data-reveal style="--d:1">The range of plausible outcomes over the next few years is very wide. If you take AI risk seriously, upskilling to do more impactful work should be a top priority.</p></div>
+  <div class="futures" id="futures" role="img" aria-label="A ribbon representing the past narrows to a single point labelled now, then fans out widely into possible futures, from flourishing, through everything in between, to catastrophe.">
+    <canvas></canvas>
+  </div>
+  <p class="caption" data-reveal>Upskilling quickly puts you in a better position to move things towards the more positive end of that range.</p>
+  <div class="why">
+    <div class="body">
+      <p data-reveal><b>Writing is synthesis.</b> Most of what we read about AI safety fades within a few weeks. Writing about it makes you connect ideas, notice where you're confused, and settle on what you actually believe.</p>
+      <p data-reveal><b>Public writing is a strong signal.</b> When <a href="https://80000hours.substack.com/p/what-38-ai-safety-hiring-managers" target="_blank" rel="noopener">80,000 Hours surveyed hiring managers</a> at AI safety organisations, they strongly emphasised being public with your work, including writing blogs, posts and comments.</p>
+      <p data-reveal><b>Timelines could be short,</b> in which case the window for impactful work you can do is short too. Upskilling quickly leaves more of that window for effective work.</p>
+      <p data-reveal><b>Writing makes you read.</b> Committing to write tends to mean committing to read. You'll probably find yourself reading far more than you would without a post due.</p>
+    </div>
+  </div>
+</div></section>
+
+<div class="divider divider-warm" id="divider2" aria-hidden="true"><div class="rb-host" id="divider2Art"><canvas class="rb-base"></canvas></div></div>
+
+<section id="for" class="for"><div class="wrap">
+  <div class="who" data-stagger>
+    <div data-reveal><h4>If you're a student:</h4><p>This programme is designed to fall over your winter break. If you were planning on spending any time doing AI safety, doing it with a group with accountability makes you much more likely to achieve your goals.</p></div>
+    <div data-reveal><h4>If you're working:</h4><p>You are unlikely to have as much time off as our lucky students, so set your goals around that. We warmly welcome anyone who wants to aim for even one post a week.</p></div>
+  </div>
+  <figure class="note" data-reveal><blockquote>Every break I mean to make real progress on AI safety, but I always end up struggling with the lack of structure. I end up disappointed that I managed much less work than I set out to do, and I imagine others may feel the same. I think a small amount of accountability will go a long way.</blockquote>
+    <figcaption><span class="avatar"><img src="img/max.jpg?v=2" alt="Max Blackbourn" width="64" height="64" loading="lazy"></span><span class="who-is"><b>Max Blackbourn</b><span>Organiser, Harvard AI Safety Team</span><span>Generator Resident, Winter &rsquo;27</span></span></figcaption></figure>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="sh"><h2 data-reveal>How it <em>works</em></h2></div>
+  <div class="steps" data-stagger>
+    <div class="step" data-reveal><div class="n">i.</div><h3>Set your three weekly bars</h3><p>Set three weekly goals as a number of posts: an aspirational goal, a target you're 70% confident in, and a floor you'll manage in a bad week.</p></div>
+    <div class="step" data-reveal><div class="n">ii.</div><h3>Check in each day</h3><p>Paste a link if you published, or otherwise write a line on your progress. Days off can be logged in advance with one click (yes, you deserve peaceful holidays!).</p></div>
+    <div class="step" data-reveal><div class="n">iii.</div><h3>Meet your people</h3><p>Check in on at least five of the first seven days and from week two you'll be matched with a writing partner, who reads and comments on your work, and placed in a group of about fifteen for a short weekly reflection.</p></div>
+  </div>
+  <div class="one-rule" data-reveal>
+    <div class="label">The only ask</div>
+    <p>One check-in every day, by midnight your time with twelve hours' grace. Rest days are one click and you can log them ahead of time (e.g. Christmas, a vacation), so you won't need to check in!</p>
+  </div>
+  <div class="tiers" data-stagger>
+    <div class="tier" data-reveal><small>Aspirational, for example</small><b>Five posts a week</b><p>A week you'd be really proud of.</p></div>
+    <div class="tier" data-reveal><small>Target, for example</small><b>Three posts a week</b><p>~70% likely goal. You may miss it a few times.</p></div>
+    <div class="tier" data-reveal><small>Floor, for example</small><b>One post a week</b><p>What you'll manage even in a bad or light week.</p></div>
+  </div>
+  <ul class="rules" data-stagger>
+    <li data-reveal><b>A post</b> is 500 or more words published somewhere public (e.g. Substack, LessWrong, the EA Forum).</li>
+    <li data-reveal><b>Write it yourself.</b> No AI-written main text. AI for research, feedback or editing suggestions is fine.</li>
+    <li data-reveal><b>Long work is credited more.</b> A post of 2,000 or more words counts as two posts.</li>
+    <li data-reveal><b>Going public is optional.</b> If you choose to be listed, your name will be on this site. Writing privately is also warmly welcomed!</li>
+  </ul>
+</div></section>
+
+<div class="divider" id="divider" aria-hidden="true"><div class="rb-host" id="dividerArt"><canvas class="rb-base"></canvas></div></div>
+
+
+
+<section id="questions"><div class="wrap">
+  <div class="sh"><h2 data-reveal>Questions</h2><p data-reveal style="--d:1">Anything else, just ask: <a class="ask" href="mailto:maxblackbourn@college.harvard.edu">maxblackbourn@college.harvard.edu</a></p></div>
+  <div class="faq" data-stagger>
+    <details data-reveal><summary>Who is this for?</summary><p>Anyone who wants to write more over winter about AI safety or adjacent topics. We welcome all levels of expertise, including beginners.</p></details>
+    <details data-reveal><summary>What should I write about?</summary><p>Anything meaningful to you in AI safety. We encourage writing of all types: simple summaries of, or insights from, readings you've engaged with; exploring a neglected research question; steelmanning different arguments; fiction. Everything is welcome.</p></details>
+    <details data-reveal><summary>What does it cost? What do I get?</summary><p>It costs nothing. What you get is a month of writing you probably wouldn't otherwise have done, people who read it, and the habit. There's no selection, certificate or stipend.</p></details>
+    <details data-reveal><summary>What if I'm away for Christmas, want days off, or get ill?</summary><p>You're free to take as many days off as you like. A rest day is one click and can be submitted in advance, so you can rest in peace <em>(yikes, that doesn't read well)</em>.</p></details>
+    <details data-reveal><summary>I don't have a blog.</summary><p>A free Substack takes a few minutes to set up. You can sign the pact now and add your blog link before 21 December.</p></details>
+    <details data-reveal><summary>How do partners and groups work?</summary><p>If you check in on at least five of the first seven days, from week two you'll be paired with a writing partner, matched by target and timezone, who reads your work first. You'll also join a group of about fifteen with its own Slack channel, where you share your goals and a short reflection each week.</p></details>
+    <details data-reveal><summary>Can I join late?</summary><p>Yes, it's never too late. Sign the pact on any day and your weeks start from there. Once you've checked in on at least three days in a week, you can be matched with a partner and a group from the following Monday.</p></details>
+    <details data-reveal><summary>What happens after I sign?</summary><p>You'll get an email straight away with your goals and the link to the daily check-in. On 21 December, you start writing.</p></details>
+    <details data-reveal><summary>Who runs this?</summary><p id="whoRuns">Max Blackbourn, a student in the AI safety community who is taking part in the sprint himself. Max is Strategy Lead at Harvard's AI Safety Team (AIST) and will be a Generator Resident at Constellation in its winter cohort. Pretext is inspired by Lightcone's Inkhaven residency, and is not affiliated with it.</p></details>
+  </div>
+</div></section>
+
+<footer id="footer">
+  <div class="rb-host" id="footArt"><canvas class="rb-base"></canvas></div>
+  <div class="wrap">
+    <h2 data-reveal>Get good <em>publicly.</em></h2>
+    <p data-reveal style="--d:1">Signing takes about a minute, and it&rsquo;s never too late: join on any day and your weeks start from there.</p>
+    <a class="btn lg" href="pact.html" data-reveal style="--d:2">Join us now</a>
+  </div>
+  <div class="fine"><span>Pretext, winter run 2026</span><span id="contact"></span></div>
+</footer>
+
+<script src="js/config.js?v=14"></script>
+<script src="js/ribbons.js?v=10"></script>
+<script src="js/brand.js?v=10"></script>
+<script src="js/futures.js?v=10"></script>
+<script src="js/live.js?v=12"></script>
+<script src="js/home.js?v=10"></script>
+</body>
+</html>

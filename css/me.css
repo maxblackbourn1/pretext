@@ -293,3 +293,13 @@ body{background:#f7f5f4;margin:0}
 .meter .ms.hit span b{color:var(--vi2)}
 /* plain white weekly card, same as the other panels */
 .goals{background:rgba(253,252,252,.95);box-shadow:0 1px 2px rgba(20,18,23,.05),0 24px 60px -30px rgba(60,20,80,.28)}
+
+/* Join the Slack */
+.slackcard{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px 18px 22px;box-shadow:inset 4px 0 0 #7d44c9,0 1px 2px rgba(20,18,23,.05),0 24px 60px -30px rgba(60,20,80,.28)}
+.slackcard .sc-text{display:flex;flex-direction:column;gap:4px}
+.slackcard b{font:italic 400 24px/1.1 var(--serif)}
+.slackcard span{font-size:14px;line-height:1.45;color:var(--ink2)}
+.slackcard .sc-act{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.slackcard .btn{white-space:nowrap}
+.sc-hide{border:0;background:none;font:500 12.5px var(--sans);color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:640px){.slackcard{flex-direction:column;align-items:flex-start}.slackcard .sc-act{flex-direction:row;gap:14px}}

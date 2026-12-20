@@ -4,6 +4,24 @@
   'use strict';
   var CFG = window.PRETEXT || {}, R = window.Ribbons;
   var $ = function (id) { return document.getElementById(id); };
+
+  /* Someone who has opened their personal link on this device has signed up: swap "Sign the pact" for their page. */
+  (function () {
+    var id = ''; try { id = localStorage.getItem('pretext_id') || ''; } catch (e) {}
+    if (!id) return;
+    var href = 'me?id=' + encodeURIComponent(id);
+    document.body.classList.add('is-member');   // straight to the numbers and their own box, no pitch
+    Array.prototype.forEach.call(document.querySelectorAll('a[href="pact.html"]'), function (a) {
+      a.href = href;
+      if (a.hasAttribute('data-join')) {   // the big "Join us now" box becomes their way in
+        a.querySelector('.cta-t').textContent = 'Your Pretext page';
+        a.querySelector('.cta-s').textContent = 'Check in for today, book rest days and see how your week is going.';
+        a.querySelector('.cta-go').innerHTML = 'Open your page <i>&rarr;</i>';
+        return;
+      }
+      a.textContent = a.closest('nav') ? 'Your page' : 'Open your page';
+    });
+  })();
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var safeUrl = function (u) { return /^https?:\/\//i.test(String(u || '')) ? String(u) : ''; };
   var section = $('run');
@@ -152,7 +170,7 @@
     box.hidden = false;
     var n = CUR >= 0 ? ME.weeks[CUR] : 0, g = ME.goals, max = Math.max(g[2] * 1.14, n + .6), t = tier(n, g);
     $('youName').textContent = ME.name;
-    $('youStreak').innerHTML = ME.streak ? '<span class="flame">&#x1F525;</span> ' + ME.streak + (ME.streak === 1 ? ' day in a row' : ' days in a row') : (CUR < 0 ? 'Your streak starts on 21 December' : 'Check in today to start a streak');
+    $('youStreak').innerHTML = ME.streak ? '<span class="flame">&#x1F525;</span> ' + ME.streak + (ME.streak === 1 ? ' day in a row' : ' days in a row') : (new Date() < localStart() ? 'Your streak starts on 21 December' : 'Check in today to start a streak');
     $('youMeter').setAttribute('data-p', Math.min(100, n / max * 100));
     $('youMeter').innerHTML = '<div class="rb-host rm-art" aria-hidden="true"></div>' + g.map(function (v) { return '<i class="mk' + (n >= v && CUR >= 0 ? ' hit' : '') + '" style="left:' + Math.min(100, v / max * 100) + '%"><span>' + v + '</span></i>'; }).join('');
     var more = function (k, w) { return k + ' more for your ' + w + '.'; };
@@ -228,8 +246,36 @@
       us.drawIn(1600, 300).then(function () { us.startGlow(); });
     }
   }
+  /* Pretext starts at midnight on each person's own clock. Before that: a live countdown. After: Day N of 28. */
+  function localStart() { var p = START.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 0, 0, 0); }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function startClock() {
+    var el = $('statC'), lab = $('statCl'), line = $('startLine');
+    el.setAttribute('data-clock', '');
+    el.removeAttribute('data-count');
+    function tick() {
+      var now = new Date(), st = localStart(), ms = st - now;
+      if (ms > 0) {
+        var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+        el.classList.add('clock');
+        el.textContent = d > 0 ? d + 'd ' + h + 'h' : two(h) + ':' + two(m) + ':' + two(sec);
+        lab.textContent = 'until we start, at midnight your time';
+        if (line) { line.innerHTML = '<i></i><span>Starts in <b>' + (d > 0 ? d + 'd ' + h + 'h ' + two(m) + 'm' : two(h) + ':' + two(m) + ':' + two(sec)) + '</b>, at midnight your time</span>'; line.classList.remove('live'); }
+      } else {
+        var day = Math.min(WEEKS * 7, Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - st) / 86400000) + 1);
+        el.classList.remove('clock');
+        if (el.textContent !== String(day)) el.textContent = day;
+        lab.textContent = 'days in, of ' + WEEKS * 7;
+        if (line) { line.innerHTML = '<i></i>' + (day === 1 ? 'Pretext has begun. Today is day 1.' : 'Pretext is live. Today is day ' + day + ' of ' + WEEKS * 7 + '.'); line.classList.add('live'); }
+        if (ms > -2000 && line) { line.classList.add('flash'); }
+      }
+    }
+    tick(); setInterval(tick, 1000);
+  }
+
   function countUps() {
     Array.prototype.forEach.call(section.querySelectorAll('[data-count]'), function (el) {
+      if (el.hasAttribute('data-clock')) return;
       var to = +el.getAttribute('data-count'), t0 = performance.now();
       (function step(t) { var k = Math.min(1, (t - t0) / 1600), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(step); })(t0);
     });
@@ -268,13 +314,18 @@
       (POSTS[x.Name] = POSTS[x.Name] || []).push({ week: wk, title: x.Title, url: x.URL });
     });
     ME = res[3];
+    if (ME && ME.name && $('hiMe')) {
+      var started = new Date() >= localStart();
+      var dn = '';
+      $('hiMe').innerHTML = 'Welcome back, <em>' + esc(String(ME.name).trim().split(/\s+/)[0]) + '</em>.';
+      $('hiSub').textContent = started ? 'Here\u2019s how everyone is doing, you included.' : 'Here\u2019s everyone you\u2019re about to write alongside.';
+    }
     var hidden = res[1].length - PEOPLE.length;
     var pieces = num(sum.pieces), writers = Math.max(0, num(sum.writers) - hidden);
     $('statA').setAttribute('data-count', pieces);
     $('statB').setAttribute('data-count', DAY > 0 ? num(sum.checked_in_today) : writers);
     $('statBl').textContent = DAY > 0 ? 'writers checked in today' : 'writers signed up';
-    $('statC').setAttribute('data-count', DAY > 0 ? DAY : diffDays(START, localToday()));
-    $('statCl').textContent = DAY > 0 ? 'days in, of ' + WEEKS * 7 : (diffDays(START, localToday()) === 1 ? 'day until we start' : 'days until we start');
+    startClock();
     $('count').textContent = PEOPLE.length + ' listed publicly';
     if (ME) $('chips').insertAdjacentHTML('beforeend', '<button data-f="like">Goals like yours</button>');
     Array.prototype.forEach.call($('chips').querySelectorAll('button'), function (b) {
