@@ -876,16 +876,25 @@ function checkinLinkEmail_(d, link, count) {
   const posts = function (n) { return n + (Number(n) === 1 ? ' post' : ' posts'); };
   const pod = /^yes/i.test(d.pod || '');
   const INK = '#141217', MUTE = '#6b6472', PLUM = '#5a1f6e';
-  const serif = "Georgia,'Times New Roman',serif", sans = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
-  const h = function (t) { return '<p style="margin:30px 0 10px;font-style:italic;font-weight:400;font-size:22px;line-height:1.3;font-family:' + serif + ';color:' + PLUM + '">' + t + '</p>'; };
-  const para = function (t) { return '<p style="margin:0 0 14px;font-weight:400;font-size:16px;line-height:1.65;font-family:' + sans + ';color:' + INK + '">' + t + '</p>'; };
-  const li = function (t) { return '<li style="margin:0 0 8px;font-weight:400;font-size:16px;line-height:1.6;font-family:' + sans + ';color:' + INK + '">' + t + '</li>'; };
+  const INK2 = '#4a4550', LINE = '#e9e5ea', VIOLET = '#7d44c9';
+  const serif = "Instrument,'Instrument Serif',Georgia,'Times New Roman',serif", sans = "Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+  const h = function (t) { return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:40px 0 14px"><tr><td width="44" height="3" bgcolor="#a12d79" style="width:44px;height:3px;line-height:3px;font-size:0;border-radius:3px;background:#a12d79;background-image:linear-gradient(90deg,#3a1d8f,#a12d79 55%,#ff6b4a)">&nbsp;</td></tr></table>' +
+    '<p style="margin:0 0 12px;font-style:italic;font-weight:400;font-size:28px;line-height:1.15;font-family:' + serif + ';color:' + INK + '">' + t + '</p>'; };
+  const para = function (t) { return '<p style="margin:0 0 14px;font-weight:400;font-size:16px;line-height:1.65;font-family:' + sans + ';color:' + INK2 + '">' + t + '</p>'; };
+  const li = function (t) { return '<tr><td width="22" valign="top" style="width:22px;padding:9px 0 0"><div style="width:7px;height:7px;border-radius:50%;background:' + PLUM + ';font-size:0;line-height:0">&nbsp;</div></td>' +
+    '<td style="padding:0 0 10px;font-weight:400;font-size:16px;line-height:1.6;font-family:' + sans + ';color:' + INK2 + '">' + t.replace('<b>', '<b style="color:' + INK + '">') + '</td></tr>'; };
   const btn = function (href, label, solid) {
-    return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 10px"><tr><td style="border-radius:999px;' + (solid ? 'background:' + PLUM : 'background:#ffffff;border:1.5px solid ' + PLUM) + '">' +
-      '<a href="' + esc(href) + '" style="display:inline-block;padding:' + (solid ? '14px 30px' : '12.5px 28px') + ';font-weight:600;font-size:16px;font-family:' + sans + ';color:' + (solid ? '#ffffff' : PLUM) + ';text-decoration:none">' + label + '</a></td></tr></table>';
+    return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 8px"><tr><td bgcolor="' + (solid ? PLUM : '#ffffff') + '" style="border-radius:999px;' + (solid ? 'background:' + PLUM : 'background:#ffffff;border:1.5px solid ' + PLUM) + '">' +
+      '<a href="' + esc(href) + '" style="display:inline-block;padding:' + (solid ? '15px 32px' : '13.5px 30px') + ';font-weight:700;font-size:16px;letter-spacing:-.005em;font-family:' + sans + ';color:' + (solid ? '#ffffff' : PLUM) + ';text-decoration:none;border-radius:999px">' + label + '</a></td></tr></table>';
   };
-  const step = function (n, title) { return '<p style="margin:30px 0 6px;font-weight:600;font-size:13px;letter-spacing:.02em;font-family:' + sans + ';color:' + MUTE + '">Step ' + n + '</p>' +
-    '<p style="margin:0 0 8px;font-style:italic;font-weight:400;font-size:24px;line-height:1.25;font-family:' + serif + ';color:' + INK + '">' + title + '</p>'; };
+  const ring = function (n, kind, size) {
+    const z = size || 40, fill = kind === 'asp' ? VIOLET : kind === 'tgt' ? '#efe7ff' : '#ffffff', col = kind === 'asp' ? '#ffffff' : '#3d2380';
+    return '<div style="width:' + z + 'px;height:' + z + 'px;line-height:' + (z - 5) + 'px;border-radius:50%;border:2.5px solid ' + VIOLET + ';background:' + fill + ';text-align:center;font-weight:800;font-size:' + Math.round(z * .4) + 'px;font-family:' + sans + ';color:' + col + ';box-sizing:border-box">' + n + '</div>';
+  };
+  const step = function (n, title) { return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:34px 0 10px;border-top:1px solid ' + LINE + '"><tr>' +
+    '<td width="56" valign="middle" style="width:56px;padding:26px 0 0">' + ring(n, 'flr') + '</td>' +
+    '<td valign="middle" style="padding:26px 0 0"><p style="margin:0 0 1px;font-weight:600;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Step ' + n + '</p>' +
+    '<p style="margin:0;font-style:italic;font-weight:400;font-size:28px;line-height:1.1;font-family:' + serif + ';color:' + INK + '">' + title + '</p></td></tr></table>'; };
 
   // Max's wording, as he wrote it.
   const ways = [
@@ -894,17 +903,29 @@ function checkinLinkEmail_(d, link, count) {
     '<b>Forgot to check in?</b> Yesterday remains open until noon your time. After that, the day locks, and the progress made can be recorded in the next check-in.',
   ];
   const goals = d.floor ? 'Your weekly goals: <b>' + posts(d.floor) + '</b> floor, <b>' + posts(d.target) + '</b> target, <b>' + posts(d.stretch) + '</b> aspirational. As a reminder, a post is 500+ words published publicly.' : '';
+  const goalRings = d.floor ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 14px"><tr>' +
+    [[d.floor, 'flr', 'Floor'], [d.target, 'tgt', 'Target'], [d.stretch, 'asp', 'Aspirational']].map(function (g) {
+      return '<td align="center" style="padding:0 26px 0 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center">' + ring(esc(g[0]), g[1], 52) + '</td></tr>' +
+        '<tr><td align="center" style="padding-top:7px;font-weight:600;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">' + g[2] + '</td></tr></table></td>';
+    }).join('') + '</tr></table>' : '';
   const meme = site + '/img/email-antarctica.jpg';
   const memeAlt = 'Meme: a man in a red parka on an icy shore says, Yo sign up to Pretext, we need someone from Antarctica. Next to him, a polar bear stares into the camera.';
   const small = function (t) { return '<p style="margin:0 0 6px;font-style:italic;font-size:13px;line-height:1.5;font-family:' + sans + ';color:' + MUTE + '">' + t + '</p>'; };
 
   const html =
-    '<!doctype html><html><body style="margin:0;padding:0;background:#f4f1f3">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1f3"><tr><td align="center" style="padding:28px 12px">' +
-    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fbfafa;border-radius:18px;overflow:hidden">' +
-    '<tr><td><a href="' + site + '"><img src="' + site + '/img/email-header.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:28px;color:#141217;padding:0"></a></td></tr>' +
-    '<tr><td style="padding:12px 44px 40px">' +
-    '<p style="margin:0 0 14px;font-style:italic;font-weight:400;font-size:32px;line-height:1.2;font-family:' + serif + ';color:' + INK + '">Welcome again to Pretext, ' + first + '!</p>' +
+    '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><style>' +
+    '@font-face{font-family:Instrument;font-style:italic;font-weight:400;src:url(' + site + '/fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}' +
+    '@font-face{font-family:Manrope;font-weight:400;src:url(' + site + '/fonts/manrope-latin-400-normal.woff2) format("woff2")}' +
+    '@font-face{font-family:Manrope;font-weight:600;src:url(' + site + '/fonts/manrope-latin-600-normal.woff2) format("woff2")}' +
+    '@font-face{font-family:Manrope;font-weight:700;src:url(' + site + '/fonts/manrope-latin-700-normal.woff2) format("woff2")}' +
+    '@font-face{font-family:Manrope;font-weight:800;src:url(' + site + '/fonts/manrope-latin-800-normal.woff2) format("woff2")}' +
+    '@media (max-width:520px){.px{padding-left:24px!important;padding-right:24px!important}.hi{font-size:34px!important}}' +
+    '</style></head><body style="margin:0;padding:0;background:#f3f0f4">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f0f4"><tr><td align="center" style="padding:32px 12px">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:28px;overflow:hidden;border:1px solid ' + LINE + '">' +
+    '<tr><td bgcolor="#141217" style="background:#141217"><a href="' + site + '"><img src="' + site + '/img/email-header-2.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:34px;color:#ffffff;padding:0"></a></td></tr>' +
+    '<tr><td class="px" style="padding:40px 48px 44px">' +
+    '<p class="hi" style="margin:0 0 18px;font-style:italic;font-weight:400;font-size:42px;line-height:1.05;letter-spacing:-.01em;font-family:' + serif + ';color:' + INK + '">Welcome again to Pretext, ' + first + '!</p>' +
     para('I\u2019m glad to have you in this community.') +
     (count ? para('You\'re one of <b>' + count + ' people</b> who have signed the pact, writing from every continent (except Antarctica!).') : '') +
     para('Pretext starts on <b>Monday 21 December</b>, at midnight wherever you are. Three things to do before then (will take ~2 mins!):') +
@@ -921,16 +942,16 @@ function checkinLinkEmail_(d, link, count) {
     small('Want to update your listing status? Change to public or private <a href="' + esc(link + '#listing') + '" style="color:' + MUTE + '">here</a>.') +
     h('Each day') +
     para('Check in once a day on your page, by midnight your time with twelve hours\' grace.') +
-    '<ul style="margin:0 0 14px;padding-left:20px">' + ways.map(li).join('') + '</ul>' +
-    (goals ? para(goals) : '') +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 6px">' + ways.map(li).join('') + '</table>' +
+    (goals ? goalRings + para(goals) : '') +
     h('Week one, then partners and groups') +
     para('Week one is just you. Please note that you must check in on at least five of the seven days this upcoming week to be eligible for partner and group sorting. This ensures that groups are composed of active and consistent members to spur each other on \uD83D\uDE42') +
     para('In the next few days I\u2019ll send a short matching form by email and on Slack. Everyone who wants to be matched must answer it. You will also be able to update the preferences you originally signed up with (e.g. you didn\u2019t want an accountability partner but want one now).') +
     para('Let\u2019s set some good foundations this week, and I can\u2019t wait to see what we\u2019ll all do!') +
     para('Any questions, just reply to this email.') +
-    '<p style="margin:30px 0 0;font-style:italic;font-weight:400;font-size:20px;font-family:' + serif + ';color:' + INK + '">Max</p>' +
-    '<p style="margin:2px 0 26px;font-weight:400;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Organiser, Pretext</p>' +
-    '<img src="' + meme + '" width="512" alt="' + esc(memeAlt) + '" style="display:block;width:100%;max-width:512px;height:auto;border:0;border-radius:12px">' +
+    '<p style="margin:34px 0 0;font-style:italic;font-weight:400;font-size:30px;line-height:1;font-family:' + serif + ';color:' + INK + '">Max</p>' +
+    '<p style="margin:6px 0 30px;font-weight:500;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Organiser, Pretext</p>' +
+    '<img src="' + meme + '" width="504" alt="' + esc(memeAlt) + '" style="display:block;width:100%;max-width:504px;height:auto;border:0;border-radius:18px">' +
     '</td></tr></table>' +
     '<p style="margin:18px 0 0;font-weight:400;font-size:12px;font-family:' + sans + ';color:#9a93a0">You\'re getting this because you signed the pact at <a href="' + site + '" style="color:#9a93a0">pretextwriting.com</a>.</p>' +
     '</td></tr></table></body></html>';
