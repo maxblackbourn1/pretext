@@ -822,14 +822,17 @@ function checkinLinkEmail_(d, link, count) {
     '<tr><td style="padding:12px 44px 40px">' +
     '<p style="margin:0 0 14px;font-style:italic;font-weight:400;font-size:32px;line-height:1.2;font-family:' + serif + ';color:' + INK + '">Welcome again to Pretext, ' + first + '!</p>' +
     para('I\'m extremely glad to have you in this community.' + (count ? ' You\'re one of <b>' + count + ' people</b> who have signed the pact, writing from every continent (except Antarctica!).' : '')) +
-    para('Pretext starts on <b>Monday 21 December</b>, at midnight wherever you are. There are two things to do before then, and they\'ll take about two minutes.') +
+    para('Pretext starts on <b>Monday 21 December</b>, at midnight wherever you are. There are three things to do before then, and they\'ll take about two minutes.') +
     step(1, 'Open your Pretext page') +
     para('This is your home for the next four weeks. You check in here once a day, book your rest days, submit published pieces and track your progress. The link is personal to you and works as your account for the program, so bookmark it and don\'t share it, or others could edit your check-ins.') +
     btn(link, 'Open your page', true) +
     '<p style="margin:0 0 6px;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Or copy this link: <a href="' + esc(link) + '" style="color:' + MUTE + '">' + esc(link.replace(/^https?:\/\//, '')) + '</a></p>' +
     (slack ? step(2, 'Join our Slack') +
       para('This is where our community lives! Say hello in #introductions and share what you publish in #published. From week two, it\'s also where you\'ll find your group and, if you opted in, your accountability partner.') +
-      btn(slack, 'Join the Slack', false) : '') +
+      btn(slack, 'Join the Slack', true) : '') +
+    step(slack ? 3 : 2, 'Check out your peers\' progress') +
+    para('The homepage shows the run as it happens: live numbers, a countdown to the start, and the progress of everyone who chose to be listed publicly. Star people to follow them, and see what everyone is publishing.') +
+    btn(site, 'See everyone\'s progress', true) +
     h('Each day') +
     para('Check in once a day on your page, by midnight your time, with twelve hours\' grace.') +
     '<ul style="margin:0 0 14px;padding-left:20px">' + ways.map(li).join('') + '</ul>' +
@@ -850,11 +853,14 @@ function checkinLinkEmail_(d, link, count) {
   const text = [
     'Welcome again to Pretext, ' + firstRaw + '!', '',
     'I\'m extremely glad to have you in this community.' + (count ? ' You\'re one of ' + count + ' people who have signed the pact, writing from every continent (except Antarctica!).' : ''), '',
-    'Pretext starts on Monday 21 December, at midnight wherever you are. There are two things to do before then, and they\'ll take about two minutes.', '',
+    'Pretext starts on Monday 21 December, at midnight wherever you are. There are three things to do before then, and they\'ll take about two minutes.', '',
     'Step 1: Open your Pretext page',
     'This is your home for the next four weeks. You check in here once a day, book your rest days, submit published pieces and track your progress. The link is personal to you and works as your account for the program, so bookmark it and don\'t share it, or others could edit your check-ins:',
     link, '',
     slack ? 'Step 2: Join our Slack\nThis is where our community lives! Say hello in #introductions and share what you publish in #published. From week two, it\'s also where you\'ll find your group and, if you opted in, your accountability partner.\n' + slack + '\n' : '',
+    'Step ' + (slack ? 3 : 2) + ': Check out your peers\' progress',
+    'The homepage shows the run as it happens: live numbers, a countdown to the start, and the progress of everyone who chose to be listed publicly. Star people to follow them, and see what everyone is publishing.',
+    site, '',
     'Each day',
     'Check in once a day on your page, by midnight your time, with twelve hours\' grace.',
     ways.map(function (t) { return '- ' + strip(t); }).join('\n'), '',
