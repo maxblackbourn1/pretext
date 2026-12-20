@@ -173,3 +173,6 @@ body{background:#f7f5f4;margin:0}
 .testbox button{border:0;border-radius:999px;padding:5px 10px;font:600 12px var(--sans);background:#3b3540;color:#fff;cursor:pointer}
 .testbox button:hover{background:#5a1f6e}
 @media (max-width:640px){.testbox{left:10px;right:10px;width:auto;bottom:10px}}
+
+.me-streak{display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.me-streak .fl{font-size:26px;line-height:1;margin:-4px 0}

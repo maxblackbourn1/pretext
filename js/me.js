@@ -151,7 +151,7 @@
       : today > END ? 'Pretext is over. Look at everything you wrote.' : 'Day ' + dn + ' of ' + D.weeks * 7 + '. ' + (status(today) === 'done' ? 'You\u2019ve checked in today. See you tomorrow.' : status(today) === 'rest' ? 'Rest day today. Enjoy it.' : 'One check-in a day. Tell us how today went below.');
     var s = streak();
     $('streak').hidden = s < 1;
-    $('streak').textContent = '\uD83D\uDD25 ' + s + (s === 1 ? ' day' : ' days');
+    $('streak').innerHTML = '<span class="fl">\uD83D\uDD25</span>' + s + (s === 1 ? ' day' : ' days');
     renderWeek(); renderCard(); renderGoals(); renderPast();
     checkMilestones();
   }
