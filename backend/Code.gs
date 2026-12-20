@@ -903,9 +903,9 @@ function checkinLinkEmail_(d, link, count) {
     '<b>Forgot to check in?</b> Yesterday remains open until noon your time. After that, the day locks, and the progress made can be recorded in the next check-in.',
   ];
   const goals = d.floor ? 'Your weekly goals: <b>' + posts(d.floor) + '</b> floor, <b>' + posts(d.target) + '</b> target, <b>' + posts(d.stretch) + '</b> aspirational. As a reminder, a post is 500+ words published publicly.' : '';
-  const goalRings = d.floor ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 14px"><tr>' +
+  const goalRings = d.floor ? '<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:24px auto 16px"><tr>' +
     [[d.floor, 'flr', 'Floor'], [d.target, 'tgt', 'Target'], [d.stretch, 'asp', 'Aspirational']].map(function (g) {
-      return '<td align="center" style="padding:0 26px 0 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center">' + ring(esc(g[0]), g[1], 52) + '</td></tr>' +
+      return '<td align="center" style="padding:0 16px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center">' + ring(esc(g[0]), g[1], 52) + '</td></tr>' +
         '<tr><td align="center" style="padding-top:7px;font-weight:600;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">' + g[2] + '</td></tr></table></td>';
     }).join('') + '</tr></table>' : '';
   const meme = site + '/img/email-antarctica.jpg';
