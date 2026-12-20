@@ -9,9 +9,11 @@
 <link rel="stylesheet" href="css/site.css?v=10">
 <link rel="stylesheet" href="css/home.css?v=11">
 <link rel="stylesheet" href="css/progress.css?v=1">
+<link rel="stylesheet" href="css/progress-styles.css?v=1">
 </head>
 <body>
 <div class="mock-flag">Mockup with made-up data. Not linked from the site.</div>
+<div class="switcher" id="switcher"><button data-s="">Current</button><button data-s="s-a">A. Hairline</button><button data-s="s-b">B. Dusk</button><button data-s="s-c">C. Ledger</button></div>
 
 <nav class="nav" id="nav"><div class="wrap">
   <a class="logo" href="./"><span class="word">pretext</span><span class="lr" aria-hidden="true"></span></a>
@@ -22,6 +24,7 @@
 <section id="run" class="run"><div class="wrap">
   <div class="sh"><h2>The run <em>so far</em></h2><p>Everyone who chose to be listed. Tap a name to see what they&rsquo;ve written, or star them to keep them at the top.</p></div>
 
+  <p class="style-note" id="styleNote"></p>
   <!-- the whole run in three numbers, over a ribbon -->
   <div class="pulse">
     <div class="rb-host pulse-art" id="pulseArt" aria-hidden="true"><canvas class="rb-base"></canvas></div>
@@ -179,6 +182,21 @@
     sc.drawIn(2400, 200).then(function () { sc.startGlow(); });
   }
   if (window.PretextBrand) window.PretextBrand.form(300);
+  var notes = {
+    '': '<b>Current.</b> The silk gradient fills every badge and bar. This is the Instagram-ish one.',
+    's-a': '<b>A. Hairline.</b> Black ink on white. Colour only appears as thin ribbon strands: around an aspirational badge and inside the progress bar, like the wordmark underline.',
+    's-b': '<b>B. Dusk.</b> Cool navy and violet fading to soft peach, from the second ribbon palette. Flat fills, no hot pink or orange. Aspirational badges are rings of colour, like a ribbon cut across.',
+    's-c': '<b>C. Ledger.</b> Warm paper, ink rules and typewriter numbers, like the pact. An aspirational week gets a plum stamp, slightly askew.'
+  };
+  function setStyle(c) {
+    document.documentElement.className = c; document.body.className = c;
+    document.getElementById('styleNote').innerHTML = notes[c];
+    Array.prototype.forEach.call(document.querySelectorAll('#switcher button'), function (b) { b.classList.toggle('on', b.getAttribute('data-s') === c); });
+    try { history.replaceState(null, '', c ? '?style=' + c.slice(2) : location.pathname); } catch (e) {}
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#switcher button'), function (b) { b.onclick = function () { setStyle(b.getAttribute('data-s')); }; });
+  var qs = new URLSearchParams(location.search).get('style');
+  setStyle(qs ? 's-' + qs : 's-a');
   var nav = document.getElementById('nav');
   addEventListener('scroll', function () { nav.classList.toggle('scrolled', scrollY > 10); }, { passive: true });
 })();
