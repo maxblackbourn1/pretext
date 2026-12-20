@@ -150,3 +150,24 @@
 .s-b .goals3 span.on.flr{background:#e3e5f6}
 .s-b .bd.now::after{background:var(--d1)}
 @media (max-width:640px){.pulse{padding-bottom:80px}}
+
+/* Dusk v3: the "You" box is the one dark, proud card on the page */
+.s-b .you{color:#fff;background:
+  radial-gradient(90% 140% at 100% 0%,rgba(229,143,182,.35),transparent 55%),
+  radial-gradient(80% 120% at 0% 100%,rgba(155,89,208,.45),transparent 60%),
+  linear-gradient(135deg,#132f78,#1f2a6e 45%,#3b2470);
+  box-shadow:0 34px 80px -36px rgba(23,40,120,.7);
+  --k-ink:#ffffff;--k-faint:rgba(255,255,255,.35);--k-1:#b9a2ff;--k-2:#e58fb6;--k-3:#ffd1b0;--k-4:#ffffff;--k-5:#e58fb6;--k-6:#b9a2ff;--k-glow:#ffd1b0}
+.s-b .you .tag{color:#ffd1b0}
+.s-b .you h3,.s-b .you .you-streak{color:#fff}
+.s-b .you .you-line{color:rgba(255,255,255,.78)}
+.s-b .you .you-line b{color:#fff}
+.s-b .you .btn{background:#fff;color:#141217}
+.s-b .you .bd b{color:#fff}
+.s-b .you .bd.t-asp b{color:#141217}
+.s-b .you .bd.now::after{background:#ffd1b0}
+.s-b .you .wk-names span{color:rgba(255,255,255,.6)}
+.s-b .you .rmeter{background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.22)) center/100% 1px no-repeat}
+.s-b .you .mk{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.s-b .you .mk.hit{background:#fff;box-shadow:0 0 0 4px rgba(255,209,176,.25)}
+.s-b .you .mk span{color:rgba(255,255,255,.85)}
