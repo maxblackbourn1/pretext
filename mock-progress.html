@@ -224,7 +224,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.rmeter'), function (m) {
       var host = m.querySelector('.rm-art'); if (host.dataset.done) return; host.dataset.done = 1;
       var pct = +m.getAttribute('data-p') / 100, small = m.classList.contains('sm');
-      var pal = m.closest('.you') ? ['#b9a2ff', '#e58fb6', '#ffd1b0', '#ffffff'] : R.DUSK;
+      var pal = m.closest('.you') ? R.SILK : R.DUSK;
       var sc = new R.Scene(host, {
         glow: { duration: 2600, halfWidth: .14, strength: 1, step: 1, gapMin: 1800, gapRand: 3000 },
         make: function (Wd, H) {
@@ -250,7 +250,7 @@
       var us = new R.Scene(u, {
         glow: { crisp: true, halo: 2.5, duration: 2400, halfWidth: .16, strength: 1, step: 1, gapMin: 5000, gapRand: 6000 },
         make: function (Wd, H) {
-          return [R.customRibbon({ n: 120, w: .6, colors: ['#b9a2ff', '#e58fb6', '#ffd1b0', '#ffffff'], glowGain: 1.9,
+          return [R.customRibbon({ n: 120, w: .6, colors: R.SILK, glowGain: 1.9,
             alpha: function (k) { return .5 * Math.pow(Math.sin(Math.PI * k), .45); },
             path: function (i, k) {
               var uu = k - .5, pts = [];

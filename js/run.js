@@ -216,7 +216,7 @@
       var us = new R.Scene(u, {
         glow: { crisp: true, halo: 2.5, duration: 2400, halfWidth: .16, strength: 1, step: 1, gapMin: 5000, gapRand: 6000 },
         make: function (Wd, H) {
-          return [R.customRibbon({ n: 120, w: .6, colors: ['#b9a2ff', '#e58fb6', '#ffd1b0', '#ffffff'], glowGain: 1.9,
+          return [R.customRibbon({ n: 120, w: .6, colors: R.SILK, glowGain: 1.9,
             alpha: function (k) { return .5 * Math.pow(Math.sin(Math.PI * k), .45); },
             path: function (i, k) {
               var uu = k - .5, pts = [];
