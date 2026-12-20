@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/site.css?v=10">
 <link rel="stylesheet" href="css/home.css?v=11">
 <link rel="stylesheet" href="css/progress.css?v=1">
-<link rel="stylesheet" href="css/progress-styles.css?v=8">
+<link rel="stylesheet" href="css/progress-styles.css?v=9">
 </head>
 <body>
 <div class="mock-flag">Mockup with made-up data. Not linked from the site.</div>
@@ -113,9 +113,10 @@
     // Every goal you hit gets a full, glowing knot. Loops tell them apart: 3 for floor, 4 for target, 5 for aspirational.
     var tiers = {
       none: { n: 1, amp: 0, k: 3, w: .9, cols: ['var(--k-faint)'], dash: '1.4 2.2' },
-      flr:  { n: 14, amp: 2, k: 3, w: .75, cols: ['var(--f1)', 'var(--f2)', 'var(--f3)', 'var(--f2)'] },
-      tgt:  { n: 14, amp: 2.1, k: 4, w: .75, cols: ['var(--t1)', 'var(--t2)', 'var(--t3)', 'var(--t2)'] },
-      asp:  { n: 16, amp: 2.3, k: 5, w: .75, cols: ['var(--k-1)', 'var(--k-2)', 'var(--k-3)', 'var(--k-4)', 'var(--k-5)', 'var(--k-6)'] }
+      // One purple knot for every goal: floor is the outline, target turns gently, aspirational turns and is filled
+      flr:  { n: 14, amp: 2.1, k: 4, w: .75, cols: ['var(--p1)', 'var(--p2)', 'var(--p3)', 'var(--p2)'] },
+      tgt:  { n: 14, amp: 2.1, k: 4, w: .75, cols: ['var(--p1)', 'var(--p2)', 'var(--p3)', 'var(--p2)'] },
+      asp:  { n: 14, amp: 2.1, k: 4, w: .75, cols: ['var(--p1)', 'var(--p2)', 'var(--p3)', 'var(--p2)'] }
     };
     var svg = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>';
     Object.keys(tiers).forEach(function (key) {
@@ -126,16 +127,14 @@
       }
       svg += '</g>';
     });
-    ['flr', 'tgt', 'asp'].forEach(function (key) {
-      svg += '<radialGradient id="glow-' + key + '"><stop offset="0" stop-color="var(--g-' + key + ')" stop-opacity=".95"/><stop offset="1" stop-color="var(--g-' + key + ')" stop-opacity="0"/></radialGradient>';
-    });
+    svg += '<radialGradient id="fill-asp" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="var(--p3)"/><stop offset=".55" stop-color="var(--p2)"/><stop offset="1" stop-color="var(--p1)"/></radialGradient>';
     svg += '</defs></svg>';
     document.body.insertAdjacentHTML('afterbegin', svg);
   })();
   function badge(t, n, title, now) {
     if (t === 'fut') return '<span class="bd t-fut" aria-hidden="true"></span>';
     return '<span class="bd t-' + t + (now ? ' now' : '') + '" title="' + (title || '') + '"><svg viewBox="-16 -16 32 32">' +
-      (t !== 'none' ? '<circle r="15" fill="url(#glow-' + t + ')"/>' : '') + '<use href="#knot-' + t + '"/></svg><b>' + (n == null ? '' : n) + '</b></span>';
+      (t === 'asp' ? '<circle r="10.4" fill="url(#fill-asp)"/>' : '') + '<use href="#knot-' + t + '"/></svg><b>' + (n == null ? '' : n) + '</b></span>';
   }
   function weeks(p, big) {
     var g = p[3][0], w = p[3][1], h = '';

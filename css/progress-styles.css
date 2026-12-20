@@ -196,3 +196,14 @@
 .star.on,.s-a .star.on,.s-b .star.on,.s-c .star.on{color:#f2a81d;text-shadow:0 0 10px rgba(242,168,29,.55),0 1px 2px rgba(150,90,0,.35);transform:scale(1.12)}
 .prow.starred{box-shadow:inset 4px 0 0 #f2a81d,0 1px 2px rgba(20,18,23,.05),0 18px 40px -32px rgba(60,20,80,.4)}
 .prow.starred .pname{font-weight:800}
+
+/* v5 knots: one purple. Floor = outline, target = gently turning, aspirational = turning and filled */
+:root,.s-b{--p1:#4b2a8c;--p2:#8a4fd0;--p3:#b99cff}
+.bd.t-flr svg{animation:none}
+.bd.t-tgt svg{animation:knotspin 16s linear infinite}
+.bd.t-asp svg{animation:knotspin 16s linear infinite;filter:drop-shadow(0 3px 6px rgba(90,52,160,.35))}
+.bd.t-flr b,.bd.t-tgt b{color:var(--ink);font-weight:800}
+.bd.t-asp b{color:#fff;font-weight:800}
+.s-b .you{--p1:#c7b4ff;--p2:#a985ff;--p3:#ead9ff}
+.s-b .you .bd.t-flr b,.s-b .you .bd.t-tgt b{color:#fff;text-shadow:none}
+.s-b .you .bd.t-asp b{color:#2a1f6e;text-shadow:none}
