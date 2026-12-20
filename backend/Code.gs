@@ -831,14 +831,16 @@ function checkinLinkEmail_(d, link, count) {
   const step = function (n, title) { return '<p style="margin:30px 0 6px;font-weight:600;font-size:13px;letter-spacing:.02em;font-family:' + sans + ';color:' + MUTE + '">Step ' + n + '</p>' +
     '<p style="margin:0 0 8px;font-style:italic;font-weight:400;font-size:24px;line-height:1.25;font-family:' + serif + ';color:' + INK + '">' + title + '</p>'; };
 
+  // Max's wording, as he wrote it.
   const ways = [
     '<b>Writing day:</b> one line on any progress you made (drafting, editing and reading for a piece all count), plus links to anything you published.',
     '<b>Rest day:</b> one click away. You can book them ahead on the calendar. Christmas Day and New Year\'s Day are off for everyone by default.',
-    '<b>Forgot to check in?</b> Yesterday stays open until noon your time. After that the day locks, but you can add that progress to your next check-in.',
+    '<b>Forgot to check-in?</b> Yesterday remains open until noon your time. After that, the day locks, and the progress made can be recorded in the next check-in.',
   ];
-  const goals = d.floor ? 'Your weekly goals: <b>' + posts(d.floor) + '</b> floor, <b>' + posts(d.target) + '</b> target, <b>' + posts(d.stretch) + '</b> aspirational. As a reminder, a post is 500+ words, published anywhere public.' : '';
+  const goals = d.floor ? 'Your weekly goals: <b>' + posts(d.floor) + '</b> floor, <b>' + posts(d.target) + '</b> target, <b>' + posts(d.stretch) + '</b> aspirational. As a reminder, a post is 500+ words published publicly.' : '';
   const meme = site + '/img/email-antarctica.jpg';
   const memeAlt = 'Meme: a man in a red parka on an icy shore says, Yo sign up to Pretext, we need someone from Antarctica. Next to him, a polar bear stares into the camera.';
+  const small = function (t) { return '<p style="margin:0 0 6px;font-style:italic;font-size:13px;line-height:1.5;font-family:' + sans + ';color:' + MUTE + '">' + t + '</p>'; };
 
   const html =
     '<!doctype html><html><body style="margin:0;padding:0;background:#f4f1f3">' +
@@ -847,27 +849,28 @@ function checkinLinkEmail_(d, link, count) {
     '<tr><td><a href="' + site + '"><img src="' + site + '/img/email-header.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:28px;color:#141217;padding:0"></a></td></tr>' +
     '<tr><td style="padding:12px 44px 40px">' +
     '<p style="margin:0 0 14px;font-style:italic;font-weight:400;font-size:32px;line-height:1.2;font-family:' + serif + ';color:' + INK + '">Welcome again to Pretext, ' + first + '!</p>' +
-    para('I\'m extremely glad to have you in this community.' + (count ? ' You\'re one of <b>' + count + ' people</b> who have signed the pact, writing from every continent (except Antarctica!).' : '')) +
-    para('Pretext starts on <b>Monday 21 December</b>, at midnight wherever you are. There are three things to do before then, and they\'ll take about two minutes.') +
+    para('I\u2019m extremely glad to have you in this community.') +
+    (count ? para('You\'re one of <b>' + count + ' people</b> who have signed the pact, writing from every continent (except Antarctica!).') : '') +
+    para('Pretext starts on <b>Monday 21 December</b>, at midnight wherever you are. Three things to do before then (will take ~2 mins!):') +
     step(1, 'Open your Pretext page') +
-    para('This is your home for the next four weeks. You check in here once a day, book your rest days, submit published pieces and track your progress. The link is personal to you and works as your account for the program, so bookmark it and don\'t share it, or others could edit your check-ins.') +
+    para('This is your home for the next four weeks. You check-in here once a day, book your rest days, submit published pieces and track your progress! The link provided is your personal link that acts as your \u201caccount\u201d for this program. Bookmark it and don\u2019t share it so others cannot edit your check-ins and progress.') +
     btn(link, 'Open your page', true) +
     '<p style="margin:0 0 6px;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Or copy this link: <a href="' + esc(link) + '" style="color:' + MUTE + '">' + esc(link.replace(/^https?:\/\//, '')) + '</a></p>' +
     (slack ? step(2, 'Join our Slack') +
-      para('This is where our community lives! Say hello in #introductions and share what you publish in #published. From week two, it\'s also where you\'ll find your group and, if you opted in, your accountability partner.') +
+      para('This is where our community will be based! Say hello in #introductions and share what you publish in #published. From week two, this slack will be where you\u2019ll find your group and accountability partner for those who opted in.') +
       btn(slack, 'Join the Slack', true) : '') +
-    step(slack ? 3 : 2, 'Check out your peers\' progress') +
-    para('The homepage now shows our live run, with live numbers and the progress of everyone who chose to be listed publicly. Star people to follow them more easily (find your friends!) and see what everyone is publishing.') +
+    step(slack ? 3 : 2, 'Check out your peers\u2019 progress') +
+    para('The homepage now shows our live run with live numbers of all those who chose to be listed publicly. Star people to follow them more easily (find your friends!) and see what everyone is publishing.') +
     btn(site, 'See everyone\'s progress', true) +
-    '<p style="margin:0 0 6px;font-style:italic;font-size:13px;line-height:1.5;font-family:' + sans + ';color:' + MUTE + '">Want to update your listing status? Change to public or private <a href="' + esc(link + '#listing') + '" style="color:' + MUTE + '">here</a>.</p>' +
+    small('Want to update your listing status? Change to public or private <a href="' + esc(link + '#listing') + '" style="color:' + MUTE + '">here</a>.') +
     h('Each day') +
-    para('Check in once a day on your page, by midnight your time, with twelve hours\' grace.') +
+    para('Check-in once a day on your page, by midnight your time with twelve hours\' grace.') +
     '<ul style="margin:0 0 14px;padding-left:20px">' + ways.map(li).join('') + '</ul>' +
     (goals ? para(goals) : '') +
     h('Week one, then partners and groups') +
-    para('Week one is just you. To be matched with a partner or group, <b>you need to check in on at least five of the seven days this week.</b> That way, groups are made up of active, consistent members who will spur each other on.') +
-    para('In the next few days I\'ll send a short matching form, by email and on Slack. Everyone who wants to be matched needs to fill it in. You can also update the preferences you signed up with there (for example, if you didn\'t ask for an accountability partner but now want one).') +
-    para('Let\'s build good foundations this week. I can\'t wait to see what we all write!') +
+    para('Week one is just you. Please note that you must check in at least five of the seven days this upcoming week to be eligible for partner and group sorting. This ensures that groups are composed of active and consistent members to spur each other on \uD83D\uDE42') +
+    para('In the next few days I\u2019ll send a short matching form by email and on Slack. Everyone who wants to be matched must answer it. You will also be able to update the preferences you originally signed up with (e.g. you didn\u2019t want an accountability partner but want one now).') +
+    para('Let\u2019s set some good foundations this week, and I can\u2019t wait to see what we\u2019ll all do!') +
     para('Any questions, just reply to this email.') +
     '<p style="margin:30px 0 0;font-style:italic;font-weight:400;font-size:20px;font-family:' + serif + ';color:' + INK + '">Max</p>' +
     '<p style="margin:2px 0 26px;font-weight:400;font-size:13px;font-family:' + sans + ';color:' + MUTE + '">Organiser, Pretext</p>' +
@@ -878,29 +881,29 @@ function checkinLinkEmail_(d, link, count) {
 
   const strip = function (t) { return t.replace(/<[^>]+>/g, ''); };
   const text = [
-    'Welcome again to Pretext, ' + firstRaw + '!', '',
-    'I\'m extremely glad to have you in this community.' + (count ? ' You\'re one of ' + count + ' people who have signed the pact, writing from every continent (except Antarctica!).' : ''), '',
-    'Pretext starts on Monday 21 December, at midnight wherever you are. There are three things to do before then, and they\'ll take about two minutes.', '',
+    'Welcome again to Pretext, ' + firstRaw + '! I\u2019m extremely glad to have you in this community.', '',
+    count ? 'You\'re one of ' + count + ' people who have signed the pact, writing from every continent (except Antarctica!).\n' : '',
+    'Pretext starts on Monday 21 December, at midnight wherever you are. Three things to do before then (will take ~2 mins!):', '',
     'Step 1: Open your Pretext page',
-    'This is your home for the next four weeks. You check in here once a day, book your rest days, submit published pieces and track your progress. The link is personal to you and works as your account for the program, so bookmark it and don\'t share it, or others could edit your check-ins:',
+    'This is your home for the next four weeks. You check-in here once a day, book your rest days, submit published pieces and track your progress! The link provided is your personal link that acts as your \u201caccount\u201d for this program. Bookmark it and don\u2019t share it so others cannot edit your check-ins and progress.',
     link, '',
-    slack ? 'Step 2: Join our Slack\nThis is where our community lives! Say hello in #introductions and share what you publish in #published. From week two, it\'s also where you\'ll find your group and, if you opted in, your accountability partner.\n' + slack + '\n' : '',
-    'Step ' + (slack ? 3 : 2) + ': Check out your peers\' progress',
-    'The homepage now shows our live run, with live numbers and the progress of everyone who chose to be listed publicly. Star people to follow them more easily (find your friends!) and see what everyone is publishing.',
-    site, '',
+    slack ? 'Step 2: Join our Slack\nThis is where our community will be based! Say hello in #introductions and share what you publish in #published. From week two, this slack will be where you\u2019ll find your group and accountability partner for those who opted in.\n' + slack + '\n' : '',
+    'Step ' + (slack ? 3 : 2) + ': Check out your peers\u2019 progress',
+    'The homepage now shows our live run with live numbers of all those who chose to be listed publicly. Star people to follow them more easily (find your friends!) and see what everyone is publishing.',
+    site,
     'Want to update your listing status? Change to public or private here: ' + link + '#listing', '',
     'Each day',
-    'Check in once a day on your page, by midnight your time, with twelve hours\' grace.',
+    'Check-in once a day on your page, by midnight your time with twelve hours\' grace.',
     ways.map(function (t) { return '- ' + strip(t); }).join('\n'), '',
     goals ? strip(goals) + '\n' : '',
     'Week one, then partners and groups',
-    'Week one is just you. To be matched with a partner or group, you need to check in on at least five of the seven days this week. That way, groups are made up of active, consistent members who will spur each other on.', '',
-    'In the next few days I\'ll send a short matching form, by email and on Slack. Everyone who wants to be matched needs to fill it in. You can also update the preferences you signed up with there (for example, if you didn\'t ask for an accountability partner but now want one).', '',
-    'Let\'s build good foundations this week. I can\'t wait to see what we all write!', '',
+    'Week one is just you. Please note that you must check in at least five of the seven days this upcoming week to be eligible for partner and group sorting. This ensures that groups are composed of active and consistent members to spur each other on \uD83D\uDE42', '',
+    'In the next few days I\u2019ll send a short matching form by email and on Slack. Everyone who wants to be matched must answer it. You will also be able to update the preferences you originally signed up with (e.g. you didn\u2019t want an accountability partner but want one now).', '',
+    'Let\u2019s set some good foundations this week, and I can\u2019t wait to see what we\u2019ll all do!', '',
     'Any questions, just reply to this email.', '', 'Max', 'Organiser, Pretext',
   ].join('\n');
 
-  return { subject: 'Action needed: Pretext starts on Monday!', html: html, text: text };
+  return { subject: '[ACTION REQUIRED] Pretext starts on Monday!', html: html, text: text };
 }
 
 // ------------------------------------------------------------------ STATS
