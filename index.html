@@ -17,6 +17,8 @@
 <link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css?v=10">
 <link rel="stylesheet" href="css/home.css?v=11">
+<link rel="stylesheet" href="css/progress.css?v=2">
+<link rel="stylesheet" href="css/progress-styles.css?v=13">
 <script>
   // Decide before first paint whether the opening animation plays (once per visit, never with reduced motion).
   (function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,s=false;
@@ -122,9 +124,49 @@
 
 <div class="divider" id="divider" aria-hidden="true"><div class="rb-host" id="dividerArt"><canvas class="rb-base"></canvas></div></div>
 
-<section id="signed" hidden><div class="wrap">
-  <div class="sh"><h2 data-reveal>Signed <em>so far</em></h2><p data-reveal style="--d:1">Everyone who chose to be listed publicly, with their streak and latest post once writing begins.</p></div>
-  <ul class="signers" id="signers"></ul>
+<section id="run" class="run s-b" hidden><div class="wrap">
+  <div class="sh"><h2 data-reveal>The run <em>so far</em></h2><p data-reveal style="--d:1">Everyone who chose to be listed. Star anyone to keep them at the top, or open a row to see their weeks.</p></div>
+
+  <div class="pulse" id="pulse">
+    <div class="rb-host pulse-art" id="pulseArt" aria-hidden="true"><canvas class="rb-base"></canvas></div>
+    <div class="stat"><b class="grad" id="statA" data-count="0">0</b><span>pieces published</span></div>
+    <div class="stat"><b class="grad" id="statB" data-count="0">0</b><span id="statBl">writers signed up</span></div>
+    <div class="stat"><b class="grad" id="statC" data-count="0">0</b><span id="statCl">days until we start</span></div>
+  </div>
+
+  <div class="you" id="you" hidden>
+    <div class="you-l">
+      <p class="tag">You</p>
+      <h3 class="ribname"><span id="youName"></span><span class="rib-u" id="youU" aria-hidden="true"></span></h3>
+      <p class="you-streak" id="youStreak"></p>
+      <a class="btn" id="youOpen" href="#">Open your page</a>
+    </div>
+    <div class="you-m">
+      <p class="tag">This week</p>
+      <div class="rmeter" id="youMeter" data-p="0"></div>
+      <p class="you-line" id="youLine"></p>
+    </div>
+    <div class="you-r">
+      <p class="tag">Your weeks</p>
+      <div class="weeks big" id="youWeeks"></div>
+      <div class="wk-names"><span>W1</span><span>W2</span><span>W3</span><span>W4</span></div>
+    </div>
+  </div>
+
+  <div class="friends-head"><h3>Your friends</h3><p>Star anyone below to add them here.</p></div>
+  <div class="friends" id="friends"></div>
+  <div class="fdrawer" id="fdrawer" hidden></div>
+
+  <div class="all-head">
+    <h3>Everyone <small id="count"></small></h3>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Find a writer" aria-label="Find a writer">
+      <div class="chips" id="chips"><button class="on" data-f="all">All</button><button data-f="star">Starred</button></div>
+    </div>
+  </div>
+  <div class="legend2" id="legend"></div>
+  <div class="list" id="list"></div>
+  <p class="more" id="more"></p>
 </div></section>
 
 <section id="questions"><div class="wrap">
@@ -158,5 +200,6 @@
 <script src="js/futures.js?v=10"></script>
 <script src="js/live.js?v=12"></script>
 <script src="js/home.js?v=10"></script>
+<script src="js/run.js?v=1"></script>
 </body>
 </html>

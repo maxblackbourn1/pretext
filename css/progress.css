@@ -1,6 +1,6 @@
 /* ============ The run so far (homepage progress section) ============ */
 .mock-flag{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#141217;color:#fff;font:600 12px var(--sans);padding:6px 12px;border-radius:999px;opacity:.85}
-.run{padding-top:70px;padding-bottom:120px}
+.run{padding-bottom:20px}
 .grad{background:linear-gradient(100deg,#3a1d8f,#a12d79 50%,#ff6b4a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .mute{color:var(--mute)}
 .flame{font-size:.95em}
