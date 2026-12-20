@@ -129,6 +129,7 @@ function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.website) return json_({ ok: true });                 // honeypot: bots fill the hidden field
   if (p.action === 'save') return json_(saveDay_(p));
+  if (p.action === 'listing') return json_(setListing_(p));
   const d = {
     name: clean_(p.name, 80),
     email: clean_(p.email, 120).toLowerCase(),
@@ -553,7 +554,7 @@ function signupFor_(admin, email) {
     const r = rows[i];
     if (String(r[cols.email]).trim().toLowerCase() === email) {
       return { name: String(r[cols.name]).replace(/^'/, '').trim(), floor: toNum_(r[cols.floor]), target: toNum_(r[cols.target]),
-        stretch: toNum_(r[cols.stretch]), tz: tzCol > -1 ? String(r[tzCol]) : '' };
+        stretch: toNum_(r[cols.stretch]), tz: tzCol > -1 ? String(r[tzCol]) : '', isPublic: cols.pub > -1 && /^yes/i.test(String(r[cols.pub])) };
     }
   }
   return null;
@@ -610,8 +611,33 @@ function personPayload_(token) {
   return {
     ok: true, name: me.name, floor: me.floor, target: me.target, stretch: me.stretch,
     start: CONFIG.START_DATE, weeks: CONFIG.WEEKS, freeDays: CONFIG.FREE_DAYS || [],
+    isPublic: me.isPublic,
     days: personDays_(admin, email, me.tz),
   };
+}
+
+/** Switch someone's homepage listing between public and private, from their calendar page.
+ *  Changes the latest sign-up row for their email; the homepage picks it up at the next rebuild (every 15 minutes). */
+function setListing_(p) {
+  const email = emailForToken_(String(p.id || '').trim());
+  if (!email) return { ok: false, error: 'link' };
+  const want = String(p.public || '') === 'yes' ? 'Yes' : 'No';
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const props = PropertiesService.getScriptProperties().getProperties();
+    const sh = SpreadsheetApp.openById(props.ADMIN_SS_ID).getSheetByName('Signups');
+    const cols = signupCols_(sh);
+    if (cols.pub < 0) return { ok: false, error: 'bad' };
+    const emails = sh.getRange(2, cols.email + 1, sh.getLastRow() - 1, 1).getValues();
+    for (let i = emails.length - 1; i >= 0; i--) {
+      if (String(emails[i][0]).trim().toLowerCase() === email) {
+        sh.getRange(i + 2, cols.pub + 1).setValue(want);
+        return { ok: true, isPublic: want === 'Yes' };
+      }
+    }
+    return { ok: false, error: 'link' };
+  } finally { lock.releaseLock(); }
 }
 
 /** Save one day from the calendar page. status: writing | rest | clear. */
@@ -668,7 +694,7 @@ function signupCols_(sh) {
   });
   const at = function (h) { return header.indexOf(h); };
   return { email: at('Email'), name: at('Name'), token: at('Token'), sent: at('Link sent'), floor: at('Floor'),
-    target: at('Target'), stretch: at('Stretch'), pod: at('Pod') };
+    target: at('Target'), stretch: at('Stretch'), pod: at('Pod'), pub: at('Public listing') };
 }
 
 function tokenForEmail_(sh, cols, email) {
@@ -831,8 +857,9 @@ function checkinLinkEmail_(d, link, count) {
       para('This is where our community lives! Say hello in #introductions and share what you publish in #published. From week two, it\'s also where you\'ll find your group and, if you opted in, your accountability partner.') +
       btn(slack, 'Join the Slack', true) : '') +
     step(slack ? 3 : 2, 'Check out your peers\' progress') +
-    para('The homepage shows the run as it happens: live numbers, a countdown to the start, and the progress of everyone who chose to be listed publicly. Star people to follow them, and see what everyone is publishing.') +
+    para('The homepage now shows our live run, with live numbers and the progress of everyone who chose to be listed publicly. Star people to follow them more easily (find your friends!) and see what everyone is publishing.') +
     btn(site, 'See everyone\'s progress', true) +
+    '<p style="margin:0 0 6px;font-style:italic;font-size:13px;line-height:1.5;font-family:' + sans + ';color:' + MUTE + '">Want to update your listing status? Change to public or private <a href="' + esc(link + '#listing') + '" style="color:' + MUTE + '">here</a>.</p>' +
     h('Each day') +
     para('Check in once a day on your page, by midnight your time, with twelve hours\' grace.') +
     '<ul style="margin:0 0 14px;padding-left:20px">' + ways.map(li).join('') + '</ul>' +
@@ -859,8 +886,9 @@ function checkinLinkEmail_(d, link, count) {
     link, '',
     slack ? 'Step 2: Join our Slack\nThis is where our community lives! Say hello in #introductions and share what you publish in #published. From week two, it\'s also where you\'ll find your group and, if you opted in, your accountability partner.\n' + slack + '\n' : '',
     'Step ' + (slack ? 3 : 2) + ': Check out your peers\' progress',
-    'The homepage shows the run as it happens: live numbers, a countdown to the start, and the progress of everyone who chose to be listed publicly. Star people to follow them, and see what everyone is publishing.',
+    'The homepage now shows our live run, with live numbers and the progress of everyone who chose to be listed publicly. Star people to follow them more easily (find your friends!) and see what everyone is publishing.',
     site, '',
+    'Want to update your listing status? Change to public or private here: ' + link + '#listing', '',
     'Each day',
     'Check in once a day on your page, by midnight your time, with twelve hours\' grace.',
     ways.map(function (t) { return '- ' + strip(t); }).join('\n'), '',
