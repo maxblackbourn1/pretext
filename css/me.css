@@ -176,3 +176,88 @@ body{background:#f7f5f4;margin:0}
 
 .me-streak{display:inline-flex;align-items:center;gap:6px;font-size:15px}
 .me-streak .fl{font-size:26px;line-height:1;margin:-4px 0}
+
+/* ============ Dusk: matches the homepage's "The run so far" ============ */
+:root{--d1:#173f9c;--d2:#5b3496;--d3:#9b59d0;--d4:#e58fb6;--d5:#ffd1b0;--vi:#3d2380;--vi2:#7d44c9;
+  --p1:#3d2380;--p2:#7d44c9;--p3:#c2a6ff;--wash:#efe7ff;--blank:#ffffff;--faint:#cfd3ea}
+
+.me-hello em{background:linear-gradient(100deg,#173f9c,#3d6be0 18%,#5b3496 36%,#9b59d0 54%,#e58fb6 72%,#ffb38a 88%,#173f9c 120%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text}
+.dots i{background:var(--vi2)}
+
+/* week strip */
+.day:hover{background:rgba(61,35,128,.05)}
+.day.sel{box-shadow:0 10px 26px -16px rgba(23,40,120,.45),inset 0 0 0 1.5px rgba(125,68,201,.45)}
+.day.today .dw,.day.today .dn{color:var(--vi)}
+.day.today::after{background:var(--vi2)}
+.day .dot{border-color:#d4d8ec}
+.day.done .dot{background:radial-gradient(circle at 38% 32%,#c2a6ff,#7d44c9 50%,#3d2380);box-shadow:0 6px 14px -6px rgba(61,35,128,.7)}
+.day.rest .dot{background:#fff0e4;color:#b4532a;box-shadow:inset 0 0 0 1.5px #ffd1b0}
+.day.missed .dot{background:#f1f2f8;border-color:#e3e5f0;color:#a9acc0}
+.lg.done{background:radial-gradient(circle at 38% 32%,#c2a6ff,#3d2380)}
+.lg.rest{background:#ffd1b0}
+.lg.empty{border-color:#cfd3ea}
+
+/* today card */
+.seg{background:#eef0f8}
+.seg button.on{box-shadow:0 2px 8px -2px rgba(23,40,120,.25)}
+.seg button.on.r{color:#b4532a}
+.card textarea{box-shadow:inset 0 0 0 1px #e1e3ef}
+.card textarea:focus{box-shadow:inset 0 0 0 1.5px var(--vi2),0 0 0 4px rgba(125,68,201,.1)}
+.longs button{box-shadow:inset 0 0 0 1px #e1e3ef}
+.longs button.on{background:var(--vi)}
+.me .btn{background:var(--vi)}
+.me .btn:hover{background:#2c1866}
+.me .btn.rest{background:#c9663b}
+.me .btn.ghost{background:#fff;color:var(--ink)}
+.done-note{background:linear-gradient(135deg,rgba(23,63,156,.06),rgba(155,89,208,.08) 60%,rgba(255,209,176,.18))}
+.done-note .tick{background:radial-gradient(circle at 38% 32%,#c2a6ff,#7d44c9 50%,#3d2380)}
+.links a,.pd-row a{color:var(--vi2);text-decoration-color:rgba(125,68,201,.35)}
+.rest-box{background:#fff3ea;color:#8a3b17}
+
+/* the weekly meter: the one dark, proud card, like "You" on the homepage */
+.goals{color:#fff;background:
+  radial-gradient(90% 140% at 100% 0%,rgba(229,143,182,.35),transparent 55%),
+  radial-gradient(80% 120% at 0% 100%,rgba(155,89,208,.45),transparent 60%),
+  linear-gradient(135deg,#132f78,#1f2a6e 45%,#3b2470);
+  box-shadow:0 34px 80px -36px rgba(23,40,120,.7);backdrop-filter:none;-webkit-backdrop-filter:none;
+  --p1:#d9c8ff;--p2:#a985ff;--p3:#ffffff;--wash:rgba(255,255,255,.18);--blank:rgba(255,255,255,0);--faint:rgba(255,255,255,.4)}
+.goals h2{color:#fff}
+.goals .gd{color:rgba(255,255,255,.65)}
+.goals .big{color:#fff}
+.goals .big em{background:none;-webkit-text-fill-color:#fff;color:#fff}
+.goals .big small{color:rgba(255,255,255,.8)}
+.goals .line{color:rgba(255,255,255,.8)}
+.goals .line b{color:#fff}
+.cheer{color:#ffd1b0}
+.meter .track{background:rgba(255,255,255,.14);box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+.meter .fill{background:linear-gradient(90deg,#8fb2ff,#b9a2ff 35%,#e58fb6 70%,#ffd1b0);box-shadow:0 6px 20px -6px rgba(255,209,176,.55)}
+.meter .ms{width:34px;height:34px;margin:-17px 0 0 -17px;background:none;box-shadow:none;color:transparent}
+.meter .ms svg{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);overflow:visible;transition:transform .6s var(--ease)}
+.meter .ms i{position:relative;font:800 13px var(--sans);font-style:normal;color:transparent}
+.meter .ms.hit{background:none;box-shadow:none}
+.meter .ms.hit i{color:#fff}
+.meter .ms.hit.t-aspirational i{color:#2a1f6e}
+.meter .ms.t-target svg{animation:knotspin 22s linear infinite}
+.meter .ms.t-aspirational svg{animation:knotspin 16s linear infinite}
+.meter .ms:hover svg{animation-duration:4s}
+.meter .ms span{color:rgba(255,255,255,.6);top:40px}
+.meter .ms.up span{bottom:40px}
+.meter .ms span b{color:rgba(255,255,255,.85)}
+.meter .ms.hit span{color:#fff}
+.meter .ms.hit span b{color:#ffd1b0}
+@keyframes knotspin{to{transform:rotate(360deg)}}
+
+/* past weeks: one ring badge per week */
+.tiers{align-items:center;gap:10px}
+.tiers .tn{font:500 13px var(--sans);color:var(--mute);padding:0;box-shadow:none;min-width:0}
+.tiers .bd,.bd{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;padding:0;box-shadow:none;border-radius:0}
+.bd svg{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);overflow:visible}
+.bd b{position:relative;font:800 12.5px var(--sans);color:var(--ink)}
+.bd.t-none b{color:var(--mute);font-weight:600}
+.bd.t-aspirational b{color:#fff}
+.bd.t-target svg{animation:knotspin 22s linear infinite}
+.bd.t-aspirational svg{animation:knotspin 16s linear infinite}
+.pd-row{border-top-color:#eef0f6}
+
+@media (prefers-reduced-motion:reduce){.meter .ms svg,.bd svg{animation:none!important}}
+.pw .bd b,.tiers .bd b{font:800 12.5px var(--sans);margin:0}.pw .bd.t-none b{font-weight:600}

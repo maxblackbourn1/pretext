@@ -312,6 +312,25 @@
 
   function tierFor(n) { return n >= D.stretch ? 'aspirational' : n >= D.target ? 'target' : n >= D.floor ? 'floor' : ''; }
 
+  /* ---------- badges: the homepage's closed brush-stroke rings; the inside tells the tier ---------- */
+  function ribbonRing(a0, a1, r, wMax) {
+    var N = 140, outer = [], inner = [];
+    for (var i = 0; i <= N; i++) {
+      var k = i / N, a = (a0 + (a1 - a0) * k) * Math.PI / 180, w = wMax * Math.pow(Math.sin(Math.PI * k), .55) + .25, rr = r + .35 * Math.sin(k * Math.PI * 3);
+      outer.push([(rr + w / 2) * Math.cos(a), (rr + w / 2) * Math.sin(a)]); inner.push([(rr - w / 2) * Math.cos(a), (rr - w / 2) * Math.sin(a)]);
+    }
+    return 'M' + outer.concat(inner.reverse()).map(function (p) { return p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join('L') + 'Z';
+  }
+  document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+    '<linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--p1)"/><stop offset=".55" stop-color="var(--p2)"/><stop offset="1" stop-color="var(--p3)"/></linearGradient>' +
+    '<radialGradient id="fill-asp" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="var(--p3)"/><stop offset=".5" stop-color="var(--p2)"/><stop offset="1" stop-color="var(--p1)"/></radialGradient>' +
+    '<g id="ring-none"><circle r="10.6" fill="var(--blank)" stroke="var(--faint)" stroke-width="1" stroke-dasharray="1.6 2.2"/></g>' +
+    '<g id="ring-floor"><circle r="9.6" fill="var(--blank)"/><path d="' + ribbonRing(-95, 300, 11.6, 3.6) + '" fill="url(#ring-grad)"/></g>' +
+    '<g id="ring-target"><circle r="9.6" fill="var(--wash)"/><path d="' + ribbonRing(-95, 300, 11.6, 3.6) + '" fill="url(#ring-grad)"/></g>' +
+    '<g id="ring-aspirational"><circle r="10.4" fill="url(#fill-asp)"/><path d="' + ribbonRing(-95, 300, 11.6, 3.8) + '" fill="url(#ring-grad)"/></g></defs></svg>');
+  function ring(t) { return '<svg viewBox="-16 -16 32 32"><use href="#ring-' + (t || 'none') + '"/></svg>'; }
+
+
   /* ---------- the weekly meter ---------- */
   var shownWeek = null, shownN = 0, prevCounts = null;
   function goalWeek() { var m = weekAnchor, last = monday(END); return m < START ? START : m > last ? last : m; }
@@ -332,7 +351,8 @@
       var p = pct(g.v), up = p - lastBelow < 22;
       if (!up) lastBelow = p;
       var label = g.names.length === 1 ? g.names[0] : g.names.length === 2 ? g.names[0] + ' and ' + g.names[1].toLowerCase() : 'All three goals';
-      return '<div class="ms' + (n >= g.v ? ' hit' : '') + (up ? ' up' : '') + '" data-k="' + g.keys.join(' ') + '" style="left:' + p + '%">\u2713<span><b>' + g.v + '</b>' + label + '</span></div>';
+      var top = g.keys[g.keys.length - 1], hit = n >= g.v;
+      return '<div class="ms t-' + (hit ? top : 'none') + (hit ? ' hit' : '') + (up ? ' up' : '') + '" data-k="' + g.keys.join(' ') + '" data-t="' + top + '" style="left:' + p + '%">' + ring(hit ? top : 'none') + '<i>\u2713</i><span><b>' + g.v + '</b>' + label + '</span></div>';
     }).join('');
     var more = function (k, what) { return k + ' more for your ' + what + '.'; };
     var line = mon > today && n === 0 ? 'This week hasn\u2019t started yet.'
@@ -401,7 +421,7 @@
     var c = $('confetti'), dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = innerWidth * dpr; c.height = innerHeight * dpr;
     var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var cols = ['#3a1d8f', '#5a1f6e', '#a12d79', '#d6337f', '#ff6b4a', '#ffb35c'], P = [];
+    var cols = ['#173f9c', '#3d2380', '#7d44c9', '#b99cff', '#e58fb6', '#ffd1b0', '#f2a81d'], P = [];
     for (var i = 0; i < count; i++) {
       var a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 6 + Math.random() * 9;
       P.push({ x: x0, y: y0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
@@ -433,7 +453,8 @@
           : st === 'rest' ? '<span class="muted">Rest</span>' : '<span class="muted">\u2013</span>';
         rows += '<div class="pd-row"><span class="d">' + WD[dow(d)] + ' ' + dayNum(d) + '</span><span class="n">' + body + '</span></div>';
       }
-      var tiers = '<span class="' + (t === 'floor' ? 'hit' : '') + '">' + D.floor + '</span><span class="' + (t === 'target' ? 'hit' : '') + '">' + D.target + '</span><span class="' + (t === 'aspirational' ? 'hit' : '') + '">' + D.stretch + '</span>';
+      var tname = { floor: 'Floor hit', target: 'Target hit', aspirational: 'Aspirational goal hit' }[t] || 'Below floor';
+      var tiers = '<span class="bd t-' + (t || 'none') + '" title="' + tname + '">' + ring(t) + '<b>' + n + '</b></span><span class="tn">' + tname + '</span>';
       html += '<details class="pw"' + (mon === monday(today) ? ' open' : '') + '><summary><span><b>Week ' + (w + 1) + '</b><small>' + n + (n === 1 ? ' post' : ' posts') + '</small></span><span class="tiers">' + tiers + '</span></summary><div class="pd">' + rows + '</div></details>';
     }
     $('pastWrap').hidden = !html;
@@ -446,7 +467,7 @@
     var scene = new R.Scene($('pageArt'), {
       glow: { duration: 8000, halfWidth: .06, strength: .9, step: 2, gapMin: 2000, gapRand: 4000 },
       make: function (W, H) {
-        var left = { n: 260, alpha: .22, w: .75, colors: R.SILK, join: 1,
+        var left = { n: 260, alpha: .22, w: .75, colors: R.DUSK, join: 1,
           pts: [[-W * .06, H * .05], [W * .17, H * .12], [W * -.05, H * .3], [W * .07, H * .46], [0, 0], [W * .17, H * .82], [-W * .06, H * .95]],
           tx: [20, 120, -120, 90, 0, -90, 20], ty: [0, -40, 50, -30, 0, 30, 0] };
         var right = Object.assign({}, left, { pts: left.pts.map(function (p) { return [W - p[0], H - p[1]]; }), tx: left.tx.map(function (v) { return -v; }), ty: left.ty.map(function (v) { return -v; }) });
