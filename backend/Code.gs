@@ -771,6 +771,51 @@ function communitySize_(rows, cols) {
   return Object.keys(seen).length;
 }
 
+/** Read-only launch check. Sends nothing and changes nothing: reports what the big send would do. */
+function statusCheck() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const sh = SpreadsheetApp.openById(p.ADMIN_SS_ID).getSheetByName('Signups');
+  const cols = signupCols_(sh);
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  const skip = (CONFIG.SKIP_EMAILS || []).map(function (e) { return e.toLowerCase(); });
+  const latest = {}, tokenOwner = {}, problems = [];
+  rows.forEach(function (r, i) { const e = String(r[cols.email]).trim().toLowerCase(); if (e) latest[e] = i; });
+  let sent = 0, toSend = 0, missing = 0, bad = 0, dupes = 0, noName = 0, renderErr = 0, badEmail = 0;
+  Object.keys(latest).forEach(function (email) {
+    const r = rows[latest[email]];
+    if (skip.indexOf(email) > -1) return;
+    if (r[cols.sent]) { sent++; return; }
+    toSend++;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { badEmail++; problems.push('bad email: row ' + (latest[email] + 2)); }
+    const t = String(r[cols.token] || '');
+    if (!t) { missing++; return; }
+    if (!/^[a-f0-9]{16}$/.test(t)) { bad++; problems.push('malformed token on row ' + (latest[email] + 2)); }
+    if (tokenOwner[t] && tokenOwner[t] !== email) { dupes++; problems.push('token shared by two emails, row ' + (latest[email] + 2)); }
+    tokenOwner[t] = email;
+    if (!String(r[cols.name]).replace(/^'/, '').trim()) { noName++; problems.push('no name on row ' + (latest[email] + 2)); }
+    try {
+      const m = checkinLinkEmail_({ name: String(r[cols.name]).replace(/^'/, ''), floor: r[cols.floor], target: r[cols.target], stretch: r[cols.stretch], pod: r[cols.pod] }, personalLink_(t), 1);
+      if (m.html.indexOf('/me?id=' + t) < 0) throw new Error('link missing');
+    } catch (e) { renderErr++; problems.push('email would fail for row ' + (latest[email] + 2) + ': ' + e.message); }
+  });
+  // every token must lead back to exactly its owner
+  let lookupFail = 0;
+  Object.keys(tokenOwner).forEach(function (t) { if (emailForToken_(t) !== tokenOwner[t]) lookupFail++; });
+  const triggers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
+  const out = [
+    'Unique emails: ' + Object.keys(latest).length + ' (skipped as test: ' + skip.length + ')',
+    'Would send now: ' + toSend + ' | already sent: ' + sent,
+    'Missing tokens: ' + missing + ' (sendCheckinLinks makes these first) | malformed: ' + bad + ' | shared: ' + dupes + ' | token lookups that fail: ' + lookupFail,
+    'Rows with no name: ' + noName + ' | bad emails: ' + badEmail + ' | emails that fail to build: ' + renderErr,
+    'Email quota left today: ' + MailApp.getRemainingDailyQuota(),
+    'LINKS_SENT flag: ' + (p.LINKS_SENT || 'not set'),
+    'Slack link: ' + (CONFIG.SLACK_INVITE_URL ? 'set' : 'MISSING') + ' | website: ' + CONFIG.WEBSITE_URL + ' | free days: ' + JSON.stringify(CONFIG.FREE_DAYS),
+    'Triggers: ' + triggers.join(', '),
+  ];
+  if (problems.length) out.push('Problems: ' + problems.slice(0, 20).join('; '));
+  Logger.log(out.join('\n'));
+}
+
 /** One-off: the live check-in form's rest page used to say Christmas and New Year were covered for everyone. */
 function fixRestHelpText() {
   const p = PropertiesService.getScriptProperties().getProperties();
