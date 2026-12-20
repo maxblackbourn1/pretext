@@ -109,3 +109,4 @@ h1 em,h2 em,h3 em{font:inherit;color:inherit;letter-spacing:inherit;padding:0}
 .fact b{font:700 18px/1.2 var(--sans);letter-spacing:-.01em}
 .eyebrow{color:var(--ink2);font-weight:500}
 .eyebrow i{display:none}
+.btn.ghost{box-shadow:inset 0 0 0 1.5px var(--ink)}

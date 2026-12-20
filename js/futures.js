@@ -103,14 +103,14 @@
       // labels
       if (pLab > 0 && !wide) {
         // phones: labels sit on the chart itself, right-aligned at the far edge of the fan
-        x.textAlign = 'right'; x.font = 'italic 400 20px Instrument'; x.lineJoin = 'round';
+        x.textAlign = 'right'; x.font = '700 15px Manrope'; x.lineJoin = 'round';
         const lab = (t, y, c, halo) => { if (halo) { x.strokeStyle = `rgba(251,250,250,${pLab * .55})`; x.lineWidth = 3; x.strokeText(t, R, y); } x.fillStyle = `rgba(${c},${pLab})`; x.fillText(t, R, y); };
         lab('Flourishing', TOP - 16, '176,92,36');
-        x.font = 'italic 400 18px Instrument'; lab('Everything', MID - 8, '91,58,143', 1); lab('in between', MID + 12, '91,58,143', 1);
-        x.font = 'italic 400 20px Instrument'; lab('Catastrophe', BOT + 48, '122,16,32');
+        x.font = '700 14px Manrope'; lab('Everything', MID - 8, '91,58,143', 1); lab('in between', MID + 12, '91,58,143', 1);
+        x.font = '700 15px Manrope'; lab('Catastrophe', BOT + 48, '122,16,32');
       }
       if (pLab > 0 && wide) {
-        const lx = XF + 18; x.textAlign = 'left'; x.font = 'italic 400 25px Instrument';
+        const lx = XF + 18; x.textAlign = 'left'; x.font = '700 17px Manrope';
         x.fillStyle = `rgba(176,92,36,${pLab})`; x.fillText('Flourishing', lx, TOP + 24);
         x.fillStyle = `rgba(91,58,143,${pLab})`; x.fillText('Everything in between', lx, MID + 8);
         x.fillStyle = `rgba(122,16,32,${pLab})`; x.fillText('Catastrophe', lx, BOT - 8);
