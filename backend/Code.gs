@@ -1034,7 +1034,7 @@ function dayTwoList_(admin) {
   rows.forEach(function (r) { const e = String(r[cols.email]).trim().toLowerCase(); if (e) latest[e] = r; });
   readLog_(admin).forEach(function (e) {
     if (e.status !== 'writing' && e.status !== 'rest') return;
-    if (e.date >= CONFIG.START_DATE) active[e.email] = true;
+    active[e.email] = true;   // any check-in or rest day at all, including early ones from before day one
     if (e.date === CONFIG.START_DATE && latest[e.email]) dayOne[e.email] = true;
   });
   const c = readSheet_(admin.getSheetByName('Checkins'));
