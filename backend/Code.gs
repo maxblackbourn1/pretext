@@ -1109,7 +1109,7 @@ function dayTwoEmail_(d, link, dayOne) {
   // Max's wording, as he wrote it.
   const p1 = 'Pretext started yesterday and <b>' + dayOne + ' people</b> checked in on day one! I saw you haven\u2019t checked in yet, so I\u2019ll re-send your personal link here in case the previous email got buried.';
   const p2 = 'It takes about 30 seconds. You write one line on any progress you made (even reading one AI safety piece or thinking about a question counts as progress). If you didn\u2019t make any progress, you can just log a rest day with one click - this counts as checking in!';
-  const p3 = 'If it\u2019s still before noon where you are, you can still check in for yesterday too :)';
+  const p3 = 'If it\u2019s still before noon where you are, you can also check in for yesterday :)';
   const p4 = 'I\u2019ve said that you need to check in on five of the first seven days to be matched with a partner and a group starting next week. If you have any concerns/issues with this (e.g. you want a few more days before you start the program) and still want to have a partner and group, just let me know!';
   const p5 = 'If you haven\u2019t joined our Slack yet, please do. That\u2019s where we are all introducing ourselves and posting our published pieces:';
   const p6 = 'If you have any other issues/concerns or if your plans have significantly changed, feel very free to reply and let me know!';
