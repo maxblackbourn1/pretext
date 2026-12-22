@@ -1022,6 +1022,121 @@ function checkinLinkEmail_(d, link, count) {
   return { subject: 'Action needed: Pretext starts on Monday!', html: html, text: text };
 }
 
+// ------------------------------------------------------------------ DAY TWO NUDGE
+
+/** Everyone signed up who has logged nothing yet: no check-in, no rest day, not even one booked ahead. */
+function dayTwoList_(admin) {
+  const sh = admin.getSheetByName('Signups');
+  const cols = signupCols_(sh);
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  const skip = (CONFIG.SKIP_EMAILS || []).map(function (e) { return e.toLowerCase(); });
+  const latest = {}, active = {}, dayOne = {};
+  rows.forEach(function (r) { const e = String(r[cols.email]).trim().toLowerCase(); if (e) latest[e] = r; });
+  readLog_(admin).forEach(function (e) {
+    if (e.status !== 'writing' && e.status !== 'rest') return;
+    if (e.date >= CONFIG.START_DATE) active[e.email] = true;
+    if (e.date === CONFIG.START_DATE && latest[e.email]) dayOne[e.email] = true;
+  });
+  const c = readSheet_(admin.getSheetByName('Checkins'));
+  c.rows.forEach(function (r) { active[String(c.get(r, 'Email') || '').trim().toLowerCase()] = true; });
+  const people = Object.keys(latest).filter(function (e) { return !active[e] && skip.indexOf(e) < 0 && latest[e][cols.token]; }).map(function (e) {
+    const r = latest[e];
+    return { email: e, name: String(r[cols.name]).replace(/^'/, ''), pod: r[cols.pod], token: r[cols.token] };
+  });
+  return { people: people, dayOne: Object.keys(dayOne).length };
+}
+
+/** Sends nothing. Logs who would get it. */
+function dayTwoCheck() {
+  const l = dayTwoList_(SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID')));
+  Logger.log('Would email ' + l.people.length + ' people. Checked in on day one: ' + l.dayOne + '. Quota left: ' + MailApp.getRemainingDailyQuota());
+}
+
+/** Sends the nudge to ORGANISER_EMAIL only, with the organiser's own link. */
+function sendDayTwoTest() {
+  const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID'));
+  const sh = admin.getSheetByName('Signups');
+  const token = tokenForEmail_(sh, signupCols_(sh), CONFIG.ORGANISER_EMAIL.toLowerCase());
+  const l = dayTwoList_(admin);
+  const mail = dayTwoEmail_({ name: 'Max Blackbourn', pod: 'Yes' }, personalLink_(token || 'example'), l.dayOne);
+  MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: mail.subject, body: mail.text, htmlBody: mail.html, name: CONFIG.PROGRAM_NAME });
+  Logger.log('Test sent to ' + CONFIG.ORGANISER_EMAIL + ' only. Own link found: ' + !!token + '. The real send would go to ' + l.people.length + ' people. Quota left: ' + MailApp.getRemainingDailyQuota());
+}
+
+/** Sends the nudge. Records each address in the "Nudge sent" tab, so nobody can get it twice. */
+function sendDayTwo() {
+  const props = PropertiesService.getScriptProperties();
+  const running = Number(props.getProperty('SENDING') || 0);
+  if (running && Date.now() - running < 7 * 60 * 1000) { Logger.log('Another send is already running.'); return; }
+  props.setProperty('SENDING', String(Date.now()));
+  try {
+    ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'sendDayTwo') ScriptApp.deleteTrigger(t); });
+    const t0 = Date.now();
+    const admin = SpreadsheetApp.openById(props.getProperty('ADMIN_SS_ID'));
+    const log = ensureSheet_(admin, 'Nudge sent', ['Email', 'Sent']);
+    const done = {};
+    log.getDataRange().getValues().slice(1).forEach(function (r) { done[String(r[0]).trim().toLowerCase()] = true; });
+    const list = dayTwoList_(admin);
+    let sent = 0, stopped = '';
+    list.people.forEach(function (d) {
+      if (stopped || done[d.email]) return;
+      if (MailApp.getRemainingDailyQuota() < 10) { stopped = 'quota'; return; }
+      if (Date.now() - t0 > 4.5 * 60 * 1000) { stopped = 'time'; return; }
+      const mail = dayTwoEmail_(d, personalLink_(d.token), list.dayOne);
+      MailApp.sendEmail({ to: d.email, subject: mail.subject, body: mail.text, htmlBody: mail.html,
+        name: CONFIG.PROGRAM_NAME, replyTo: CONFIG.ORGANISER_EMAIL || undefined });
+      log.appendRow([d.email, new Date()]);
+      SpreadsheetApp.flush();
+      sent++;
+    });
+    if (stopped === 'time') ScriptApp.newTrigger('sendDayTwo').timeBased().after(60 * 1000).create();
+    Logger.log('Sent ' + sent + '.' + (stopped ? ' Stopped: ' + stopped : ' All done.'));
+  } finally { props.deleteProperty('SENDING'); }
+}
+
+function dayTwoEmail_(d, link, dayOne) {
+  const site = CONFIG.WEBSITE_URL, slack = CONFIG.SLACK_INVITE_URL;
+  const esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const first = String(d.name).trim().split(/\s+/)[0];
+  const pod = /^yes/i.test(d.pod || '');
+  const INK = '#141217', INK2 = '#4a4550', MUTE = '#6b6472', PLUM = '#5a1f6e', LINE = '#e9e5ea';
+  const serif = "Instrument,'Instrument Serif',Georgia,'Times New Roman',serif", sans = "Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+  const para = function (t) { return '<p style="margin:0 0 16px;font-weight:400;font-size:16px;line-height:1.65;font-family:' + sans + ';color:' + INK2 + '">' + t + '</p>'; };
+  const btn = function (href, label, solid) {
+    return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 10px"><tr><td bgcolor="' + (solid ? PLUM : '#ffffff') + '" style="border-radius:999px;' + (solid ? 'background:' + PLUM : 'border:1.5px solid ' + PLUM) + '">' +
+      '<a href="' + esc(href) + '" style="display:inline-block;padding:' + (solid ? '15px 32px' : '12px 26px') + ';font-weight:700;font-size:16px;font-family:' + sans + ';color:' + (solid ? '#ffffff' : PLUM) + ';text-decoration:none;border-radius:999px">' + label + '</a></td></tr></table>';
+  };
+  // Max's wording, as he wrote it.
+  const p1 = 'Pretext started yesterday and <b>' + dayOne + ' people</b> checked in on day one! I saw you haven\u2019t checked in yet, so I\u2019ll re-send your personal link here in case the previous email got buried.';
+  const p2 = 'It takes about 30 seconds. You write one line on any progress you made (even reading one AI safety piece or thinking about a question counts as progress). If you didn\u2019t make any progress, you can just log a rest day with one click - this counts as checking in!';
+  const p3 = 'If it\u2019s still before noon where you are, you can still check in for yesterday too :)';
+  const p4 = 'I\u2019ve said that you need to check in on five of the first seven days to be matched with a partner and a group starting next week. If you have any concerns/issues with this (e.g. you want a few more days before you start the program) and still want to have a partner and group, just let me know!';
+  const p5 = 'If you haven\u2019t joined our Slack yet, please do. That\u2019s where we are all introducing ourselves and posting our published pieces:';
+  const p6 = 'If you have any other issues/concerns or if your plans have significantly changed, feel very free to reply and let me know!';
+  const html =
+    '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><style>' +
+    '@font-face{font-family:Instrument;font-style:italic;font-weight:400;src:url(' + site + '/fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}' +
+    [400, 700].map(function (w) { return '@font-face{font-family:Manrope;font-weight:' + w + ';src:url(' + site + '/fonts/manrope-latin-' + w + '-normal.woff2) format("woff2")}'; }).join('') +
+    '@media (max-width:520px){.px{padding-left:24px!important;padding-right:24px!important}.hi{font-size:34px!important}}' +
+    '</style></head><body style="margin:0;padding:0;background:#f3f0f4">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f0f4"><tr><td align="center" style="padding:32px 12px">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:28px;overflow:hidden;border:1px solid ' + LINE + '">' +
+    '<tr><td bgcolor="#141217" style="background:#141217"><a href="' + site + '"><img src="' + site + '/img/email-header-2.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:34px;color:#ffffff"></a></td></tr>' +
+    '<tr><td class="px" style="padding:40px 48px 44px">' +
+    '<p class="hi" style="margin:0 0 18px;font-style:italic;font-weight:400;font-size:42px;line-height:1.05;letter-spacing:-.01em;font-family:' + serif + ';color:' + INK + '">Hi ' + esc(first) + ',</p>' +
+    para(p1) + para(p2) + btn(link, 'Check in for today', true) +
+    '<p style="margin:0 0 24px;font-size:13px;line-height:1.5;font-family:' + sans + ';color:' + MUTE + '">Or copy this link: <a href="' + esc(link) + '" style="color:' + MUTE + '">' + esc(link.replace(/^https?:\/\//, '')) + '</a></p>' +
+    para(p3) + (pod ? para(p4) : '') + para(p5) + btn(slack, 'Join our Slack', false) + '<div style="height:14px;line-height:14px;font-size:0">&nbsp;</div>' + para(p6) +
+    '<p style="margin:26px 0 12px;font-weight:400;font-size:16px;line-height:1.65;font-family:' + sans + ';color:' + INK2 + '">All my best,</p>' +
+    '<p style="margin:0;font-style:italic;font-weight:400;font-size:30px;line-height:1;font-family:' + serif + ';color:' + INK + '">Max</p>' +
+    '</td></tr></table>' +
+    '<p style="margin:18px 0 0;font-size:12px;font-family:' + sans + ';color:#9a93a0">You\'re getting this because you signed the pact at <a href="' + site + '" style="color:#9a93a0">pretextwriting.com</a>.</p>' +
+    '</td></tr></table></body></html>';
+  const strip = function (t) { return t.replace(/<[^>]+>/g, ''); };
+  const text = ['Hi ' + first + ',', p1, p2, 'Check in for today: ' + link, p3, pod ? p4 : '', p5 + '\n' + slack, p6, 'All my best,\nMax'].filter(String).map(strip).join('\n\n');
+  return { subject: 'A Gentle Reminder about Pretext', html: html, text: text };
+}
+
 // ------------------------------------------------------------------ STATS
 
 /** Rebuild now, one at a time. If one is already running, that run goes round again, so the latest save is always included.
