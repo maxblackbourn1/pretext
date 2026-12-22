@@ -64,6 +64,12 @@
   }
   function fail() { $('loading').hidden = true; $('error').hidden = false; }
 
+  /* Ask the server to update the public site now. Nobody waits for it; the 15-minute update is the backup. */
+  function refreshSite() {
+    if (TEST) return;
+    try { fetch(API, { method: 'POST', keepalive: true, body: new URLSearchParams({ action: 'refresh', id: token }) }).catch(function () {}); } catch (e) {}
+  }
+
   function save(date, payload, before) {
     if (TEST) return Promise.resolve({ ok: true });   // test mode: nothing leaves the page
     var body = new URLSearchParams(Object.assign({ action: 'save', id: token, date: date }, payload));
@@ -71,6 +77,7 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok) throw new Error(res && res.error || 'save');
+        refreshSite();
         return res;
       })
       .catch(function (e) {
@@ -115,11 +122,11 @@
         var pub = b.getAttribute('data-v') === 'yes';
         if (busy || pub === !!D.isPublic) return;
         busy = true; var before = !!D.isPublic; D.isPublic = pub; show(pub);
-        var done = function () { busy = false; toast(pub ? 'You\u2019re public. The homepage updates within 15 minutes.' : 'You\u2019re private. The homepage updates within 15 minutes.'); };
+        var done = function () { busy = false; toast(pub ? 'You\u2019re public. The homepage updates in a minute or so.' : 'You\u2019re private. The homepage updates in a minute or so.'); };
         if (TEST) return done();
         fetch(API, { method: 'POST', body: new URLSearchParams({ action: 'listing', id: token, public: pub ? 'yes' : 'no' }) })
           .then(function (r) { return r.json(); })
-          .then(function (res) { if (!res || !res.ok) throw new Error('listing'); done(); })
+          .then(function (res) { if (!res || !res.ok) throw new Error('listing'); refreshSite(); done(); })
           .catch(function () { busy = false; D.isPublic = before; show(before); toast('That didn\u2019t save. Check your connection and try again.'); });
       };
     });

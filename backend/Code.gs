@@ -130,6 +130,7 @@ function doPost(e) {
   if (p.website) return json_({ ok: true });                 // honeypot: bots fill the hidden field
   if (p.action === 'save') return json_(saveDay_(p));
   if (p.action === 'listing') return json_(setListing_(p));
+  if (p.action === 'refresh') return json_(emailForToken_(String(p.id || '').trim()) ? refresh_() : { ok: false, error: 'link' });
   const d = {
     name: clean_(p.name, 80),
     email: clean_(p.email, 120).toLowerCase(),
@@ -161,7 +162,7 @@ function doPost(e) {
   }
 
   try { welcome_(d); } catch (e2) { console.warn('Welcome email failed', e2); }
-  try { rebuild(); } catch (e3) { console.warn('Rebuild failed', e3); }
+  try { refresh_(); } catch (e3) { console.warn('Rebuild failed', e3); }
   return json_({ ok: true });
 }
 
@@ -1023,6 +1024,24 @@ function checkinLinkEmail_(d, link, count) {
 
 // ------------------------------------------------------------------ STATS
 
+/** Rebuild now, one at a time. If one is already running, that run goes round again, so the latest save is always included.
+ *  Uses the cache rather than the script lock, so people saving are never kept waiting. The 15-minute rebuild is the backup. */
+function refresh_() {
+  const cache = CacheService.getScriptCache();
+  cache.put('rebuild_want', Utilities.getUuid(), 600);
+  if (cache.get('rebuild_busy')) return { ok: true, queued: true };
+  cache.put('rebuild_busy', '1', 90);
+  try {
+    for (let i = 0; i < 4; i++) {
+      const want = cache.get('rebuild_want');
+      rebuild();
+      if (cache.get('rebuild_want') === want) break;
+      cache.put('rebuild_busy', '1', 90);
+    }
+  } finally { cache.remove('rebuild_busy'); }
+  return { ok: true };
+}
+
 function rebuild() {
   const p = PropertiesService.getScriptProperties().getProperties();
   if (!p.ADMIN_SS_ID) throw new Error('Run setup() first.');
@@ -1291,13 +1310,14 @@ function readSheet_(sheet) {
 
 function writeTable_(ss, name, header, rows) {
   const sh = ensureSheet_(ss, name, header);
-  sh.clearContents();
   const all = [header].concat(rows).map(function (r) {
     return r.map(function (c) { return c === null || c === undefined ? '' : String(c); });
   });
   const rng = sh.getRange(1, 1, all.length, header.length);
   rng.setNumberFormat('@');
-  rng.setValues(all);
+  rng.setValues(all);   // write over the old rows, then clear any left below, so readers never see an empty sheet
+  const extra = sh.getLastRow() - all.length;
+  if (extra > 0) sh.getRange(all.length + 1, 1, extra, sh.getLastColumn()).clearContent();
   sh.setFrozenRows(1);
 }
 
