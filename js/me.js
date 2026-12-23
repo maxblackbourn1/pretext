@@ -101,6 +101,7 @@
     var first = String(D.name || '').trim().split(/\s+/)[0] || 'there';
     $('hello').textContent = 'Hi ' + first + '.';
     try { localStorage.setItem('pretext_id', token); } catch (e) {}
+    if (Date.now() < Date.UTC(2026, 11, 28, 12)) { $('matchGo').href = 'match?id=' + encodeURIComponent(token); $('matchCard').hidden = false; }
     $('prev').onclick = function () { weekAnchor = addDays(weekAnchor, -7); render(); };
     $('next').onclick = function () { weekAnchor = addDays(weekAnchor, 7); render(); };
     render();

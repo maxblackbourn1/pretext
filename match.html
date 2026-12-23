@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Partners and groups | Pretext</title>
+<link rel="icon" href="img/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="icon" href="img/favicon-64.png?v=2" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/site.css?v=10">
+<link rel="stylesheet" href="css/me.css?v=11">
+<link rel="stylesheet" href="css/polish.css?v=1">
+<link rel="stylesheet" href="css/human.css?v=3">
+<style>
+:root{color-scheme:light;--hair:#e4dfe6;--mute:#6f6876}
+*{box-sizing:border-box}
+body{background:#f7f5f4;font-size:16px;line-height:1.6;overflow-x:clip}
+#art{position:fixed;inset:0;z-index:0}
+main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:22px 20px 110px}
+.n{max-width:680px;margin-left:auto;margin-right:auto}
+.note{font-size:14px;color:var(--mute);margin-bottom:0}
+h1{font-weight:800;font-size:clamp(38px,6vw,56px);line-height:1.02;letter-spacing:-.04em;margin-top:34px;margin-bottom:16px;text-wrap:balance}
+h2{font-weight:700;font-size:22px;line-height:1.25;letter-spacing:-.02em;margin:0 0 6px}
+.lead{font-size:18px;color:var(--ink2);margin-top:0;margin-bottom:28px}
+.p{background:#fff;border:1px solid var(--hair);border-radius:10px;padding:26px;margin-top:0;margin-bottom:16px}
+.p p{color:var(--ink2);margin:0 0 12px}.p p:last-child{margin-bottom:0}
+.p .help{color:var(--mute);font-size:15px;margin:0 0 16px}
+.exp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 16px}.exp .p{margin:0}
+.exp h2{font-size:26px;letter-spacing:-.03em}
+.exp .rec{background:#faf6fb;border-radius:8px;padding:12px 14px;margin:12px 0 14px;color:var(--ink)}
+.exp ul{margin:16px 0;padding:0;list-style:none;display:grid;gap:13px}
+.exp li{padding-left:22px;position:relative;color:var(--ink2)}
+.exp li::before{content:'';position:absolute;left:0;top:9px;width:8px;height:8px;border-radius:50%;background:var(--plum)}
+.exp ul:last-child{margin-bottom:0}
+.o{display:grid;gap:8px}.o.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.o button{display:block;width:100%;text-align:left;border:1px solid var(--hair);background:#fff;border-radius:8px;padding:13px 16px;color:var(--ink);line-height:1.45;font:400 15.5px/1.45 var(--sans);min-height:48px;cursor:pointer}
+.o button b{font-weight:700}.o button span{color:var(--ink2)}
+.o button:hover{border-color:#a99fb0}
+.o button.on{border-color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--plum);background:#faf6fb}
+.o button.off{color:#9b94a1;cursor:default}
+.agree{display:flex;gap:12px;align-items:flex-start;padding:18px 0 0;margin-top:18px;border-top:1px solid var(--hair);font-weight:600;cursor:pointer}
+.agree+.agree{border:0;margin:0;padding-top:14px}
+.agree input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--plum)}
+input[type=text],select,textarea{width:100%;font:16px/1.4 var(--sans);color:var(--ink);background:#fff;border:1px solid #cfc7d3;border-radius:8px;padding:13px 14px;min-height:48px}
+textarea{min-height:92px;resize:vertical;display:block}
+:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+.sub{display:block;font-weight:600;margin:20px 0 8px}
+.p a{color:var(--plum);text-decoration:underline;text-underline-offset:3px}
+.cb{position:relative}
+#cl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid #cfc7d3;border-radius:8px;max-height:272px;overflow-y:auto;margin:0;padding:4px;list-style:none;box-shadow:0 14px 34px rgba(30,16,40,.14)}
+#cl li{padding:10px 12px;border-radius:6px;cursor:pointer}#cl li.at,#cl li:hover{background:#f4edf6}#cl .no{color:var(--mute);cursor:default;background:none}
+.small{font-size:14px;color:var(--mute);margin-top:4px;margin-bottom:20px}
+.go{border:0;background:var(--ink);color:#fff;font:700 17px var(--sans);padding:16px 34px;border-radius:8px;cursor:pointer}
+.sec{border:1px solid var(--ink);background:#fff;border-radius:8px;padding:12px 20px;font:600 15px var(--sans);min-height:46px;cursor:pointer;color:var(--ink)}
+.err{color:#b3123f;font-weight:600;margin:0 0 14px}
+.p.bad{border-color:#b3123f;box-shadow:inset 0 0 0 1px #b3123f}.p .er{color:#b3123f;font-weight:600;margin:14px 0 0}
+@media(max-width:820px){.exp{grid-template-columns:minmax(0,1fr);max-width:680px;margin-left:auto;margin-right:auto}}
+@media(max-width:560px){.o.two{grid-template-columns:minmax(0,1fr)}.p{padding:22px 18px}main{padding-inline:14px}}
+@media(max-width:1280px){#art{opacity:.28}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="rb-host" id="art" aria-hidden="true"><canvas class="rb-base"></canvas></div>
+<nav class="nav"><div class="wrap"><a class="logo" href="./" aria-label="Pretext home"><span class="word">pretext</span><span class="lr" aria-hidden="true"></span></a><a class="me-top" id="mine" href="./">See everyone</a></div></nav>
+<main>
+<p class="lead n" id="load" role="status">Opening your form...</p>
+<div id="bad" class="n" hidden><h1>Hmm, that link didn’t work.</h1><p class="lead">Use the link from your Pretext email. If it still doesn’t work, reply to that email and Max will sort it out.</p></div>
+<div id="shut" class="n" hidden><h1>The form has closed.</h1><p class="lead">If you still want a partner or a group, <a href="mailto:maxblackbourn@college.harvard.edu" style="text-decoration:underline">message me</a>.</p></div>
+<div id="f" hidden>
+<h1 class="n">Want a partner and/or a group?</h1>
+<p class="lead n">This should take about two minutes. I need your answers by midnight on Sunday 27 December (Anywhere on Earth time). Matching will happen Monday 28 December.</p>
+<section class="p n"><h2>Who can be matched?</h2><p>Those who have checked in on at least five of the first seven days (from the 21st to 27th December). Rest days count. If you opted out of matching when you signed up but are now interested, no problem, fill this in!</p><p>If you had any circumstances preventing you from checking in at least five times in the first week and you are keen to be matched, <a href="mailto:maxblackbourn@college.harvard.edu">message me</a> as soon as you can.</p><p>Please note that the pods of four have been changed to a partner and a slightly larger group. You get one person to keep you on track, and a bigger group stays active even if a few people go quiet.</p></section>
+<div class="exp">
+<section class="p"><h2>If you have a partner</h2><p class="rec"><b>Highly recommended for achieving your writing goals.</b> Outside of short daily messages, it takes about 20 minutes a week to read a piece and comment on it.</p><p>Your partner will likely have similar broad AI safety focuses to you and a similar level of experience.</p><ul>
+<li>Send them a paragraph within a day of being matched. Say who you are, what you’re writing about and how many pieces you want to publish each week.</li>
+<li>Message each other every day. The message can be one line and telling your partner you are taking a rest day counts (you can also let them know in advance)!</li>
+<li>Read at least one of their pieces properly every week and leave a thoughtful comment. If you’re unsure what a thoughtful comment looks like, consider using the following (my recommendation): 1) mention where you agreed; 2) mention where you got lost or disagreed and <b>why</b>; 3) ask at least 1 follow-up question.</li>
+<li>Know their weekly goals and support them getting there (ask them how they are getting on multiple times over a week).</li>
+<li>If you haven’t heard from them in two days, message to see how they’re doing. If it’s been another two days and still nothing, tell me and I’ll move you to a new partner.</li>
+<li>You might end up in a three. Threes account for things like having an odd number or some participants’ partners no longer replying.</li></ul></section>
+<section class="p"><h2>If you’re in a group</h2><p class="rec"><b>Also recommended, for further community and support.</b> It takes about 20 to 30 minutes a week to read three pieces, pick a favourite and write a short reflection.</p><p>Your group will be about 15 people, likely with very different AI safety focuses from yours and different levels of experience.</p><ul>
+<li>Introduce yourself in your group’s Slack channel.</li>
+<li>Post everything you publish in there. Put it in #published as well so the rest of Pretext can find it.</li>
+<li>Read at least three of your group’s posts a week. You don’t need to comment, but leave a heart or consider a quick reply so they know someone read it.</li>
+<li>On Sunday, pick your favourite and write one sentence on why. You can’t pick your own or your partner’s. The writer will see what you said.</li>
+<li>Post a short reflection in your group’s channel every Sunday. A short paragraph is perfect. Recommended format: 1) how your week of AI safety reading and writing went; 2) something you learned or changed your mind about; 3) any ideas or thoughts about what you’ll write the next week.</li></ul><p>Whichever piece gets picked the most in each group will go at the top of the Pretext homepage for the week. I’ll also post a basic question in your channel every Wednesday which you can answer or choose to ignore.</p></section>
+</div>
+<section class="p n" id="q-want"><h2>What would you like?</h2><p class="help">Pick one.</p><div class="o two" id="want"></div>
+<label class="agree" id="wP" hidden><input type="checkbox" id="okP"><span>I’ll do everything listed for partners, and I’m fine with being in a three if it comes to that.</span></label>
+<label class="agree" id="wG" hidden><input type="checkbox" id="okG"><span>I’ll do everything listed for groups.</span></label></section>
+<div id="rest" hidden>
+<section class="p n" id="q-topics"><h2>What are you mostly writing about?</h2><p class="help">Pick one or two.</p><div class="o two" id="topics"></div>
+<div id="ideaW" hidden><label class="sub" for="idea">What are you curious about, or what might you write about? Even a rough idea helps me match you.</label><textarea id="idea"></textarea></div></section>
+<section class="p n" id="q-exp"><h2>How much AI safety have you done?</h2><p class="help">Whichever is closest. I’ll use this to find you a partner at a similar stage and to mix up the groups.</p><div class="o" id="exp"></div></section>
+<section class="p n" id="q-country"><h2><label for="country">Where will you be from 28 December to 17 January?</label></h2><p class="help">Pick the country you’ll be in for most of it.</p>
+<div class="cb"><input type="text" id="country" role="combobox" aria-expanded="false" aria-controls="cl" aria-autocomplete="list" autocomplete="off" placeholder="Search countries"><ul id="cl" role="listbox" hidden></ul></div>
+<div id="tzW" hidden><label class="sub" for="tz">Which time zone?</label><select id="tz"></select></div></section>
+<section class="p n" id="q-slack"><h2><label for="slack">What’s your name on Slack?</label></h2><p class="help">You need to be on our Slack for this, since that’s where partners and groups talk. If you haven’t joined yet, you can <a href="https://join.slack.com/t/pretext-workspace/shared_invite/zt-4lgevf7p0-KpVurfXOGiPwXqtvrGmSUg" target="_blank" rel="noopener">do it here</a>.</p><input type="text" id="slack" autocomplete="name"></section>
+<section class="p n" id="q-friend"><h2><label for="friend">Is there anyone you want as your partner?</label></h2><p class="help">You can skip this. If you do have someone, write their full name and make sure they put yours too.</p><input type="text" id="friend" autocomplete="off"></section>
+<section class="p n"><h2><label for="more">Anything else I should know?</label></h2><p class="help">You can skip this one too. Only I’ll see it.</p><textarea id="more"></textarea></section>
+<p class="small n"><span id="sP">Your partner will see your name, email, weekly goal, anything you’ve published and what you write in your daily check-ins from 28 December. </span><span id="sG">Your group will see your name and what you’ve published. </span>That’s true even if you’re private on the homepage.</p>
+</div>
+<div class="n" id="end" hidden><button class="go" id="send" type="button">Send</button><p class="err" id="fail" role="alert" hidden style="margin:14px 0 0"></p></div>
+</div>
+<div id="d" class="n" hidden tabindex="-1" style="outline:0"></div>
+</main>
+<script src="js/config.js?v=14"></script>
+<script src="js/ribbons.js?v=11"></script>
+<script src="js/brand.js?v=10"></script>
+<script>
+{
+const API=(window.PRETEXT||{}).APPS_SCRIPT_URL,$=i=>document.getElementById(i),NI='No idea yet';
+const WANT=[['partner','<b>A partner</b>'],['group','<b>A group</b>'],['both','<b>Both</b>'],['neither','<b>Neither.</b> <span>I’m happy on my own.</span>']];
+const TOPICS=['Technical alignment and interpretability','Evals, control and security','Governance, policy and law','Timelines, forecasting and strategy','Philosophy and ethics','Society, jobs and the economy','Comms and getting more people into AI safety',NI].map(t=>[t,t]);
+const EXP=[['new','<b>Pretty new.</b> <span>I’ve read or watched some stuff but haven’t done a course.</span>'],['basics','<b>Know the basics.</b> <span>I’ve done an intro course or fellowship, or read about that much by myself.</span>'],['involved','<b>Fairly involved.</b> <span>I’ve done a research project or program, or I write about this a lot.</span>'],['job','<b>It’s my job,</b> <span>or my main research.</span>']];
+const ISO='AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR VG BN BG BF BI KH CM CA CV BQ KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF KP MK MP NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV VI UG UA AE GB US UY UZ VU VA VE VN WF YE ZM ZW'.split(' ');
+const AKA={GB:'uk england scotland wales northern ireland britain great',US:'usa america',AE:'uae emirates',CZ:'czechia czech republic',NL:'holland',CI:'ivory coast',TR:'turkey turkiye',KR:'south korea',KP:'north korea',MM:'burma',CD:'drc congo',CV:'cabo verde',SZ:'swaziland',MK:'macedonia',VA:'vatican'};
+const Z={US:[['America/New_York','Eastern (New York)'],['America/Chicago','Central (Chicago)'],['America/Denver','Mountain (Denver)'],['America/Phoenix','Arizona'],['America/Los_Angeles','Pacific (Los Angeles)'],['America/Anchorage','Alaska'],['Pacific/Honolulu','Hawaii']],
+CA:[['America/St_Johns','Newfoundland'],['America/Halifax','Atlantic (Halifax)'],['America/Toronto','Eastern (Toronto)'],['America/Winnipeg','Central (Winnipeg)'],['America/Regina','Saskatchewan'],['America/Edmonton','Mountain (Calgary)'],['America/Vancouver','Pacific (Vancouver)']],
+AU:[['Australia/Sydney','Sydney, Melbourne, Canberra, Hobart'],['Australia/Brisbane','Brisbane'],['Australia/Adelaide','Adelaide'],['Australia/Darwin','Darwin'],['Australia/Perth','Perth']],
+BR:[['America/Sao_Paulo','Brasília, São Paulo, Rio'],['America/Manaus','Manaus'],['America/Rio_Branco','Acre'],['America/Noronha','Fernando de Noronha']],
+MX:[['America/Mexico_City','Mexico City'],['America/Cancun','Cancún'],['America/Hermosillo','Sonora'],['America/Tijuana','Tijuana']],
+RU:[['Europe/Kaliningrad','Kaliningrad'],['Europe/Moscow','Moscow'],['Europe/Samara','Samara'],['Asia/Yekaterinburg','Yekaterinburg'],['Asia/Omsk','Omsk'],['Asia/Novosibirsk','Novosibirsk, Krasnoyarsk'],['Asia/Irkutsk','Irkutsk'],['Asia/Yakutsk','Yakutsk'],['Asia/Vladivostok','Vladivostok'],['Asia/Magadan','Magadan'],['Asia/Kamchatka','Kamchatka']],
+ID:[['Asia/Jakarta','Jakarta'],['Asia/Makassar','Bali, Makassar'],['Asia/Jayapura','Papua']],
+CD:[['Africa/Kinshasa','Kinshasa'],['Africa/Lubumbashi','Lubumbashi']],ES:[['Europe/Madrid','Mainland'],['Atlantic/Canary','Canary Islands']],PT:[['Europe/Lisbon','Mainland and Madeira'],['Atlantic/Azores','Azores']],
+CL:[['America/Santiago','Mainland'],['Pacific/Easter','Easter Island']],EC:[['America/Guayaquil','Mainland'],['Pacific/Galapagos','Galápagos']],NZ:[['Pacific/Auckland','Mainland'],['Pacific/Chatham','Chatham Islands']],MN:[['Asia/Ulaanbaatar','Ulaanbaatar'],['Asia/Hovd','Hovd']]};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let NAME='there',token=(new URLSearchParams(location.search).get('id')||'').trim(),busy=false;
+try{if(!token)token=localStorage.getItem('pretext_id')||''}catch(e){}
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const dn=new Intl.DisplayNames(['en'],{type:'region'});
+const CO=ISO.map(c=>({c,n:dn.of(c)})).sort((a,b)=>a.n.localeCompare(b.n)).map(x=>({...x,s:plain(x.n)+' '+(AKA[x.c]||'')}));
+const rk=(x,q)=>(AKA[x.c]||'').split(' ')[0]===q?0:x.s.startsWith(q)?1:2;
+let S={topics:[]},at=0,hits=[];
+const P=()=>S.want==='partner'||S.want==='both',G=()=>S.want==='group'||S.want==='both',yes=()=>P()||G();
+const sel=(k,i)=>k==='topics'?S.topics.includes(i):S[k]===i;
+const build=(k,l)=>$(k).innerHTML=l.map(([i,t])=>`<button type="button" data-k="${k}" data-v="${i}">${t}</button>`).join('');
+build('want',WANT);build('topics',TOPICS);build('exp',EXP);
+const FIELDS=['idea','slack','friend','more'];
+function sync(){
+ document.querySelectorAll('.o button').forEach(b=>{const {k,v}=b.dataset,on=sel(k,v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  const full=k==='topics'&&!on&&S.topics.length>=2&&v!==NI;b.classList.toggle('off',full);b.setAttribute('aria-disabled',full)});
+ $('wP').hidden=!P();$('wG').hidden=!G();$('rest').hidden=!yes();$('end').hidden=!S.want;$('q-friend').hidden=!P();$('sP').hidden=!P();$('sG').hidden=!G();
+ $('ideaW').hidden=!S.topics.includes(NI);$('okP').checked=!!S.okP;$('okG').checked=!!S.okG;
+ const z=Z[S.country];$('tzW').hidden=!z;
+ if(z&&$('tz').dataset.c!==S.country){$('tz').dataset.c=S.country;$('tz').innerHTML='<option value="">Choose one</option>'+z.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}
+ if(z)$('tz').value=S.tz||'';
+}
+const clear=q=>{const e=$('q-'+q);if(e){e.classList.remove('bad');e.querySelector('.er')?.remove()}};
+document.addEventListener('click',e=>{const b=e.target.closest('.o button');if(!b)return;const {k,v}=b.dataset;
+ if(k==='topics'){if(S.topics.includes(v))S.topics=S.topics.filter(t=>t!==v);else if(v===NI)S.topics=[NI];else{const t=S.topics.filter(x=>x!==NI);if(t.length>=2)return;S.topics=[...t,v]}}
+ else S[k]=v;
+ clear(k);if(k==='want')['topics','exp','country','slack'].forEach(clear);sync()});
+for(const i of['okP','okG'])$(i).addEventListener('change',e=>{S[i]=e.target.checked;clear('want')});
+for(const i of FIELDS)$(i).addEventListener('input',e=>{S[i]=e.target.value;clear(i)});
+$('tz').addEventListener('change',e=>{S.tz=e.target.value;clear('country')});
+// country search
+const ci=$('country'),cl=$('cl');
+const show=()=>{const q=plain(ci.value.trim());
+ hits=!q||S.country&&ci.value===dn.of(S.country)?CO:CO.filter(x=>x.s.split(/[\s(]+/).some(w=>w.startsWith(q))||x.s.includes(q)).sort((a,b)=>rk(a,q)-rk(b,q));
+ at=Math.min(at,Math.max(0,hits.length-1));
+ cl.innerHTML=hits.length?hits.map((x,i)=>`<li role="option" id="c${i}" data-i="${i}" class="${i===at?'at':''}" aria-selected="${x.c===S.country}">${x.n}</li>`).join(''):'<li class="no">No country found</li>';
+ cl.hidden=false;ci.setAttribute('aria-expanded','true');ci.setAttribute('aria-activedescendant',hits.length?'c'+at:'')};
+const hide=()=>{cl.hidden=true;ci.setAttribute('aria-expanded','false');ci.removeAttribute('aria-activedescendant')};
+const pick=x=>{if(S.country!==x.c)S.tz='';S.country=x.c;ci.value=x.n;hide();clear('country');sync()};
+ci.addEventListener('focus',()=>{at=0;ci.select();show();cl.scrollTop=0});
+ci.addEventListener('click',()=>{if(cl.hidden)show()});
+ci.addEventListener('input',()=>{at=0;S.country='';S.tz='';show();sync()});
+ci.addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(cl.hidden)return show();at=Math.max(0,Math.min(hits.length-1,at+(e.key==='ArrowDown'?1:-1)));show();const n=$('c'+at);if(n)n.scrollIntoView({block:'nearest'})}
+ else if(e.key==='Enter'&&!cl.hidden){e.preventDefault();if(hits[at])pick(hits[at])}
+ else if(e.key==='Escape')hide()});
+cl.addEventListener('mousedown',e=>e.preventDefault());
+cl.addEventListener('click',e=>{const l=e.target.closest('[data-i]');if(l)pick(hits[+l.dataset.i])});
+ci.addEventListener('blur',()=>{hide();if(!S.country){const q=plain(ci.value.trim()),m=CO.find(x=>plain(x.n)===q);if(m)pick(m)}});
+// send
+const check=()=>{const e=[];
+ if(P()&&!S.okP)e.push(['want','You need to tick the box about having a partner.']);
+ if(G()&&!S.okG)e.push(['want','You need to tick the box about being in a group.']);
+ if(yes()){if(!S.topics.length)e.push(['topics','Pick at least one thing you’re writing about.']);
+ if(!S.exp)e.push(['exp','Tell me roughly how much AI safety you’ve done.']);
+ if(!S.country)e.push(['country','Pick the country you’ll be in.']);else if(Z[S.country]&&!S.tz)e.push(['country','Pick your time zone.']);
+ if(!(S.slack||'').trim())e.push(['slack','I need your Slack name so people can find you.'])}
+ return e};
+function finish(){
+ $('d').innerHTML=S.want==='neither'?`<h1>Thanks, ${esc(NAME)}!</h1><p class="lead">No problem, you’ll carry on by yourself. If you change your mind, you can come back and edit this until midnight on Sunday 27 December, Anywhere on Earth time.</p><button class="sec" id="edit" type="button">Change my answers</button>`
+ :`<h1>Thanks, ${esc(NAME)}!</h1><p class="lead">I’ll email you on Monday 28 December, in the evening London (GMT) time. Keep checking in until then to make sure you hit at least five in this first week to be matched!</p><p style="color:var(--ink2);margin:0 0 20px">You can change your answers until midnight on Sunday, Anywhere on Earth time.</p><button class="sec" id="edit" type="button">Change my answers</button>`;
+ $('f').hidden=true;$('d').hidden=false;$('edit').onclick=()=>{$('d').hidden=true;$('f').hidden=false;$('q-want').scrollIntoView({block:'start'})}}
+$('send').addEventListener('click',()=>{['want','topics','exp','country','slack'].forEach(clear);const er=check();
+ er.forEach(([q,m])=>{const s=$('q-'+q);s.classList.add('bad');s.insertAdjacentHTML('beforeend',`<p class="er" role="alert">${m}</p>`)});
+ if(er.length){$('q-'+er[0][0]).scrollIntoView({block:'center'});return}
+ post()});
+async function post(){
+ if(busy)return;busy=true;const b=$('send');b.disabled=true;b.textContent='Sending...';$('fail').hidden=true;
+ const y=yes(),body=new URLSearchParams({action:'match',id:token,want:S.want,topics:y?S.topics.join(' | '):'',idea:y&&S.topics.includes(NI)?S.idea||'':'',exp:y?S.exp:'',country:y?S.country:'',countryName:y?dn.of(S.country):'',tz:y?S.tz||'':'',slack:y?S.slack:'',friend:P()?S.friend||'':'',more:y?S.more||'':'',okP:P()&&S.okP?'yes':'',okG:G()&&S.okG?'yes':''});
+ try{const q=await(await fetch(API,{method:'POST',body})).json();
+  if(q&&q.error==='closed'){$('f').hidden=true;$('shut').hidden=false;scrollTo(0,0);return}
+  if(!q||!q.ok)throw 0;
+  finish();scrollTo(0,0);$('d').focus({preventScroll:true})}
+ catch(e){$('fail').textContent='That didn’t send. Check your connection and try again. Your answers are still here.';$('fail').hidden=false}
+ finally{busy=false;b.disabled=false;b.textContent='Send'}
+}
+async function boot(){
+ let q=null;const no=()=>{$('load').hidden=true;$('bad').hidden=false};
+ if(!token||!API)return no();
+ for(let i=0;i<2&&!q;i++)try{q=await(await fetch(API+'?match='+encodeURIComponent(token))).json()}catch(e){}
+ if(!q||!q.ok)return no();
+ NAME=String(q.name||'').trim().split(/\s+/)[0]||'there';
+ try{localStorage.setItem('pretext_id',token)}catch(e){}
+ $('mine').href='me?id='+encodeURIComponent(token);$('mine').textContent='Your Pretext';
+ $('load').hidden=true;
+ if(q.closed){$('shut').hidden=false;return}
+ if(q.answers){S={...S,...q.answers};for(const i of FIELDS)$(i).value=S[i]||'';if(S.country)ci.value=dn.of(S.country)}
+ $('f').hidden=false;sync();if(q.answers)finish();
+}
+boot();
+try{const R=window.PretextRibbons||window.Ribbons||window.R;
+ const sc=new R.Scene(document.getElementById('art'),{make:(W,H)=>{const l={n:260,alpha:.22,w:.75,colors:R.SILK,join:1,pts:[[-W*.06,H*.05],[W*.17,H*.12],[W*-.05,H*.3],[W*.07,H*.46],[0,0],[W*.17,H*.82],[-W*.06,H*.95]],tx:[20,120,-120,90,0,-90,20],ty:[0,-40,50,-30,0,30,0]};
+ const r={...l,pts:l.pts.map(p=>[W-p[0],H-p[1]]),tx:l.tx.map(q=>-q),ty:l.ty.map(q=>-q)};return[R.bezierRibbon(l),R.bezierRibbon(r)]}});sc.drawIn(1800,0)}catch(e){console.log('ribbon',e.message)}
+}
+</script>
+</body>
+</html>
