@@ -116,6 +116,7 @@ function resetSetup() {
 function doGet(e) {
   const q = (e && e.parameter) || {};
   if (q.me !== undefined) return json_(personPayload_(String(q.me || '').trim()));
+  if (q.match !== undefined) return json_(matchPayload_(String(q.match || '').trim()));
   if (q.checkin !== undefined) {
     const token = String(q.checkin || '').trim();
     const email = token ? emailForToken_(token) : '';
@@ -130,6 +131,7 @@ function doPost(e) {
   if (p.website) return json_({ ok: true });                 // honeypot: bots fill the hidden field
   if (p.action === 'save') return json_(saveDay_(p));
   if (p.action === 'listing') return json_(setListing_(p));
+  if (p.action === 'match') return json_(saveMatch_(p));
   if (p.action === 'refresh') return json_(emailForToken_(String(p.id || '').trim()) ? refresh_() : { ok: false, error: 'link' });
   const d = {
     name: clean_(p.name, 80),
@@ -1137,13 +1139,158 @@ function dayTwoEmail_(d, link, dayOne) {
   return { subject: 'A Gentle Reminder about Pretext', html: html, text: text };
 }
 
-// ------------------------------------------------------------------ MATCHING FORM EMAIL
+// ------------------------------------------------------------------ MATCHING FORM (pretextwriting.com/match)
 
-/** Sends the matching form email to ORGANISER_EMAIL only. The button opens the private test form. There is no function here that sends it to anyone else. */
+const MATCH_CLOSES = '2026-12-28T12:00:00Z';   // midnight on Sunday 27 December, Anywhere on Earth
+const MATCH_HEADERS = ['Updated', 'Email', 'Name', 'Wants', 'Topics', 'Ideas', 'Experience', 'Country code', 'Country', 'Time zone',
+  'Slack name', 'Partner request', 'Notes', 'Agreed partner', 'Agreed group'];
+function matchClosed_() { return Date.now() >= new Date(MATCH_CLOSES).getTime(); }
+function matchLink_(token) { return (CONFIG.WEBSITE_URL || 'https://www.pretextwriting.com') + '/match?id=' + token; }
+
+function matchRow_(sh, email) {
+  if (sh.getLastRow() < 2) return null;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, MATCH_HEADERS.length).getValues();
+  for (let i = 0; i < rows.length; i++) if (String(rows[i][1]).trim().toLowerCase() === email) return { row: i + 2, v: rows[i] };
+  return null;
+}
+
+/** What the form needs to open: first name, and any answers this person already gave. */
+function matchPayload_(token) {
+  const email = token ? emailForToken_(token) : '';
+  if (!email) return { ok: false, error: 'link' };
+  const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID'));
+  const me = signupFor_(admin, email);
+  if (!me) return { ok: false, error: 'link' };
+  const sh = admin.getSheetByName('Matching');
+  const hit = sh ? matchRow_(sh, email) : null;
+  const t = function (i) { return String(hit.v[i] === undefined ? '' : hit.v[i]).replace(/^'/, ''); };
+  return { ok: true, name: me.name, closed: matchClosed_(), answers: hit ? {
+    want: t(3), topics: t(4) ? t(4).split(' | ') : [], idea: t(5), exp: t(6), country: t(7), tz: t(9), slack: t(10), friend: t(11), more: t(12),
+    okP: t(13) === 'yes', okG: t(14) === 'yes' } : null };
+}
+
+/** One row per person. Sending again replaces their earlier answers. */
+function saveMatch_(p) {
+  const email = emailForToken_(String(p.id || '').trim());
+  if (!email) return { ok: false, error: 'link' };
+  if (matchClosed_()) return { ok: false, error: 'closed' };
+  const want = String(p.want || '');
+  if (['partner', 'group', 'both', 'neither'].indexOf(want) < 0) return { ok: false, error: 'bad' };
+  const any = want !== 'neither', pa = want === 'partner' || want === 'both', gr = want === 'group' || want === 'both';
+  const a = { topics: clean_(p.topics, 300), idea: clean_(p.idea, 1000), exp: clean_(p.exp, 20), country: clean_(p.country, 2), countryName: clean_(p.countryName, 80),
+    tz: clean_(p.tz, 60), slack: clean_(p.slack, 100), friend: clean_(p.friend, 200), more: clean_(p.more, 2000) };
+  if (any && (!a.topics || ['new', 'basics', 'involved', 'job'].indexOf(a.exp) < 0 || !/^[A-Z]{2}$/.test(a.country) || !a.slack)) return { ok: false, error: 'bad' };
+  if ((pa && p.okP !== 'yes') || (gr && p.okG !== 'yes')) return { ok: false, error: 'bad' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID'));
+    const sh = ensureSheet_(admin, 'Matching', MATCH_HEADERS);
+    const me = signupFor_(admin, email);
+    const row = [new Date(), email, me ? me.name : '', want, a.topics, a.idea, a.exp, a.country, a.countryName, a.tz, a.slack, a.friend, a.more, pa ? 'yes' : '', gr ? 'yes' : '']
+      .map(function (v) { return typeof v === 'string' ? safeCell_(v) : v; });
+    const hit = matchRow_(sh, email);
+    const rng = sh.getRange(hit ? hit.row : sh.getLastRow() + 1, 1, 1, row.length);
+    rng.offset(0, 1, 1, row.length - 1).setNumberFormat('@');
+    rng.setValues([row]);
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+/** Removes the organiser's own test answers. */
+function clearMatchTest() {
+  const sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID')).getSheetByName('Matching');
+  const hit = sh ? matchRow_(sh, CONFIG.ORGANISER_EMAIL.toLowerCase()) : null;
+  if (hit) sh.getRange(hit.row, 1, 1, MATCH_HEADERS.length).clearContent();
+  if (hit && sh.getLastRow() >= hit.row) sh.deleteRow(hit.row);
+  Logger.log(hit ? 'Removed the test answers.' : 'No test answers found.');
+}
+
+/** Everyone who signed up, once each, with the same private code as their Pretext page. */
+function matchList_(admin) {
+  const sh = admin.getSheetByName('Signups');
+  const cols = signupCols_(sh);
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  const skip = (CONFIG.SKIP_EMAILS || []).map(function (e) { return e.toLowerCase(); });
+  const latest = {}, owner = {}, codes = {}, problems = [];
+  rows.forEach(function (r) {
+    const e = String(r[cols.email]).trim().toLowerCase(), t = String(r[cols.token] || '');
+    if (!e) return;
+    latest[e] = r;
+    if (!t) return;
+    if (owner[t] && owner[t] !== e) problems.push('one code, two people');
+    owner[t] = owner[t] || e;
+    codes[e] = codes[e] || {}; codes[e][t] = 1;
+  });
+  const people = [];
+  Object.keys(latest).forEach(function (e) {
+    if (skip.indexOf(e) > -1) return;
+    const r = latest[e], t = String(r[cols.token] || ''), name = String(r[cols.name]).replace(/^'/, '').trim();
+    if (!/^[a-f0-9]{16}$/.test(t) || owner[t] !== e) { problems.push('bad or missing code'); return; }
+    if (Object.keys(codes[e]).length > 1) problems.push('one person, two codes');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { problems.push('bad email address'); return; }
+    if (!name) problems.push('no name');
+    people.push({ email: e, name: name || 'there', token: t });
+  });
+  return { people: people, problems: problems };
+}
+
+/** Sends nothing. Builds every email and reports problems. */
+function matchFormCheck() {
+  const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID'));
+  const l = matchList_(admin), log = admin.getSheetByName('Match form sent');
+  let wrong = 0;
+  l.people.forEach(function (d) {
+    const m = matchFormEmail_(d, matchLink_(d.token)), ids = (m.html + m.text).match(/id=[a-f0-9]+/g) || [];
+    if (ids.length !== 4 || ids.some(function (x) { return x !== 'id=' + d.token; })) wrong++;
+  });
+  Logger.log('Would email ' + l.people.length + ' people. Problems: ' + (l.problems.join('; ') || 'none') + '. Emails with a wrong link: ' + wrong +
+    '. Already sent: ' + (log ? Math.max(0, log.getLastRow() - 1) : 0) + '. Quota left: ' + MailApp.getRemainingDailyQuota());
+}
+
+/** Sends the real email, with the organiser's own link, to ORGANISER_EMAIL only. */
 function sendMatchFormTest() {
-  const mail = matchFormEmail_({ name: 'Max Blackbourn' }, 'https://claude.ai/artifact/XL2Zbn6uxUzUm31MRavBfu');
+  const sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID')).getSheetByName('Signups');
+  const token = tokenForEmail_(sh, signupCols_(sh), CONFIG.ORGANISER_EMAIL.toLowerCase());
+  if (!token) { Logger.log('No sign-up found for ' + CONFIG.ORGANISER_EMAIL + '. Nothing sent.'); return; }
+  const mail = matchFormEmail_({ name: 'Max Blackbourn' }, matchLink_(token));
   MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: mail.subject, body: mail.text, htmlBody: mail.html, name: CONFIG.PROGRAM_NAME });
-  Logger.log('Matching form test sent to ' + CONFIG.ORGANISER_EMAIL + ' only.');
+  Logger.log('Matching form test sent to ' + CONFIG.ORGANISER_EMAIL + ' only, with your own link.');
+}
+
+/** Sends the form to everyone. Records each address in the "Match form sent" tab, so nobody can get it twice. Carries on by itself if it runs out of time. */
+function sendMatchForm() {
+  const props = PropertiesService.getScriptProperties();
+  const running = Number(props.getProperty('SENDING') || 0);
+  if (running && Date.now() - running < 7 * 60 * 1000) { Logger.log('Another send is already running.'); return; }
+  props.setProperty('SENDING', String(Date.now()));
+  try {
+    ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'sendMatchForm') ScriptApp.deleteTrigger(t); });
+    const t0 = Date.now();
+    const admin = SpreadsheetApp.openById(props.getProperty('ADMIN_SS_ID'));
+    const log = ensureSheet_(admin, 'Match form sent', ['Email', 'Sent', 'Code']);
+    const done = {};
+    log.getDataRange().getValues().slice(1).forEach(function (r) { done[String(r[0]).trim().toLowerCase()] = true; });
+    const list = matchList_(admin);
+    let sent = 0, stopped = '';
+    const failed = [];
+    list.people.forEach(function (d) {
+      if (stopped || done[d.email]) return;
+      if (MailApp.getRemainingDailyQuota() < 10) { stopped = 'quota'; return; }
+      if (Date.now() - t0 > 4.5 * 60 * 1000) { stopped = 'time'; return; }
+      const mail = matchFormEmail_(d, matchLink_(d.token));
+      try {
+        MailApp.sendEmail({ to: d.email, subject: mail.subject, body: mail.text, htmlBody: mail.html,
+          name: CONFIG.PROGRAM_NAME, replyTo: CONFIG.ORGANISER_EMAIL || undefined });
+      } catch (e) { failed.push(d.email + ' (' + e.message + ')'); return; }
+      log.appendRow([d.email, new Date(), d.token]);
+      SpreadsheetApp.flush();
+      sent++;
+    });
+    if (stopped === 'time') ScriptApp.newTrigger('sendMatchForm').timeBased().after(60 * 1000).create();
+    Logger.log('Sent ' + sent + '.' + (failed.length ? ' Failed: ' + failed.join(', ') + '.' : '') + (stopped ? ' Stopped: ' + stopped : ' All done.'));
+  } finally { props.deleteProperty('SENDING'); }
 }
 
 function matchFormEmail_(d, link) {
