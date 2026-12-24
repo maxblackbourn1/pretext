@@ -30,7 +30,8 @@
   var yesterday = addDays(today, -1);
   var START, END, weekAnchor, selected, mode = null, editing = false, longPick = 0, popDay = null;
 
-  function day(d) { return (D.days && D.days[d]) || null; }
+  // 'on' only means something on a day that's off for everyone; anywhere else it's a leftover, so treat the day as empty.
+  function day(d) { var x = (D.days && D.days[d]) || null; return x && x.s === 'on' && !isFree(d) ? null : x; }
   function isFree(d) { return (D.freeDays || []).indexOf(d) > -1; }
   function inProgram(d) { return d >= START && d <= END; }
   // The rule on the site: check in by midnight, with twelve hours' grace. So yesterday stays open until noon, then locks.
