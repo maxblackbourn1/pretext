@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/me.css?v=11">
 <link rel="stylesheet" href="css/polish.css?v=1">
 <link rel="stylesheet" href="css/human.css?v=3">
+<style>.bl-row{display:flex;gap:10px;margin-top:4px}.bl-row input{flex:1;min-width:0;font:16px/1.4 var(--sans);color:var(--ink);background:#fff;border:1px solid #cfc7d3;border-radius:8px;padding:11px 13px}.bl-row .btn{flex:none}</style>
 </head>
 <body>
 <div class="page">
@@ -63,6 +64,11 @@
             <div class="sc-act"><a class="btn" id="matchGo" href="match">Open the form</a></div>
           </div>
           <div class="panel goals" id="goals"></div>
+          <form class="panel listing" id="blogBox" novalidate hidden>
+            <h2>Your blog link</h2>
+            <p class="ls-help">Add your Substack or blog and your name on the homepage will link to it.</p>
+            <div class="bl-row"><input type="url" id="blog" aria-label="Your blog link" placeholder="yourname.substack.com" maxlength="300" autocomplete="url"><button class="btn" id="blogSave" type="submit">Save</button></div>
+          </form>
           <div class="past" id="pastWrap" hidden>
             <h2>Your weeks</h2>
             <div id="past"></div>
@@ -93,6 +99,6 @@
 <script src="js/config.js?v=14"></script>
 <script src="js/ribbons.js?v=11"></script>
 <script src="js/brand.js?v=10"></script>
-<script src="js/me.js?v=15"></script>
+<script src="js/me.js?v=16"></script>
 </body>
 </html>

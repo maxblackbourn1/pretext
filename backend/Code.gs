@@ -131,6 +131,7 @@ function doPost(e) {
   if (p.website) return json_({ ok: true });                 // honeypot: bots fill the hidden field
   if (p.action === 'save') return json_(saveDay_(p));
   if (p.action === 'listing') return json_(setListing_(p));
+  if (p.action === 'blog') return json_(setBlog_(p));
   if (p.action === 'match') return json_(saveMatch_(p));
   if (p.action === 'refresh') return json_(emailForToken_(String(p.id || '').trim()) ? refresh_() : { ok: false, error: 'link' });
   const d = {
@@ -552,12 +553,13 @@ function signupFor_(admin, email) {
   const cols = signupCols_(sh);
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
   const header = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
-  const tzCol = header.indexOf('Timezone');
+  const tzCol = header.indexOf('Timezone'), blogCol = header.indexOf('Blog URL');
   for (let i = rows.length - 1; i >= 0; i--) {
     const r = rows[i];
     if (String(r[cols.email]).trim().toLowerCase() === email) {
       return { name: String(r[cols.name]).replace(/^'/, '').trim(), floor: toNum_(r[cols.floor]), target: toNum_(r[cols.target]),
-        stretch: toNum_(r[cols.stretch]), tz: tzCol > -1 ? String(r[tzCol]) : '', isPublic: cols.pub > -1 && /^yes/i.test(String(r[cols.pub])) };
+        stretch: toNum_(r[cols.stretch]), tz: tzCol > -1 ? String(r[tzCol]) : '', isPublic: cols.pub > -1 && /^yes/i.test(String(r[cols.pub])),
+        blog: blogCol > -1 ? String(r[blogCol]).replace(/^'/, '').trim() : '' };
     }
   }
   return null;
@@ -614,13 +616,37 @@ function personPayload_(token) {
   return {
     ok: true, name: me.name, floor: me.floor, target: me.target, stretch: me.stretch,
     start: CONFIG.START_DATE, weeks: CONFIG.WEEKS, freeDays: CONFIG.FREE_DAYS || [],
-    isPublic: me.isPublic,
+    isPublic: me.isPublic, blog: me.blog,
     days: personDays_(admin, email, me.tz),
   };
 }
 
 /** Switch someone's homepage listing between public and private, from their calendar page.
  *  Changes the latest sign-up row for their email; the homepage picks it up at the next rebuild (every 15 minutes). */
+/** Adds, changes or removes (blank) the blog link someone's name points to on the homepage. */
+function setBlog_(p) {
+  const email = emailForToken_(String(p.id || '').trim());
+  if (!email) return { ok: false, error: 'link' };
+  const blog = clean_(p.blog, 300);
+  if (blog && !/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(blog)) return { ok: false, error: 'blog' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID')).getSheetByName('Signups');
+    const cols = signupCols_(sh);
+    const at = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String).indexOf('Blog URL');
+    if (at < 0) return { ok: false, error: 'bad' };
+    const emails = sh.getRange(2, cols.email + 1, sh.getLastRow() - 1, 1).getValues();
+    for (let i = emails.length - 1; i >= 0; i--) {
+      if (String(emails[i][0]).trim().toLowerCase() === email) {
+        sh.getRange(i + 2, at + 1).setValue(blog);
+        return { ok: true, blog: blog };
+      }
+    }
+    return { ok: false, error: 'link' };
+  } finally { lock.releaseLock(); }
+}
+
 function setListing_(p) {
   const email = emailForToken_(String(p.id || '').trim());
   if (!email) return { ok: false, error: 'link' };

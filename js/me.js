@@ -106,12 +106,36 @@
     $('prev').onclick = function () { weekAnchor = addDays(weekAnchor, -7); render(); };
     $('next').onclick = function () { weekAnchor = addDays(weekAnchor, 7); render(); };
     render();
-    listing();
+    listing(); blogLink();
     if (TEST) testPanel();
     if (location.hash === '#listing') setTimeout(function () { var l = $('listing'); l.scrollIntoView({ behavior: 'smooth', block: 'center' }); l.classList.add('glow'); }, 600);
   }
 
   /* ---------- public or private on the homepage ---------- */
+  function blogLink() {
+    if (D.blog === undefined) return;
+    var i = $('blog'), b = $('blogSave');
+    i.value = D.blog; $('blogBox').hidden = false;
+    $('blogBox').onsubmit = function (e) {
+      e.preventDefault();
+      var v = i.value.trim();
+      if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v;
+      if (v && !/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(v)) { toast('That link doesn\u2019t look quite right.'); i.focus(); return; }
+      if (v === D.blog) { i.value = v; toast(v ? 'Already saved.' : 'Paste your link first.'); return; }
+      if (TEST) { D.blog = i.value = v; toast('Saved.'); return; }
+      b.disabled = true; b.textContent = 'Saving...';
+      fetch(API, { method: 'POST', body: new URLSearchParams({ action: 'blog', id: token, blog: v }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.ok) throw new Error('blog');
+          D.blog = i.value = v; refreshSite();
+          toast(!v ? 'Blog link removed.' : D.isPublic ? 'Saved. Your name on the homepage will link there in a minute or so.' : 'Saved. It\u2019ll show if you make your listing public.');
+        })
+        .catch(function () { toast('That didn\u2019t save. Check your connection and try again.'); })
+        .then(function () { b.disabled = false; b.textContent = 'Save'; });
+    };
+  }
+
   function listing() {
     var box = $('listing'), btns = box.querySelectorAll('.ls-seg button'), busy = false;
     function show(pub) {
