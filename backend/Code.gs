@@ -1319,7 +1319,78 @@ function sendMatchForm() {
   } finally { props.deleteProperty('SENDING'); }
 }
 
-function matchFormEmail_(d, link) {
+// ---- One reminder, 27 December: people who haven't answered and can still get to five of the first seven days.
+
+function matchReminderList_(admin) {
+  const answered = {}, days = {};
+  const m = admin.getSheetByName('Matching');
+  if (m && m.getLastRow() > 1) m.getRange(2, 2, m.getLastRow() - 1, 1).getValues().forEach(function (r) { answered[String(r[0]).trim().toLowerCase()] = true; });
+  readLog_(admin).forEach(function (e) { // the last row for a day is the one that counts
+    if (e.date >= '2026-12-21' && e.date <= '2026-12-27') (days[e.email] = days[e.email] || {})[e.date] = e.status === 'writing' || e.status === 'rest';
+  });
+  const l = matchList_(admin);
+  l.people = l.people.filter(function (d) {
+    const x = days[d.email] || {};
+    const before = Object.keys(x).filter(function (k) { return x[k] && k < '2026-12-27'; }).length;
+    return !answered[d.email] && before + 1 >= 5;
+  });
+  return l;
+}
+
+/** Sends nothing. Counts who would get the reminder and checks every link. */
+function matchReminderCheck() {
+  const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID'));
+  const l = matchReminderList_(admin), log = admin.getSheetByName('Match reminder sent');
+  let wrong = 0;
+  l.people.forEach(function (d) {
+    const m = matchFormEmail_(d, matchLink_(d.token), true), ids = (m.html + m.text).match(/id=[a-f0-9]+/g) || [];
+    if (ids.length !== 4 || ids.some(function (x) { return x !== 'id=' + d.token; })) wrong++;
+  });
+  Logger.log('Would remind ' + l.people.length + ' people. Problems in the sign-ups: ' + (l.problems.join('; ') || 'none') + '. Emails with a wrong link: ' + wrong +
+    '. Already sent: ' + (log ? Math.max(0, log.getLastRow() - 1) : 0) + '. Quota left: ' + MailApp.getRemainingDailyQuota());
+}
+
+/** Sends the reminder, with the organiser's own link, to ORGANISER_EMAIL only. */
+function sendMatchReminderTest() {
+  const sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID')).getSheetByName('Signups');
+  const token = tokenForEmail_(sh, signupCols_(sh), CONFIG.ORGANISER_EMAIL.toLowerCase());
+  if (!token) { Logger.log('No sign-up found for ' + CONFIG.ORGANISER_EMAIL + '. Nothing sent.'); return; }
+  const mail = matchFormEmail_({ name: 'Max Blackbourn' }, matchLink_(token), true);
+  MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: mail.subject, body: mail.text, htmlBody: mail.html, name: CONFIG.PROGRAM_NAME });
+  Logger.log('Reminder test sent to ' + CONFIG.ORGANISER_EMAIL + ' only, with your own link.');
+}
+
+/** Sends the reminder. Records each address in "Match reminder sent", so nobody can get it twice. Does nothing once 27 December is over in London. */
+function sendMatchReminder() {
+  if (Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd') !== '2026-12-27') { Logger.log('It is no longer 27 December, so "tonight" would be wrong. Nothing sent.'); return; }
+  const props = PropertiesService.getScriptProperties();
+  const running = Number(props.getProperty('SENDING') || 0);
+  if (running && Date.now() - running < 7 * 60 * 1000) { Logger.log('Another send is already running.'); return; }
+  props.setProperty('SENDING', String(Date.now()));
+  try {
+    const t0 = Date.now(), admin = SpreadsheetApp.openById(props.getProperty('ADMIN_SS_ID'));
+    const log = ensureSheet_(admin, 'Match reminder sent', ['Email', 'Sent', 'Code']);
+    const done = {}, failed = [];
+    log.getDataRange().getValues().slice(1).forEach(function (r) { done[String(r[0]).trim().toLowerCase()] = true; });
+    let sent = 0, stopped = '';
+    matchReminderList_(admin).people.forEach(function (d) {
+      if (stopped || done[d.email]) return;
+      if (MailApp.getRemainingDailyQuota() < 10) { stopped = 'quota'; return; }
+      if (Date.now() - t0 > 4.5 * 60 * 1000) { stopped = 'time, run it again'; return; }
+      const mail = matchFormEmail_(d, matchLink_(d.token), true);
+      try {
+        MailApp.sendEmail({ to: d.email, subject: mail.subject, body: mail.text, htmlBody: mail.html,
+          name: CONFIG.PROGRAM_NAME, replyTo: CONFIG.ORGANISER_EMAIL || undefined });
+      } catch (e) { failed.push(d.email + ' (' + e.message + ')'); return; }
+      log.appendRow([d.email, new Date(), d.token]);
+      SpreadsheetApp.flush();
+      sent++;
+    });
+    Logger.log('Sent ' + sent + '.' + (failed.length ? ' Failed: ' + failed.join(', ') + '.' : '') + (stopped ? ' Stopped: ' + stopped : ' All done.'));
+  } finally { props.deleteProperty('SENDING'); }
+}
+
+function matchFormEmail_(d, link, reminder) {
   const site = CONFIG.WEBSITE_URL;
   const esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   const first = String(d.name).trim().split(/\s+/)[0];
@@ -1336,7 +1407,10 @@ function matchFormEmail_(d, link) {
   const p3 = 'The groups are about 15 people and are deliberately mixed with people writing about different topics at different expertise levels. You get your own Slack channel to share what you publish with this group and you\u2019re expected to read at least 3 pieces a week, pick a favourite and post a short reflection every Sunday (about 20 to 30 minutes a week). Whichever piece gets picked most from each group goes at the top of our homepage for the week.';
   const p4 = 'If you opted out when you signed up but you\u2019ve changed your mind, that\u2019s a-okay, just fill in the form.';
   const p5 = 'More details for expectations of partners and groups can be found on the form.';
+  const r1 = 'If you want a partner or a group for the rest of Pretext, the form closes at <b>midnight tonight, Anywhere on Earth time</b> (noon tomorrow in London).';
+  const r2 = 'If you\u2019d rather keep going on your own, you can ignore this!';
   const p6 = 'Please note that you still need to check in on at least five of the first seven days to be matched (rest days count!). I\u2019ll email everyone on Monday 28th evening, London (GMT) time with the pairings and groups. If you\u2019re worried about hitting five, just reply and let me know.';
+  const top = reminder ? r1 : p1, rest = reminder ? [r2] : [p2, p3, p4, p5, p6];
   const html =
     '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><style>' +
     '@font-face{font-family:Instrument;font-style:italic;font-weight:400;src:url(' + site + '/fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}' +
@@ -1348,17 +1422,17 @@ function matchFormEmail_(d, link) {
     '<tr><td bgcolor="#141217" style="background:#141217"><a href="' + site + '"><img src="' + site + '/img/email-header-2.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:34px;color:#ffffff"></a></td></tr>' +
     '<tr><td class="px" style="padding:40px 48px 44px">' +
     '<p class="hi" style="margin:0 0 18px;font-style:italic;font-weight:400;font-size:42px;line-height:1.05;letter-spacing:-.01em;font-family:' + serif + ';color:' + INK + '">Hi ' + esc(first) + ',</p>' +
-    para(p1) + btn(link, 'Fill in the form', true) +
+    para(top) + btn(link, 'Fill in the form', true) +
     '<p style="margin:0 0 24px;font-size:13px;line-height:1.5;font-family:' + sans + ';color:' + MUTE + '">Or copy this link: <a href="' + esc(link) + '" style="color:' + MUTE + '">' + esc(link.replace(/^https?:\/\//, '')) + '</a></p>' +
-    para(p2) + para(p3) + para(p4) + para(p5) + para(p6) +
+    rest.map(para).join('') +
     '<p style="margin:26px 0 12px;font-weight:400;font-size:16px;line-height:1.65;font-family:' + sans + ';color:' + INK2 + '">All my best,</p>' +
     '<p style="margin:0;font-style:italic;font-weight:400;font-size:30px;line-height:1;font-family:' + serif + ';color:' + INK + '">Max</p>' +
     '</td></tr></table>' +
     '<p style="margin:18px 0 0;font-size:12px;font-family:' + sans + ';color:#9a93a0">You\'re getting this because you signed the pact at <a href="' + site + '" style="color:#9a93a0">pretextwriting.com</a>.</p>' +
     '</td></tr></table></body></html>';
   const strip = function (t) { return t.replace(/<[^>]+>/g, ''); };
-  const text = ['Hi ' + first + ',', p1, 'Fill in the form: ' + link, p2, p3, p4, p5, p6, 'All my best,\nMax'].map(strip).join('\n\n');
-  return { subject: 'Do you want a writing partner?', html: html, text: text };
+  const text = ['Hi ' + first + ',', top, 'Fill in the form: ' + link].concat(rest, 'All my best,\nMax').map(strip).join('\n\n');
+  return { subject: reminder ? 'Partner form closes tonight' : 'Do you want a writing partner?', html: html, text: text };
 }
 
 // ------------------------------------------------------------------ STATS
