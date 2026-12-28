@@ -23,8 +23,8 @@ function lattice(cv,W,H){const d=HR.DPR;cv.width=W*d;cv.height=H*d;const x=cv.ge
  const G=26;for(let gx=W*.5;gx<W;gx+=G)for(let gy=G/2;gy<H;gy+=G){let best=1e9,bi=0;S.forEach((q,i)=>{const e=(q[0]-gx)**2+(q[1]-gy)**2;if(e<best){best=e;bi=i}});const e=Math.sqrt(best),f=Math.min(1,(gx-W*.5)/(W*.18));let r=.9;if(e<55){const a=1-e/55;x.fillStyle=`rgba(${HR.mix(HR.SILK,bi/200)},${(.08+.55*a)*f})`;r+=1.3*a}else x.fillStyle=`rgba(20,18,23,${.07*f})`;x.beginPath();x.arc(gx,gy,r,0,7);x.fill()}}
 function original(){if(hero)return;const host=$('heroArt');
  hero=new HR.Scene(host,{glow:{duration:7200,halfWidth:.07,strength:1,step:3,gapMin:1600,gapRand:3600},make:(w,H)=>{
-  // on a phone the same symbol sits above the words, whole, so it is never squeezed to the edge
-  const ph=w<701,W=ph?H*1.55:w,o=ph?w-W+4:0,q=ph?.55:Math.min(1,.45+w/2000),M=l=>l.map(p=>[p[0]+o,p[1]]),z=l=>l.map(v=>v*q);
+  // on a phone the same symbol hangs down the right, behind the words
+  const ph=w<701,W=ph?H*1.12:w,o=ph?w-W+74:0,q=ph?.72:Math.min(1,.45+w/2000),M=l=>l.map(p=>[p[0]+o,p[1]]),z=l=>l.map(v=>v*q);
   return[HR.bezierRibbon({n:260,alpha:.32,w:.8,colors:HR.SILK,join:1.1,pts:M(heroPts(W,H)),tx:z([40,120,-160,140,0,-120,60]),ty:z([30,160,-220,180,0,-160,40])}),
    HR.bezierRibbon({n:170,alpha:.26,w:.7,colors:HR.SEA,join:.9,pts:M([[W+60,H*.18],[W*.86,H*.30],[W*.74,H*.10],[W*.70,H*.40],[0,0],[W*.80,H*.92],[W+60,H*.78]]),tx:z([0,-90,110,-70,0,60,0]),ty:z([20,-120,150,-110,0,120,20])})]},
   onResize:s=>lattice(host.querySelector('.rb-lattice'),s.W,s.H)});
