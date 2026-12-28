@@ -1440,6 +1440,143 @@ function matchFormEmail_(d, link, reminder) {
   return { subject: reminder ? 'Reminder about Matching Form' : 'Do you want a writing partner?', html: html, text: text };
 }
 
+// ------------------------------------------------------------------ MATCH EMAILS (28 December)
+// Who goes with whom lives in the private admin sheet, tab "Match plan", never in this file.
+
+const GROUP_CHANNELS = ['C0D0KFSAJ6R', 'C0D0KFW5C85', 'C0D0NRL7R7Y', 'C0D0QKAGW58', 'C0D1K65LT7A'];
+
+/** Everyone in the plan, with their partner's details looked up: {people, problems}. */
+function matchPlan_(admin) {
+  const table = function (name) {
+    const v = admin.getSheetByName(name).getDataRange().getValues(), h = v[0].map(String);
+    return v.slice(1).map(function (r) { const o = {}; h.forEach(function (k, i) { o[k] = String(r[i] === undefined ? '' : r[i]).replace(/^'/, '').trim(); }); return o; });
+  };
+  const by = function (rows) { const m = {}; rows.forEach(function (r) { m[r.Email.toLowerCase()] = r; }); return m; };
+  const S = by(table('Signups')), M = by(table('Matching')), plan = table('Match plan').filter(function (r) { return r.Email; }), P = by(plan), problems = [];
+  const country = function (c) { return { 'United States': 'the United States', 'United Kingdom': 'the United Kingdom', 'Philippines': 'the Philippines', 'China mainland': 'China', 'Türkiye': 'Turkey' }[c] || c; };
+  const topic = function (t) { t = t.trim(); return t.charAt(0).toLowerCase() + t.slice(1); };
+  const topics = function (r) { return String(r.Topics || '').split('|').map(topic).filter(function (t) { return t && t !== 'no idea yet'; }).map(function (t) { return t.replace('comms and getting more people into aI safety', 'comms and getting more people into AI safety'); }); };
+  const seen = {};
+  const people = plan.map(function (r) {
+    const e = r.Email.toLowerCase(), s = S[e], bad = function (m) { problems.push(r.Email + ': ' + m); };
+    if (seen[e]) bad('twice'); seen[e] = true;
+    if (!s || !M[e]) { bad('not found'); return null; }
+    const d = { email: r.Email, name: r['Name shown'] || s.Name, group: Number(r.Group) || 0, first: r.First === 'yes' };
+    d.hi = r['First name'] || d.name.split(/\s+/)[0];
+    const pe = r.Partner.toLowerCase();
+    if (pe) {
+      const q = P[pe], qs = S[pe], qm = M[pe];
+      if (!q || !qs || !qm) { bad('partner not found'); return null; }
+      if (q.Partner.toLowerCase() !== e) bad('partner does not point back');
+      if ((q.First === 'yes') === d.first) bad('both or neither go first');
+      if (d.group && Number(q.Group) && Number(q.Group) !== d.group) bad('partners in different groups');
+      const name = q['Name shown'] || qs.Name, mine = topics(M[e]), shared = topics(qm).filter(function (t) { return mine.indexOf(t) > -1; });
+      d.partner = { name: name, first: q['First name'] || name.split(/\s+/)[0], slack: q['Slack name'], email: q.Email, country: country(qm.Country), target: Number(qs.Target) || 0,
+        about: r.Opener || (shared.length ? 'You\u2019re both writing about ' + shared.join(', and ') + '.' : '') };
+      if (!d.partner.about) bad('nothing to say about topics');
+      if (!d.partner.slack || !d.partner.country || !d.partner.target) bad('missing Slack name, country or target');
+      if (/partner|both/.test(M[e].Wants) === false) bad('did not ask for a partner');
+    } else if (!d.group) bad('no partner and no group');
+    if (d.group && !/group|both/.test(M[e].Wants)) bad('did not ask for a group');
+    return d;
+  }).filter(Boolean);
+  return { people: people, problems: problems };
+}
+
+/** Max's wording (his doc, 28 December). */
+function matchEmail_(d) {
+  const site = CONFIG.WEBSITE_URL, p = d.partner, g = d.group;
+  const esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const sans = "Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif", INK2 = '#4a4550', PLUM = '#5a1f6e';
+  const st = 'font-weight:400;font-size:16px;line-height:1.65;font-family:' + sans + ';color:' + INK2;
+  const channel = g ? 'https://app.slack.com/client/T0CU3S6HYLB/' + GROUP_CHANNELS[g - 1] : '';
+  const B = []; // ['p', text] | ['ol', [..]] | ['ul', [..]] | ['btn', label, href]
+  B.push(['p', 'Hi ' + d.hi + ',']);
+  if (p) {
+    B.push(['p', 'You\u2019ve been matched with ' + p.name + '! ' + p.about + ' ' + p.first + ' is based in ' + p.country + ' and is aiming for ' + p.target + (p.target === 1 ? ' piece' : ' pieces') + ' a week.']);
+    if (d.first) {
+      B.push(['p', 'I\u2019ve picked you to send the first message, so please message ' + p.first + ' on Slack by the end of Wednesday. Their Slack name is ' + p.slack + '. If you can\u2019t find them there, email ' + p.email + '.']);
+      B.push(['p', 'Please make it a proper introduction! I\u2019d include:']);
+    } else {
+      B.push(['p', 'I\u2019ve asked ' + p.first + ' to message you first, so you should hear from them on Slack by the end of Wednesday. If you don\u2019t, please message them yourself. Their Slack name is ' + p.slack + ', and their email is ' + p.email + ' if you can\u2019t find them there.']);
+      B.push(['p', 'When you reply, please introduce yourself properly too! I\u2019d include:']);
+    }
+    B.push(['ol', ['Who you are and where you\u2019re based', 'Your experience in AI safety so far (or what got you interested if you\u2019re on the newer end!)',
+      'What you\u2019re writing about and how many pieces you\u2019re aiming for each week', 'What kind of support or check-ins you\u2019d find most helpful', 'A fun fact or two about yourself :)']]);
+    B.push(['p', 'After that, you\u2019ll message each other every day. At a minimum, that means two things:']);
+    B.push(['ul', ['Send them your check-in: what you did that day (even if it\u2019s letting them know you\u2019re taking a rest day). You can absolutely copy the text from your Pretext check-in and send it to them.',
+      'Reply to theirs. One line is totally fine. A response that acknowledges their check-in is the minimum, and offering a question or thought is encouraged!']]);
+    B.push(['p', 'Each week, please also read at least one of their pieces properly and leave thoughtful comments.']);
+    B.push(['p', 'If they go quiet for two days, check in with them. If it\u2019s been another two days and you still haven\u2019t heard anything, please reply to this email and I\u2019ll support you by checking in with them myself. If they don\u2019t reply, I\u2019ll match you with someone new :)']);
+  }
+  if (g) {
+    B.push(['p', p
+      ? 'You\u2019re also in Group ' + g + ' with about 15 other people. The groups each contain people writing about many different areas in AI safety. I\u2019m adding you to #group-' + g + ' on Slack. Please introduce yourself on there too (feel free to copy and paste your partner introduction!). From now on, post whatever you publish in that channel as well as in #published.'
+      : 'You\u2019re in Group ' + g + ', with about 15 other people. The groups each contain people writing about many different areas in AI safety. I\u2019m adding you to #group-' + g + ' on Slack, so please introduce yourself there! From now on, post whatever you publish in that channel as well as in #published.']);
+    B.push(['btn', 'Open #group-' + g, channel]);
+    B.push(['p', 'Remember to read at least three posts from your group each week. On Sunday I\u2019ll ask which one you liked most, and you\u2019ll each post a short reflection on your week in the channel (I\u2019ll provide a short prompt for this).']);
+  }
+  const inner = B.map(function (b) {
+    if (b[0] === 'p') return '<p style="margin:0 0 16px;' + st + '">' + esc(b[1]) + '</p>';
+    if (b[0] === 'btn') return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 24px"><tr><td bgcolor="' + PLUM + '" style="border-radius:999px;background:' + PLUM + '"><a href="' + esc(b[2]) + '" style="display:inline-block;padding:15px 32px;font-weight:700;font-size:16px;font-family:' + sans + ';color:#ffffff;text-decoration:none;border-radius:999px">' + esc(b[1]) + '</a></td></tr></table>';
+    return '<' + b[0] + ' style="margin:0 0 16px;padding-left:24px;' + st + '">' + b[1].map(function (t) { return '<li style="margin:0 0 6px;' + st + '">' + esc(t) + '</li>'; }).join('') + '</' + b[0] + '>';
+  }).join('') + '<p style="margin:0;' + st + '">All my best,<br>Max</p>';
+  const html = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><style>' +
+    [400, 700].map(function (w) { return '@font-face{font-family:Manrope;font-weight:' + w + ';src:url(' + site + '/fonts/manrope-latin-' + w + '-normal.woff2) format("woff2")}'; }).join('') +
+    '@media (max-width:520px){.px{padding-left:24px!important;padding-right:24px!important}}</style></head><body style="margin:0;padding:0;background:#f3f0f4">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f0f4"><tr><td align="center" style="padding:32px 12px">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:28px;overflow:hidden;border:1px solid #e9e5ea">' +
+    '<tr><td bgcolor="#141217" style="background:#141217"><a href="' + site + '"><img src="' + site + '/img/email-header-2.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:34px;color:#ffffff"></a></td></tr>' +
+    '<tr><td class="px" style="padding:40px 48px 44px">' + inner + '</td></tr></table>' +
+    '<p style="margin:18px 0 0;font-size:12px;font-family:' + sans + ';color:#9a93a0">You\'re getting this because you signed the pact at <a href="' + site + '" style="color:#9a93a0">pretextwriting.com</a>.</p></td></tr></table></body></html>';
+  const text = B.map(function (b) { return b[0] === 'p' ? b[1] : b[0] === 'btn' ? b[1] + ': ' + b[2] : b[1].map(function (t, i) { return (b[0] === 'ol' ? (i + 1) + '. ' : '- ') + t; }).join('\n'); }).concat('All my best,\nMax').join('\n\n');
+  return { subject: p ? 'Your partner is ' + p.name : 'You\u2019re in Group ' + g, html: html, text: text };
+}
+
+/** Sends nothing. Counts, problems and anything that looks unfinished. */
+function matchEmailCheck() {
+  const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID')), l = matchPlan_(admin), log = admin.getSheetByName('Match emails sent');
+  const odd = l.people.filter(function (d) { return /undefined|NaN|\[|\]|null|aI /.test(matchEmail_(d).text); }).map(function (d) { return d.email; });
+  const n = function (f) { return l.people.filter(f).length; };
+  Logger.log('People ' + l.people.length + ', with a partner ' + n(function (d) { return d.partner; }) + ', going first ' + n(function (d) { return d.partner && d.first; }) + ', in a group ' + n(function (d) { return d.group; }) +
+    ', both ' + n(function (d) { return d.partner && d.group; }) + '. Problems: ' + (l.problems.join('; ') || 'none') + '. Odd text: ' + (odd.join(', ') || 'none') + '. Already sent: ' + (log ? Math.max(0, log.getLastRow() - 1) : 0) + '. Quota left: ' + MailApp.getRemainingDailyQuota());
+}
+
+/** One of each kind, to ORGANISER_EMAIL only. */
+function sendMatchEmailTests() {
+  const l = matchPlan_(SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID'))).people, out = [];
+  [function (d) { return d.partner && d.first && d.group; }, function (d) { return d.partner && !d.first && !d.group; }, function (d) { return !d.partner; }].forEach(function (f) {
+    const d = l.filter(f)[0], m = matchEmail_(d);
+    MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: '[Test, for ' + d.name + '] ' + m.subject, body: m.text, htmlBody: m.html, name: CONFIG.PROGRAM_NAME });
+    out.push(d.name);
+  });
+  Logger.log('Tests sent to ' + CONFIG.ORGANISER_EMAIL + ' only: ' + out.join(', '));
+}
+
+/** The real send. Records each address in "Match emails sent", so nobody can get it twice. Stops if the plan has any problem. */
+function sendMatchEmails() {
+  const props = PropertiesService.getScriptProperties(), running = Number(props.getProperty('SENDING') || 0);
+  if (running && Date.now() - running < 7 * 60 * 1000) { Logger.log('Another send is already running.'); return; }
+  props.setProperty('SENDING', String(Date.now()));
+  try {
+    const t0 = Date.now(), admin = SpreadsheetApp.openById(props.getProperty('ADMIN_SS_ID')), l = matchPlan_(admin);
+    if (l.problems.length || l.people.length !== 99) { Logger.log('Nothing sent. ' + l.people.length + ' people. ' + l.problems.join('; ')); return; }
+    const log = ensureSheet_(admin, 'Match emails sent', ['Email', 'Sent', 'Subject']), done = {}, failed = [];
+    log.getDataRange().getValues().slice(1).forEach(function (r) { done[String(r[0]).trim().toLowerCase()] = true; });
+    let sent = 0, stopped = '';
+    l.people.forEach(function (d) {
+      if (stopped || done[d.email.toLowerCase()]) return;
+      if (MailApp.getRemainingDailyQuota() < 10) { stopped = 'quota'; return; }
+      if (Date.now() - t0 > 4.5 * 60 * 1000) { stopped = 'time, run it again'; return; }
+      const m = matchEmail_(d);
+      try { MailApp.sendEmail({ to: d.email, subject: m.subject, body: m.text, htmlBody: m.html, name: CONFIG.PROGRAM_NAME, replyTo: CONFIG.ORGANISER_EMAIL || undefined }); }
+      catch (e) { failed.push(d.email + ' (' + e.message + ')'); return; }
+      log.appendRow([d.email, new Date(), m.subject]); SpreadsheetApp.flush(); sent++;
+    });
+    Logger.log('Sent ' + sent + '.' + (failed.length ? ' Failed: ' + failed.join(', ') + '.' : '') + (stopped ? ' Stopped: ' + stopped : ' All done.'));
+  } finally { props.deleteProperty('SENDING'); }
+}
+
 // ------------------------------------------------------------------ STATS
 
 /** Rebuild now, one at a time. If one is already running, that run goes round again, so the latest save is always included.
