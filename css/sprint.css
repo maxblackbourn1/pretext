@@ -75,3 +75,4 @@
 .top h2 small{font-size:16px;font-weight:400;letter-spacing:-.008em;color:var(--soft);margin-left:12px}
 @media(max-width:860px){.w{grid-template-columns:32px minmax(0,1fr) auto}.pd{padding-left:0}.w .s{padding-right:20px}}
   @media(max-width:600px){.top .find{flex:1 0 100%}}
+.w .s .fl{margin-right:3px;font-size:1.05em}.you .fl{margin-right:2px}

@@ -104,13 +104,13 @@
   const weeks = p => `<div class="rs">${Array.from({ length: WEEKS }, (_, k) => { if (k > cur() || raw() < 1) return badge('fut'); const n = p.w[k] || 0, t = tier(n, p.g); return badge(t, n, k === cur() ? 'cur' : '', `Week ${k + 1}: ${words(n, 'post')}, ${TN[t].toLowerCase()}`) }).join('')}</div>`;
   const streak = n => n > 0 ? words(n, 'day') + ' in a row' : 'No streak right now';
   function detail(p) {
-    let h = `<p class="dg">${streak(p.s)}. Weekly goals: floor ${p.g[0]}, target ${p.g[1]}, aspirational ${p.g[2]}.</p><div class="dws">`;
+    let h = `<p class="dg">${streak(p.s)}, ${words(p.c, 'check-in')} in total. Weekly goals: floor ${p.g[0]}, target ${p.g[1]}, aspirational ${p.g[2]}.</p><div class="dws">`;
     for (let k = 0; k <= cur(); k++) { const n = p.w[k] || 0, t = tier(n, p.g), L = POSTS.filter(x => x.a === p.n && (x.k / 7 | 0) === k); h += `<div class="dw"><p><b>Week ${k + 1}</b> ${words(n, 'post')}, ${TN[t].toLowerCase()}</p><ul>${L.map(x => `<li>${x.h ? `<a href="${esc(x.h)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}</li>`).join('') || '<li class="soft">Nothing published</li>'}</ul></div>` }
     return h + '</div>';
   }
   function row(p, me) {
     const on = stars.has(p.n), b = safe(p.b), l = p.lu && link(p.lu, p.b);
-    return `<details class="pr" data-n="${esc(p.n)}"${open.has(p.n) ? ' open' : ''}><summary class="w"><button class="st" data-s="${esc(p.n)}" aria-pressed="${on}" aria-label="${on ? 'Unstar' : 'Star'} ${esc(p.n)}"><svg viewBox="0 0 20 20"><path d="M10 2.200l2.300 5 5.500.6-4.100 3.700 1.200 5.400L10 14.100l-4.900 2.800 1.200-5.400L2.200 7.800l5.500-.6z" stroke-linejoin="round"/></svg></button><div class="n">${b ? `<a href="${esc(b)}" target="_blank" rel="noopener">${esc(p.n)}</a>` : esc(p.n)}${me ? ' <span class="soft">you</span>' : ''}</div><div class="p">${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(p.lt)}</a>` : p.lt ? esc(p.lt) : 'Nothing published yet'}</div>${weeks(p)}<div class="s">${words(p.c, 'day')}</div></summary><div class="pd">${open.has(p.n) ? detail(p) : ''}</div></details>`;
+    return `<details class="pr" data-n="${esc(p.n)}"${open.has(p.n) ? ' open' : ''}><summary class="w"><button class="st" data-s="${esc(p.n)}" aria-pressed="${on}" aria-label="${on ? 'Unstar' : 'Star'} ${esc(p.n)}"><svg viewBox="0 0 20 20"><path d="M10 2.200l2.300 5 5.500.6-4.100 3.700 1.200 5.400L10 14.100l-4.900 2.800 1.200-5.400L2.200 7.800l5.500-.6z" stroke-linejoin="round"/></svg></button><div class="n">${b ? `<a href="${esc(b)}" target="_blank" rel="noopener">${esc(p.n)}</a>` : esc(p.n)}${me ? ' <span class="soft">you</span>' : ''}</div><div class="p">${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(p.lt)}</a>` : p.lt ? esc(p.lt) : 'Nothing published yet'}</div>${weeks(p)}<div class="s" title="${words(p.s, 'day')} in a row, ${words(p.c, 'check-in')} in total">${p.s ? `<span class="fl" aria-hidden="true">🔥</span>${p.s}` : '<span class="soft">–</span>'}</div></summary><div class="pd">${open.has(p.n) ? detail(p) : ''}</div></details>`;
   }
   const isMe = p => ME && p.n === ME.name;
   function list() {
@@ -121,7 +121,6 @@
     const cap = 40, S = showAll || q || filter !== 'all' ? P : P.slice(0, cap);
     $('list').innerHTML = S.map(p => row(p, isMe(p))).join('') || (Z.length ? '' : `<p class="none">${filter === 'star' && !q ? 'Star anyone in the list and they’ll show up here on this device.' : 'Nobody by that name. Try fewer letters.'}</p>`);
     $('more').innerHTML = S.length < P.length ? `<button class="btn" id="sa">Show all ${P.length} writers</button>` : ''; if ($('sa')) $('sa').onclick = () => { showAll = true; list() };
-    $('quiet').innerHTML = Z.length && S.length === P.length ? `<div class="qz"><h3>Yet to check in</h3><p>${Z.map(p => { const b = safe(p.b); return `<span>${b ? `<a href="${esc(b)}" target="_blank" rel="noopener">${esc(p.n)}</a>` : esc(p.n)}</span>` }).join(', ')}</p></div>` : '';
   }
   function wire() {
     $('list').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; e.preventDefault(); const n = b.dataset.s; stars.has(n) ? stars.delete(n) : stars.add(n); saveStars(); list(); const again = [...$('list').querySelectorAll('[data-s]')].find(x => x.dataset.s === n); if (again) again.focus({ preventScroll: true }) });
@@ -139,7 +138,7 @@
     $('you').hidden = false;
     $('yb').innerHTML = badge(t, n, 'lg');
     $('yt').innerHTML = `<h3>${esc(ME.name)}</h3><p class="yl">${words(n, 'post')} this week.<br><span class="soft">${t === 'asp' ? 'Aspirational goal hit.' : t === 'tgt' ? 'Target hit, ' + more(g[2] - n, 'aspirational goal') : t === 'flr' ? 'Floor hit, ' + more(g[1] - n, 'target') : more(g[0] - n, 'floor')}</span></p>`;
-    $('yw').innerHTML = weeks({ w: ME.w, g }) + `<p class="soft sm">${ME.s ? streak(ME.s) : 'Check in today to start a streak'}</p>`;
+    $('yw').innerHTML = weeks({ w: ME.w, g }) + `<p class="soft sm">${ME.s ? `<span class="fl" aria-hidden="true">🔥</span> ${streak(ME.s)}` : 'Check in today to start a streak'}</p>`;
     $('yo').href = mine;
   }
   function loadMe() {
