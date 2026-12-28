@@ -8,40 +8,32 @@
 <meta property="og:title" content="Sign the Pretext pact">
 <meta property="og:description" content="A free, remote winter writing sprint for people who take AI risk seriously.">
 <meta property="og:image" content="https://www.pretextwriting.com/img/og.png">
+<meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-64.png?v=2" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+<link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css?v=1">
+<link rel="stylesheet" href="css/pact2.css?v=1">
 <link rel="preload" href="fonts/elite.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=10">
-<link rel="stylesheet" href="css/pact.css?v=13">
-<link rel="stylesheet" href="css/polish.css?v=1">
-<link rel="stylesheet" href="css/human.css?v=3">
 </head>
 <body>
-<div class="page">
-  <div class="rb-host page-art" id="pageArt" aria-hidden="true"><canvas class="rb-base"></canvas></div>
-
-  <nav class="nav" id="nav"><div class="wrap">
-    <a class="logo" href="./" aria-label="Pretext home"><span class="word">pretext</span><span class="lr" aria-hidden="true"></span></a>
-    <div class="links"><a href="./">The sprint</a><a href="about.html">What is Pretext?</a><a href="about.html#questions">Questions</a></div>
-  </div></nav>
-
+<nav id="nav" aria-label="Main"><div class="wrap"><a class="logo" href="./" aria-label="Pretext home"><span class="word">pretext</span><span class="lr" aria-hidden="true"></span></a><a class="home" href="./"><span class="lo">The sprint</span><span class="sh">Sprint</span></a><a href="about.html"><span class="lo">What is Pretext?</span><span class="sh">About</span></a></div></nav>
+<main class="pc"><div class="wrap">
+  <h1>The Pretext Pact</h1>
+  <p class="soft dt" id="dates">Winter run, 21 December 2026 to 17 January 2027</p>
   <form class="doc" id="pact" novalidate autocomplete="on">
-    <canvas class="paper" id="paper" aria-hidden="true"></canvas>
     <div class="frame">
-      <div class="top">
-        <h1>The Pretext Pact</h1>
-        <div class="kick" id="dates">Winter run, 21 December 2026 to 17 January 2027</div>
-      </div>
-      <p class="pre">This pact is made between the undersigned, their future self, and everyone who'll be reading their work this winter.</p>
+      <p class="pre">This pact is made between the undersigned, their future self, and everyone who’ll be reading their work this winter.</p>
 
-      <p class="art"><b>1. On writing.</b> I, <input class="f" name="name" aria-label="Your name" placeholder="your name" autocomplete="name" maxlength="80" data-min="11">, will publish at least <input class="f num" name="floor" aria-label="Floor: posts per week" placeholder="1" inputmode="numeric" maxlength="2" data-min="2"> <span id="pl">post</span> a week, intend <input class="f num" name="target" aria-label="Target: posts per week" placeholder="3" inputmode="numeric" maxlength="2" data-min="2">, and on a very good week reach <input class="f num" name="stretch" aria-label="Aspirational goal: posts per week" placeholder="5" inputmode="numeric" maxlength="2" data-min="2">, at <input class="f" name="blog" aria-label="Your blog (optional)" placeholder="your blog (optional)" inputmode="url" autocomplete="url" maxlength="200" data-min="20">.</p>
-      <p class="art"><b>2. On showing up.</b> I will check in daily. Rest and days off are permitted and even encouraged; disappearing is the only way to break this pact.</p>
-      <p class="art"><b>3. On reading.</b> If I choose to be matched with a partner or group, I'll read at least one peer's published writing and provide thoughtful comments.
-        <span class="opt" role="radiogroup" aria-label="Partner or group"><button type="button" class="on" data-group="pod" data-value="Yes" role="radio" aria-checked="true">Match me with a partner or group</button><button type="button" data-group="pod" data-value="No" role="radio" aria-checked="false">I'll go it alone</button></span></p>
-      <p class="art"><b>4. On posting.</b> I will endeavour to post publicly even if my writing isn't perfectly polished.
+      <p class="art"><b>On writing</b>I, <input class="f" name="name" aria-label="Your name" placeholder="your name" autocomplete="name" maxlength="80" data-min="11">, will publish at least <input class="f num" name="floor" aria-label="Floor: posts per week" placeholder="1" inputmode="numeric" maxlength="2" data-min="2"> <span id="pl">post</span> a week, intend <input class="f num" name="target" aria-label="Target: posts per week" placeholder="3" inputmode="numeric" maxlength="2" data-min="2">, and on a very good week reach <input class="f num" name="stretch" aria-label="Aspirational goal: posts per week" placeholder="5" inputmode="numeric" maxlength="2" data-min="2">, at <input class="f" name="blog" aria-label="Your blog (optional)" placeholder="your blog (optional)" inputmode="url" autocomplete="url" maxlength="200" data-min="20">.</p>
+      <p class="art"><b>On showing up</b>I will check in daily. Rest and days off are permitted and even encouraged; disappearing is the only way to break this pact.</p>
+      <p class="art"><b>On reading</b>If I choose to be matched with a partner or group, I’ll read at least one peer’s published writing and provide thoughtful comments.
+        <span class="opt" role="radiogroup" aria-label="Partner or group"><button type="button" class="on" data-group="pod" data-value="Yes" role="radio" aria-checked="true">Match me with a partner or group</button><button type="button" data-group="pod" data-value="No" role="radio" aria-checked="false">I’ll go it alone</button></span></p>
+      <p class="art"><b>On posting</b>I will endeavour to post publicly even if my writing isn’t perfectly polished.
         <span class="opt" role="radiogroup" aria-label="Public listing"><button type="button" class="on" data-group="public" data-value="Yes" role="radio" aria-checked="true">List me publicly</button><button type="button" data-group="public" data-value="No" role="radio" aria-checked="false">Keep me private</button></span>
         <span class="opt-note">Public: your name, streak, weekly progress and published links appear on the homepage. Private: nobody sees your name or links, but your check-ins still count towards the totals. You can change this any time on your page.</span></p>
 
@@ -54,20 +46,20 @@
         </div>
         <div class="seal" id="seal"><span class="await">awaiting seal</span><canvas id="sealCanvas" aria-hidden="true"></canvas></div>
       </div>
-      <p class="mail-note">Once you sign, I'll email you a confirmation with your goals. Your email is never shown on the site.</p>
+      <p class="mail-note">Once you sign, I’ll email you a confirmation with your goals. Your email is never shown on the site.</p>
 
       <p class="err" id="err" role="alert"></p>
       <p class="preview" id="preview" hidden>Preview: sign-ups aren't connected yet. Add the Apps Script URL to js/config.js.</p>
       <div class="cta"><button class="btn sealbtn" id="signBtn" type="submit">Sign and seal</button><p class="fine-print">Not legally binding.<span class="l2">Morally, somewhat.</span></p></div>
     </div>
   </form>
-</div>
+</div><div class="pp"><div><canvas id="r5" aria-hidden="true"></canvas></div></div></main>
 
 <!-- celebration and welcome -->
 <canvas class="celebrate" id="celebrate" aria-hidden="true"></canvas>
 <div class="done" id="done" hidden role="dialog" aria-modal="true" aria-labelledby="doneTitle">
   <div class="done-card">
-    <h2 id="doneTitle">You're in.</h2>
+    <h2 id="doneTitle">You’re in.</h2>
     <p id="doneText">Welcome to the winter run.</p>
     <div class="done-actions">
       <a class="btn" id="slack" target="_blank" rel="noopener" href="#" hidden>Join the Slack</a>
@@ -75,10 +67,13 @@
     <a class="back" href="./">Back to the homepage</a>
   </div>
 </div>
+<footer><canvas id="r6" aria-hidden="true"></canvas><div class="wrap"><h2>Get good<br>publicly.</h2><p style="margin:clamp(22px,3vw,40px) 0 24px;max-width:22em;font-size:19px" id="fp">You can join part way through! Sign up takes 30 seconds!</p><div><a class="btn inv" href="pact.html">Join us now</a></div><div class="b"><p class="sm" style="max-width:21em"><span class="lg">pretext</span>A free winter writing sprint for people who take AI risk seriously. Winter run, 21 December to 17 January.</p><div class="row sm"><a href="about.html">What is Pretext?</a><a href="pact.html">Join us</a><a href="mailto:maxblackbourn@college.harvard.edu">Contact</a></div></div></div></footer>
 
 <script src="js/config.js?v=14"></script>
 <script src="js/ribbons.js?v=11"></script>
 <script src="js/brand.js?v=10"></script>
-<script src="js/pact.js?v=14"></script>
+<script src="js/silk.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script src="js/pact2.js?v=1"></script>
 </body>
 </html>

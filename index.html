@@ -10,110 +10,38 @@
 <meta property="og:image" content="https://www.pretextwriting.com/img/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fbfafa">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-64.png?v=2" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+<link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=10">
-<link rel="stylesheet" href="css/home.css?v=11">
-<link rel="stylesheet" href="css/progress.css?v=2">
-<link rel="stylesheet" href="css/progress-styles.css?v=15">
-<link rel="stylesheet" href="css/dash.css?v=4">
-<link rel="stylesheet" href="css/polish.css?v=1">
-<link rel="stylesheet" href="css/human.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=1">
+<link rel="stylesheet" href="css/sprint.css?v=1">
 </head>
-<body class="dash">
-
-<nav class="nav" id="nav"><div class="wrap">
-  <a class="logo" href="./" aria-label="Pretext home"><span class="word">pretext</span><span class="lr" aria-hidden="true"></span></a>
-  <div class="links"><a href="about.html">What is Pretext?</a><a href="about.html#questions">Questions</a></div>
-  <a class="btn" href="pact.html">Join us</a>
-</div></nav>
-
-<header class="dash-head"><div class="wrap">
-  <p class="hi-me" id="hiMe"></p>
-  <h1>The sprint</h1>
-  <p class="hi-sub" id="hiSub"></p>
-  <p class="dash-sub">Pretext is a remote four-week winter writing sprint for people who take AI risk seriously, running from 21st December to 17th January. This page tracks everyone&rsquo;s progress live.</p>
-  <div class="cta-pair">
-    <a class="cta cta-what" href="about.html">
-      <span class="cta-t">What is Pretext?</span>
-      <span class="cta-go">Read about it</span>
-    </a>
-    <a class="cta cta-join" href="pact.html" data-join>
-      <span class="rb-host cta-art" id="joinArt" aria-hidden="true"><canvas class="rb-base"></canvas></span>
-      <span class="cta-t">Join us now</span>
-      <span class="cta-s">You can join part way through! Sign up takes 30 seconds!</span>
-      <span class="cta-go">Sign the pact</span>
-    </a>
+<body>
+<nav id="nav" aria-label="Main"><div class="wrap"><a class="logo" href="./" aria-label="Pretext home"><span class="word">pretext</span><span class="lr" aria-hidden="true"></span></a><a class="home" href="./" aria-current="page"><span class="lo">The sprint</span><span class="sh">Sprint</span></a><a href="about.html"><span class="lo">What is Pretext?</span><span class="sh">About</span></a><a class="btn" href="pact.html">Join us</a></div></nav>
+<main id="pg">
+  <div class="top1"><canvas id="r1" aria-hidden="true"></canvas><div class="wrap"><h1>The sprint</h1><div class="t"><p id="sub">Pretext is a remote four-week winter writing sprint for people who take AI risk seriously, running from 21st December to 17th January. This page tracks everyone’s progress live.</p><div class="row" id="acts"><a class="btn" href="pact.html">Join us now</a><a class="lk" href="about.html">What is Pretext?</a></div></div><div class="tiles" id="say"></div></div></div>
+  <div class="wrap" id="oops" hidden><p class="ld">Everyone’s progress isn’t loading right now. Try refreshing in a minute.</p></div>
+  <div class="gal" id="gal" hidden><div class="pk" id="pk" hidden><div class="wrap gh"><h2>Last week’s favourites</h2><p>Each group’s most-picked piece</p></div><div class="shelf" id="pks" style="margin-top:14px"></div></div><div class="wrap gh dh"><h2 id="ph"></h2></div><div class="tl" id="tl"><canvas id="r2" aria-hidden="true"></canvas><input type="range" id="day" min="1" max="28" value="1" aria-label="Day of the sprint"></div>
+    <div class="wrap pubh"><p class="sm">Drag the ribbon to any day. Every piece gets its own cover: click one to read it.</p><div class="row" style="gap:8px;flex:none;flex-wrap:nowrap"><button class="ar" id="sl" aria-label="Earlier covers"><svg viewBox="0 0 16 16"><path d="M10 2L4 8l6 6"/></svg></button><button class="ar" id="sn" aria-label="More covers"><svg viewBox="0 0 16 16"><path d="M6 2l6 6-6 6"/></svg></button></div></div>
+    <div class="shelf" id="shelf"></div>
   </div>
-</div></header>
-
-<section id="run" class="run s-b" hidden><div class="wrap">
-  <p class="run-note">Everyone who chose to be listed. Star anyone to keep them at the top, or open a row to see their weeks.</p>
-
-  <div class="pulse" id="pulse">
-    <div class="rb-host pulse-art" id="pulseArt" aria-hidden="true"><canvas class="rb-base"></canvas></div>
-    <p class="pulse-say" id="pulseSay"></p>
-  </div>
-
-  <div class="you" id="you" hidden>
-    <div class="you-l">
-      <p class="tag">You</p>
-      <h3 class="ribname"><span id="youName"></span><span class="rib-u" id="youU" aria-hidden="true"></span></h3>
-      <p class="you-streak" id="youStreak"></p>
-      <a class="btn" id="youOpen" href="#">Open your page</a>
-    </div>
-    <div class="you-m">
-      <p class="tag">This week</p>
-      <div class="rmeter" id="youMeter" data-p="0"></div>
-      <p class="you-line" id="youLine"></p>
-    </div>
-    <div class="you-r">
-      <p class="tag">Your weeks</p>
-      <div class="weeks big" id="youWeeks"></div>
-      <div class="wk-names"><span>W1</span><span>W2</span><span>W3</span><span>W4</span></div>
-    </div>
-  </div>
-
-  <div class="friends-head"><h3>Your friends</h3><p>Star anyone below to add them here.</p></div>
-  <div class="friends" id="friends"></div>
-  <div class="fdrawer" id="fdrawer" hidden></div>
-
-  <div class="all-head">
-    <h3>Everyone <small id="count"></small></h3>
-    <div class="tools">
-      <input id="q" type="search" placeholder="Find a writer" aria-label="Find a writer">
-      <div class="chips" id="chips"><button class="on" data-f="all">All</button><button data-f="star">Starred</button></div>
-    </div>
-  </div>
-  <div class="legend2" id="legend"></div>
-  <div class="list" id="list"></div>
-  <p class="more" id="more"></p>
-</div></section>
-
-<footer class="dash-foot">
-  <div class="rb-host foot-art" id="dashFootArt" aria-hidden="true"><canvas class="rb-base"></canvas></div>
-  <div class="wrap">
-    <div>
-      <p class="foot-word">pretext</p>
-      <p class="foot-line">A free winter writing sprint for people who take AI risk seriously. Winter run, 21 December to 17 January.</p>
-    </div>
-    <nav class="foot-links" aria-label="Footer"><a href="about.html">What is Pretext?</a><a href="pact.html">Join us</a><a href="mailto:maxblackbourn@college.harvard.edu">Contact</a></nav>
-  </div>
-</footer>
+  <div class="wrap ev" id="ev" hidden>
+    <div class="you" id="you" hidden><div id="yb"></div><div id="yt"></div><div id="yw"></div><a class="btn" id="yo" href="#">Open your page</a></div>
+    <div class="top"><h2>Everyone<small id="cnt"></small></h2><input class="find" id="find" type="search" placeholder="Find a writer" aria-label="Find a writer"><button class="tab" id="ta" aria-pressed="true">All</button><button class="tab" id="ts" aria-pressed="false">Starred</button><button class="tab" id="tl2" aria-pressed="false" hidden>Goals like yours</button></div>
+    <div class="w h" aria-hidden="true"><span></span><span>Writer</span><span>Latest post</span><span class="rs"><span>W1</span><span>W2</span><span>W3</span><span>W4</span></span><span class="s">Check-ins</span></div><div id="list"></div><div id="more"></div><div id="quiet"></div>
+    <div class="row ky sm soft" id="ky"></div><p class="sm soft" style="margin-top:12px">Everyone who chose to be listed. Whoever has checked in the most is at the top, and rest days count. Star someone to keep them near the top, or click a row to see their weeks.</p></div>
+</main>
+<footer><canvas id="r6" aria-hidden="true"></canvas><div class="wrap"><h2>Get good<br>publicly.</h2><p style="margin:clamp(22px,3vw,40px) 0 24px;max-width:22em;font-size:19px" id="fp">You can join part way through! Sign up takes 30 seconds!</p><div><a class="btn inv" href="pact.html">Join us now</a></div><div class="b"><p class="sm" style="max-width:21em"><span class="lg">pretext</span>A free winter writing sprint for people who take AI risk seriously. Winter run, 21 December to 17 January.</p><div class="row sm"><a href="about.html">What is Pretext?</a><a href="pact.html">Join us</a><a href="mailto:maxblackbourn@college.harvard.edu">Contact</a></div></div></div></footer>
 
 <script src="js/config.js?v=14"></script>
 <script src="js/ribbons.js?v=11"></script>
 <script src="js/brand.js?v=10"></script>
-<script>
-  (function () {
-    var nav = document.getElementById('nav');
-    addEventListener('scroll', function () { nav.classList.toggle('scrolled', scrollY > 10); }, { passive: true });
-    if (window.PretextBrand) { PretextBrand.init(); PretextBrand.form && PretextBrand.form(400); }
-  })();
-</script>
-<script src="js/run.js?v=10"></script>
+<script src="js/silk.js?v=1"></script>
+<script src="js/shapes.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script src="js/sprint.js?v=1"></script>
 </body>
 </html>

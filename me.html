@@ -2,28 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Pretext</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-64.png?v=2" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="css/site.css?v=10">
-<link rel="stylesheet" href="css/me.css?v=11">
-<link rel="stylesheet" href="css/polish.css?v=1">
-<link rel="stylesheet" href="css/human.css?v=3">
-<style>.bl-row{display:flex;gap:10px;margin-top:4px}.bl-row input{flex:1;min-width:0;font:16px/1.4 var(--sans);color:var(--ink);background:#fff;border:1px solid #cfc7d3;border-radius:8px;padding:11px 13px}.bl-row .btn{flex:none}</style>
+<link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css?v=1">
+<link rel="stylesheet" href="css/me2.css?v=1">
 </head>
 <body>
-<div class="page">
-  <div class="rb-host page-art" id="pageArt" aria-hidden="true"><canvas class="rb-base"></canvas></div>
-
-  <nav class="nav" id="nav"><div class="wrap">
-    <a class="logo" href="./" aria-label="Pretext home"><span class="word">pretext</span><span class="lr" aria-hidden="true"></span></a>
-    <a class="me-top" href="./">See everyone</a>
-    <span class="me-streak" id="streak" hidden></span>
-  </div></nav>
-
+<nav id="nav" aria-label="Main"><div class="wrap"><a class="logo" href="./" aria-label="Pretext home"><span class="word">pretext</span><span class="lr" aria-hidden="true"></span></a><a class="home" href="./"><span class="lo">The sprint</span><span class="sh">Sprint</span></a><a href="about.html"><span class="lo">What is Pretext?</span><span class="sh">About</span></a><span class="me-streak" id="streak" hidden></span></div></nav>
+<header class="yh"><canvas id="r9" aria-hidden="true"></canvas><div class="wrap"><h1 class="me-hello" id="hello">Your Pretext</h1><p class="ld me-sub" id="sub"></p></div></header>
   <main class="me" id="app">
     <section id="loading" class="me-loading">
       <p>Opening your Pretext<span class="dots"><i></i><i></i><i></i></span></p>
@@ -35,40 +28,12 @@
     </section>
 
     <section id="main" hidden>
-      <header class="me-head">
-        <h1 class="me-hello" id="hello"></h1>
-        <p class="me-sub" id="sub"></p>
-      </header>
-
       <div class="me-grid">
         <div class="col-a">
           <div class="panel week">
-            <div class="week-head">
-              <button class="wk-nav" id="prev" aria-label="Previous week">&#8249;</button>
-              <div class="wk-title"><b id="wkName"></b><span id="wkDates"></span></div>
-              <button class="wk-nav" id="next" aria-label="Next week">&#8250;</button>
-            </div>
-            <div class="strip" id="strip" role="list"></div>
-            <div class="legend"><span><i class="lg done"></i>Checked in</span><span><i class="lg rest"></i>Rest day</span><span><i class="lg empty"></i>Tap a future day to take it off</span></div>
+            <div class="strip" id="strip"></div>
+            <div class="legend"><span><i class="lg done"></i>Checked in</span><span><i class="lg pub"></i>Published</span><span><i class="lg rest"></i>Day off</span><span>Tap a future day to take it off.</span></div>
           </div>
-          <div class="panel card" id="card"></div>
-        </div>
-
-        <div class="col-b">
-          <div class="panel slackcard" id="slackCard" hidden>
-            <div class="sc-text"><b>Join the Pretext Slack</b><span>Say hello, share what you publish and see what everyone else is writing.</span></div>
-            <div class="sc-act"><a class="btn" id="slackGo" target="_blank" rel="noopener" href="#">Join the Slack</a><button class="sc-hide" id="slackHide" type="button">I've joined</button></div>
-          </div>
-          <div class="panel slackcard" id="matchCard" hidden>
-            <div class="sc-text"><b>Want a partner and/or a group?</b><span>Fill in the form by midnight on Sunday 27 December, Anywhere on Earth time.</span></div>
-            <div class="sc-act"><a class="btn" id="matchGo" href="match">Open the form</a></div>
-          </div>
-          <div class="panel goals" id="goals"></div>
-          <form class="panel listing" id="blogBox" novalidate hidden>
-            <h2>Your blog link</h2>
-            <p class="ls-help">Add your Substack or blog and your name on the homepage will link to it.</p>
-            <div class="bl-row"><input type="url" id="blog" aria-label="Your blog link" placeholder="yourname.substack.com" maxlength="300" autocomplete="url"><button class="btn" id="blogSave" type="submit">Save</button></div>
-          </form>
           <div class="past" id="pastWrap" hidden>
             <h2>Your weeks</h2>
             <div id="past"></div>
@@ -86,6 +51,20 @@
             </ul>
           </div>
         </div>
+
+        <div class="col-b">
+          <div class="panel card" id="card"></div>
+          <div class="panel slackcard" id="slackCard" hidden>
+            <div class="sc-text"><b>Join the Pretext Slack</b><span>Say hello, share what you publish and see what everyone else is writing.</span></div>
+            <div class="sc-act"><a class="btn" id="slackGo" target="_blank" rel="noopener" href="#">Join the Slack</a><button class="sc-hide" id="slackHide" type="button">I’ve joined</button></div>
+          </div>
+          <div class="panel goals" id="goals"></div>
+          <form class="panel listing" id="blogBox" novalidate hidden>
+            <h2>Your blog link</h2>
+            <p class="ls-help">Add your Substack or blog and your name on the homepage will link to it.</p>
+            <div class="bl-row"><input type="url" id="blog" aria-label="Your blog link" placeholder="yourname.substack.com" maxlength="300" autocomplete="url"><button class="btn" id="blogSave" type="submit">Save</button></div>
+          </form>
+        </div>
       </div>
 
       <p class="me-foot">This page is yours. The link is your sign-in, so bookmark it and keep it to yourself.</p>
@@ -94,11 +73,13 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
-</div>
+
 
 <script src="js/config.js?v=14"></script>
 <script src="js/ribbons.js?v=11"></script>
 <script src="js/brand.js?v=10"></script>
-<script src="js/me.js?v=16"></script>
+<script src="js/silk.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script src="js/me2.js?v=1"></script>
 </body>
 </html>
