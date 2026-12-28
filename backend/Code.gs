@@ -1512,7 +1512,7 @@ function matchEmail_(d) {
   if (g) {
     B.push(['p', p
       ? 'You\u2019re also in Group ' + g + ' with about 15 other people. The groups each contain people writing about many different areas in AI safety. I\u2019m adding you to #group-' + g + ' on Slack. Please introduce yourself on there too (feel free to copy and paste your partner introduction!). From now on, post whatever you publish in that channel as well as in #published.'
-      : 'You\u2019re in Group ' + g + ', with about 15 other people. The groups each contain people writing about many different areas in AI safety. I\u2019m adding you to #group-' + g + ' on Slack, so please introduce yourself there! From now on, post whatever you publish in that channel as well as in #published.']);
+      : 'You\u2019ve been matched into Group ' + g + ', with about 15 other people! The groups each contain people writing about many different areas in AI safety. I\u2019m adding you to #group-' + g + ' on Slack, so please introduce yourself there! From now on, post whatever you publish in that channel as well as in #published.']);
     B.push(['btn', 'Open #group-' + g, channel]);
     B.push(['p', 'Remember to read at least three posts from your group each week. On Sunday I\u2019ll ask which one you liked most, and you\u2019ll each post a short reflection on your week in the channel (I\u2019ll provide a short prompt for this).']);
   }
