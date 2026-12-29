@@ -1596,10 +1596,13 @@ function sendMatchEmails() {
 function notMatchedPlan_(admin) {
   const v = admin.getSheetByName('Not matched plan').getDataRange().getValues().slice(1), on = {}, seen = {}, problems = [];
   admin.getSheetByName('Match plan').getDataRange().getValues().slice(1).forEach(function (r) { on[String(r[0]).trim().toLowerCase()] = true; });
+  const L = matchList_(admin), code = {};
+  L.people.forEach(function (x) { code[x.email] = x.token; });
   const people = v.filter(function (r) { return r[0]; }).map(function (r) {
-    const d = { email: String(r[0]).trim(), started: String(r[1]) === 'yes', hi: String(r[2]).trim(), extra: String(r[3] || '').trim() }, e = d.email.toLowerCase();
+    const d = { email: String(r[0]).trim(), token: code[String(r[0]).trim().toLowerCase()], started: String(r[1]) === 'yes', hi: String(r[2]).trim(), extra: String(r[3] || '').trim() }, e = d.email.toLowerCase();
     if (on[e]) problems.push(e + ': was matched');
     if (seen[e]) problems.push(e + ': twice'); seen[e] = true;
+    if (!d.token) problems.push(e + ': no personal link');
     if (!d.hi || !/@/.test(e)) problems.push(e + ': missing name or email');
     return d;
   });
@@ -1611,7 +1614,8 @@ function notMatchedEmail_(d) {
   const B = [['p', 'Hi ' + d.hi + ','],
     ['p', 'Thank you for filling in the matching form! ' + (d.started ? 'You only checked in a few times last week, so I haven\u2019t matched you this time.' : 'You haven\u2019t checked in yet, so I haven\u2019t matched you this time.')]];
   if (d.extra) B.push(['p', d.extra]);
-  B.push(['p', 'I\u2019m doing another round on Monday 4 January. If you check in on at least four days this week (from the 29th December to 3rd January), you\u2019ll be in it if you just reply to this email and confirm that\u2019s something you\u2019d like! I still have your form answers, so you wouldn\u2019t need to re-fill anything out :)']);
+  B.push(['p', 'I\u2019m doing another round on Monday 4 January. If you check in on at least four days this week (from the 29th December to 3rd January, rest days count!), you\u2019ll be in it if you just reply to this email and confirm that\u2019s something you\u2019d like! I still have your form answers, so you wouldn\u2019t need to re-fill anything out :)']);
+  B.push(['btn', 'Check in for today', personalLink_(d.token)]);
   if (!d.started) B.push(['p', 'If something\u2019s getting in the way, or you\u2019re not sure how it all works, please just reply to this and I\u2019ll help!']);
   const m = plainEmail_(B);
   return { subject: 'Partners and groups', html: m.html, text: m.text };
@@ -1620,7 +1624,7 @@ function notMatchedEmail_(d) {
 /** Both kinds, to ORGANISER_EMAIL only. */
 function sendNotMatchedTests() {
   [true, false].forEach(function (started) {
-    const m = notMatchedEmail_({ hi: 'Max', started: started, extra: '' });
+    const m = notMatchedEmail_({ hi: 'Max', started: started, extra: '', token: matchList_(SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID'))).people.filter(function (x) { return x.email === CONFIG.ORGANISER_EMAIL.toLowerCase(); })[0].token });
     MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: '[Test, ' + (started ? '1 to 3 check-ins' : 'never checked in') + '] ' + m.subject, body: m.text, htmlBody: m.html, name: CONFIG.PROGRAM_NAME });
   });
   Logger.log('2 tests sent to ' + CONFIG.ORGANISER_EMAIL + ' only.');
@@ -1646,6 +1650,89 @@ function sendStillWritingTest() {
   const m = stillWritingEmail_({ hi: 'Max', token: me.token });
   MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: '[Test] ' + m.subject, body: m.text, htmlBody: m.html, name: CONFIG.PROGRAM_NAME });
   Logger.log('1 test sent to ' + CONFIG.ORGANISER_EMAIL + ' only.');
+}
+
+// ------------------------------------------------------------------ SENDING THE TWO 29 DECEMBER EMAILS
+
+/** Everyone who has checked in before, but not once from 26 December on (and has no rest days booked ahead).
+ *  Leaves out anyone matched, anyone getting the not matched email, and the organiser. */
+function stillWritingPlan_(admin) {
+  const FROM = '2026-12-26', out = {}, days = {}, names = {};
+  const col = function (tab) { const sh = admin.getSheetByName(tab); return sh ? sh.getDataRange().getValues().slice(1) : []; };
+  col('Match plan').concat(col('Not matched plan')).forEach(function (r) { out[String(r[0]).trim().toLowerCase()] = true; });
+  out[CONFIG.ORGANISER_EMAIL.toLowerCase()] = true;
+  col('First names').forEach(function (r) { names[String(r[0]).trim().toLowerCase()] = String(r[1]).trim(); });
+  const add = function (e, d) { (days[e] = days[e] || []).push(d); };
+  readLog_(admin).forEach(function (e) { if (e.status === 'writing' || e.status === 'rest') add(e.email, e.date); });
+  buildModel_(admin, admin.getSpreadsheetTimeZone()).people.forEach(function (x) { Object.keys(x.days).forEach(function (d) { add(x.email.toLowerCase(), d); }); });
+  const people = matchList_(admin).people.filter(function (x) {
+    const d = days[x.email];
+    return !out[x.email] && d && d.some(function (k) { return k < FROM; }) && !d.some(function (k) { return k >= FROM; });
+  }).map(function (x) {
+    const f = names[x.email] || x.name.split(/\s+/)[0];
+    return { email: x.email, token: x.token, hi: f.charAt(0).toUpperCase() + f.slice(1) };
+  });
+  return { people: people, problems: people.length < 40 || people.length > 70 ? ['unexpected number: ' + people.length] : [] };
+}
+
+/** Sends nothing. Shows who would get each email. */
+function december29Check() {
+  const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID'));
+  [['Not matched', notMatchedPlan_(admin), notMatchedEmail_], ['Still writing', stillWritingPlan_(admin), stillWritingEmail_]].forEach(function (k) {
+    const l = k[1], odd = l.people.filter(function (d) { return /undefined|NaN|null|\[|\]/.test(k[2](d).text); });
+    Logger.log(k[0] + ': ' + l.people.length + ' people. Problems: ' + (l.problems.join('; ') || 'none') + '. Odd text: ' + (odd.length || 'none') + '. Names: ' + l.people.map(function (d) { return d.hi; }).join(', '));
+  });
+  Logger.log('Quota left: ' + MailApp.getRemainingDailyQuota());
+}
+
+/** Sends to a list once each, recording every address in the tab. True if it ran out of time and needs another go. */
+function sendOnce_(admin, tab, l, make) {
+  const props = PropertiesService.getScriptProperties(), running = Number(props.getProperty('SENDING') || 0);
+  if (running && Date.now() - running < 7 * 60 * 1000) { Logger.log('Another send is already running.'); return false; }
+  props.setProperty('SENDING', String(Date.now()));
+  try {
+    const t0 = Date.now(), log = ensureSheet_(admin, tab, ['Email', 'Sent', 'Subject']), done = {}, failed = [];
+    log.getDataRange().getValues().slice(1).forEach(function (r) { done[String(r[0]).trim().toLowerCase()] = true; });
+    let sent = 0, stopped = '';
+    l.people.forEach(function (d) {
+      if (stopped || done[d.email.toLowerCase()]) return;
+      if (MailApp.getRemainingDailyQuota() < 10) { stopped = 'quota'; return; }
+      if (Date.now() - t0 > 4.5 * 60 * 1000) { stopped = 'time'; return; }
+      const m = make(d);
+      try { MailApp.sendEmail({ to: d.email, subject: m.subject, body: m.text, htmlBody: m.html, name: CONFIG.PROGRAM_NAME, replyTo: CONFIG.ORGANISER_EMAIL || undefined }); }
+      catch (e) { failed.push(d.email + ' (' + e.message + ')'); return; }
+      log.appendRow([d.email, new Date(), m.subject]); SpreadsheetApp.flush(); sent++;
+    });
+    Logger.log('Sent ' + sent + '.' + (failed.length ? ' Failed: ' + failed.join(', ') + '.' : '') + (stopped ? ' Stopped: ' + stopped + '.' : ' All done.'));
+    return stopped === 'time';
+  } finally { props.deleteProperty('SENDING'); }
+}
+
+/** The real not matched send. */
+function sendNotMatchedEmails() {
+  const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID')), l = notMatchedPlan_(admin);
+  if (l.problems.length || l.people.length !== 29) { Logger.log('Nothing sent. ' + l.people.length + ' people. ' + l.problems.join('; ')); return; }
+  sendOnce_(admin, 'Not matched emails sent', l, notMatchedEmail_);
+}
+
+/** The real Still writing send. Works the list out afresh, so anyone who checks in before then is left out. */
+function sendStillWritingEmails() {
+  const now = Date.now();
+  if (now < Date.parse('2026-12-29T20:00:00Z') || now > Date.parse('2026-12-30T08:00:00Z')) { Logger.log('Nothing sent. Only runs between 8pm on 29 December and 8am on 30 December.'); return; }
+  const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID')), l = stillWritingPlan_(admin);
+  if (l.problems.length) { Logger.log('Nothing sent. ' + l.problems.join('; ')); return; }
+  if (sendOnce_(admin, 'Still writing emails sent', l, stillWritingEmail_)) ScriptApp.newTrigger('sendStillWritingEmails').timeBased().after(60 * 1000).create();
+}
+
+/** Tonight at 20:15 London. Running this again replaces the earlier one. */
+function scheduleStillWriting() {
+  cancelStillWriting();
+  ScriptApp.newTrigger('sendStillWritingEmails').timeBased().at(new Date('2026-12-29T20:15:00Z')).create();
+  Logger.log('Still writing scheduled for 20:15 London. Triggers now: ' + ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }).join(', '));
+}
+
+function cancelStillWriting() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'sendStillWritingEmails') ScriptApp.deleteTrigger(t); });
 }
 
 // ------------------------------------------------------------------ STATS
