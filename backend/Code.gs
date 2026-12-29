@@ -1631,7 +1631,7 @@ function sendNotMatchedTests() {
 /** Max's wording. For people who have checked in before but have missed at least three days in a row. */
 function stillWritingEmail_(d) {
   const m = plainEmail_([['p', 'Hi ' + d.hi + ','],
-    ['p', 'I\u2019m sending this email to people who have checked in before but have now missed at least three days in a row. I just wanted to check in! Let me know if I can be of any support - I read and respond to all emails I get.'],
+    ['p', 'I\u2019m sending this email to people who have checked in before but have now missed at least three days in a row. I just want to check how things are going! Let me know if I can be of any support - I read and respond to all emails I get.'],
     ['p', 'If you would like to keep going, there\u2019s nothing to catch up on. It would just be carrying on with checking in.'],
     ['p', 'If you would like some additional help with accountability, I\u2019m also matching people with partners and groups for weeks 3 and 4. You\u2019d need to check in on at least four days between the 29th December and 3rd January and fill in this form:'],
     ['btn', 'Fill in the form', matchLink_(d.token)],
