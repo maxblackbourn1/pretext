@@ -1483,12 +1483,32 @@ function matchPlan_(admin) {
   return { people: people, problems: problems };
 }
 
-/** Max's wording (his doc, 28 December). */
-function matchEmail_(d) {
-  const site = CONFIG.WEBSITE_URL, p = d.partner, g = d.group;
+/** Turns [['p', text], ['ol', [..]], ['ul', [..]], ['btn', label, href]] into the plain Pretext email, signed by Max. */
+function plainEmail_(B) {
+  const site = CONFIG.WEBSITE_URL;
   const esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   const sans = "Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif", INK2 = '#4a4550', PLUM = '#5a1f6e';
   const st = 'font-weight:400;font-size:16px;line-height:1.65;font-family:' + sans + ';color:' + INK2;
+  const inner = B.map(function (b) {
+    if (b[0] === 'p') return '<p style="margin:0 0 16px;' + st + '">' + esc(b[1]) + '</p>';
+    if (b[0] === 'btn') return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 24px"><tr><td bgcolor="' + PLUM + '" style="border-radius:999px;background:' + PLUM + '"><a href="' + esc(b[2]) + '" style="display:inline-block;padding:15px 32px;font-weight:700;font-size:16px;font-family:' + sans + ';color:#ffffff;text-decoration:none;border-radius:999px">' + esc(b[1]) + '</a></td></tr></table>';
+    return '<' + b[0] + ' style="margin:0 0 16px;padding-left:24px;' + st + '">' + b[1].map(function (t) { return '<li style="margin:0 0 6px;' + st + '">' + esc(t) + '</li>'; }).join('') + '</' + b[0] + '>';
+  }).join('') + '<p style="margin:0;' + st + '">All my best,<br>Max</p>';
+  const html = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><style>' +
+    [400, 700].map(function (w) { return '@font-face{font-family:Manrope;font-weight:' + w + ';src:url(' + site + '/fonts/manrope-latin-' + w + '-normal.woff2) format("woff2")}'; }).join('') +
+    '@media (max-width:520px){.px{padding-left:24px!important;padding-right:24px!important}}</style></head><body style="margin:0;padding:0;background:#f3f0f4">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f0f4"><tr><td align="center" style="padding:32px 12px">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:28px;overflow:hidden;border:1px solid #e9e5ea">' +
+    '<tr><td bgcolor="#141217" style="background:#141217"><a href="' + site + '"><img src="' + site + '/img/email-header-2.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:34px;color:#ffffff"></a></td></tr>' +
+    '<tr><td class="px" style="padding:40px 48px 44px">' + inner + '</td></tr></table>' +
+    '<p style="margin:18px 0 0;font-size:12px;font-family:' + sans + ';color:#9a93a0">You\'re getting this because you signed the pact at <a href="' + site + '" style="color:#9a93a0">pretextwriting.com</a>.</p></td></tr></table></body></html>';
+  const text = B.map(function (b) { return b[0] === 'p' ? b[1] : b[0] === 'btn' ? b[1] + ': ' + b[2] : b[1].map(function (t, i) { return (b[0] === 'ol' ? (i + 1) + '. ' : '- ') + t; }).join('\n'); }).concat('All my best,\nMax').join('\n\n');
+  return { html: html, text: text };
+}
+
+/** Max's wording (his doc, 28 December). */
+function matchEmail_(d) {
+  const p = d.partner, g = d.group;
   const channel = g ? 'https://app.slack.com/client/T0CU3S6HYLB/' + GROUP_CHANNELS[g - 1] : '';
   const B = []; // ['p', text] | ['ol', [..]] | ['ul', [..]] | ['btn', label, href]
   B.push(['p', 'Hi ' + d.hi + ',']);
@@ -1516,21 +1536,8 @@ function matchEmail_(d) {
     B.push(['btn', 'Open #group-' + g, channel]);
     B.push(['p', 'Remember to read at least three posts from your group each week. On Sunday I\u2019ll ask which one you liked most, and you\u2019ll each post a short reflection on your week in the channel (I\u2019ll provide a short prompt for this).']);
   }
-  const inner = B.map(function (b) {
-    if (b[0] === 'p') return '<p style="margin:0 0 16px;' + st + '">' + esc(b[1]) + '</p>';
-    if (b[0] === 'btn') return '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 24px"><tr><td bgcolor="' + PLUM + '" style="border-radius:999px;background:' + PLUM + '"><a href="' + esc(b[2]) + '" style="display:inline-block;padding:15px 32px;font-weight:700;font-size:16px;font-family:' + sans + ';color:#ffffff;text-decoration:none;border-radius:999px">' + esc(b[1]) + '</a></td></tr></table>';
-    return '<' + b[0] + ' style="margin:0 0 16px;padding-left:24px;' + st + '">' + b[1].map(function (t) { return '<li style="margin:0 0 6px;' + st + '">' + esc(t) + '</li>'; }).join('') + '</' + b[0] + '>';
-  }).join('') + '<p style="margin:0;' + st + '">All my best,<br>Max</p>';
-  const html = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><style>' +
-    [400, 700].map(function (w) { return '@font-face{font-family:Manrope;font-weight:' + w + ';src:url(' + site + '/fonts/manrope-latin-' + w + '-normal.woff2) format("woff2")}'; }).join('') +
-    '@media (max-width:520px){.px{padding-left:24px!important;padding-right:24px!important}}</style></head><body style="margin:0;padding:0;background:#f3f0f4">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f0f4"><tr><td align="center" style="padding:32px 12px">' +
-    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:28px;overflow:hidden;border:1px solid #e9e5ea">' +
-    '<tr><td bgcolor="#141217" style="background:#141217"><a href="' + site + '"><img src="' + site + '/img/email-header-2.png" width="600" alt="pretext" style="display:block;width:100%;height:auto;border:0;font-family:Georgia,serif;font-style:italic;font-size:34px;color:#ffffff"></a></td></tr>' +
-    '<tr><td class="px" style="padding:40px 48px 44px">' + inner + '</td></tr></table>' +
-    '<p style="margin:18px 0 0;font-size:12px;font-family:' + sans + ';color:#9a93a0">You\'re getting this because you signed the pact at <a href="' + site + '" style="color:#9a93a0">pretextwriting.com</a>.</p></td></tr></table></body></html>';
-  const text = B.map(function (b) { return b[0] === 'p' ? b[1] : b[0] === 'btn' ? b[1] + ': ' + b[2] : b[1].map(function (t, i) { return (b[0] === 'ol' ? (i + 1) + '. ' : '- ') + t; }).join('\n'); }).concat('All my best,\nMax').join('\n\n');
-  return { subject: p ? 'Your partner is ' + p.name : 'You\u2019re in Group ' + g, html: html, text: text };
+  const m = plainEmail_(B);
+  return { subject: p ? 'Your partner is ' + p.name : 'You\u2019re in Group ' + g, html: m.html, text: m.text };
 }
 
 /** Sends nothing. Counts, problems and anything that looks unfinished. */
@@ -1575,6 +1582,42 @@ function sendMatchEmails() {
     });
     Logger.log('Sent ' + sent + '.' + (failed.length ? ' Failed: ' + failed.join(', ') + '.' : '') + (stopped ? ' Stopped: ' + stopped : ' All done.'));
   } finally { props.deleteProperty('SENDING'); }
+}
+
+// ------------------------------------------------------------------ NOT MATCHED EMAILS (29 December)
+// Who gets one lives in the private admin sheet, tab "Not matched plan": Email, Checked in (yes/no), First name, Extra line.
+
+function notMatchedPlan_(admin) {
+  const v = admin.getSheetByName('Not matched plan').getDataRange().getValues().slice(1), on = {}, seen = {}, problems = [];
+  admin.getSheetByName('Match plan').getDataRange().getValues().slice(1).forEach(function (r) { on[String(r[0]).trim().toLowerCase()] = true; });
+  const people = v.filter(function (r) { return r[0]; }).map(function (r) {
+    const d = { email: String(r[0]).trim(), started: String(r[1]) === 'yes', hi: String(r[2]).trim(), extra: String(r[3] || '').trim() }, e = d.email.toLowerCase();
+    if (on[e]) problems.push(e + ': was matched');
+    if (seen[e]) problems.push(e + ': twice'); seen[e] = true;
+    if (!d.hi || !/@/.test(e)) problems.push(e + ': missing name or email');
+    return d;
+  });
+  return { people: people, problems: problems };
+}
+
+/** Max's wording (his doc, 29 December). */
+function notMatchedEmail_(d) {
+  const B = [['p', 'Hi ' + d.hi + ','],
+    ['p', 'Thank you for filling in the matching form! ' + (d.started ? 'You only checked in a few times last week, so I haven\u2019t matched you this time.' : 'You haven\u2019t checked in yet, so I haven\u2019t matched you this time.')]];
+  if (d.extra) B.push(['p', d.extra]);
+  B.push(['p', 'I\u2019m doing another round on Monday 4 January. If you check in on at least four days this week (from the 29th December to 3rd January), you\u2019ll be in it if you just reply to this email and confirm that\u2019s something you\u2019d like! I still have your form answers, so you wouldn\u2019t need to re-fill anything out :)']);
+  if (!d.started) B.push(['p', 'If something\u2019s getting in the way, or you\u2019re not sure how it all works, please just reply to this and I\u2019ll help!']);
+  const m = plainEmail_(B);
+  return { subject: 'Partners and groups', html: m.html, text: m.text };
+}
+
+/** Both kinds, to ORGANISER_EMAIL only. */
+function sendNotMatchedTests() {
+  [true, false].forEach(function (started) {
+    const m = notMatchedEmail_({ hi: 'Max', started: started, extra: '' });
+    MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: '[Test, ' + (started ? '1 to 3 check-ins' : 'never checked in') + '] ' + m.subject, body: m.text, htmlBody: m.html, name: CONFIG.PROGRAM_NAME });
+  });
+  Logger.log('2 tests sent to ' + CONFIG.ORGANISER_EMAIL + ' only.');
 }
 
 // ------------------------------------------------------------------ STATS
