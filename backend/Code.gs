@@ -1167,10 +1167,15 @@ function dayTwoEmail_(d, link, dayOne) {
 
 // ------------------------------------------------------------------ MATCHING FORM (pretextwriting.com/match)
 
-const MATCH_CLOSES = '2026-12-28T12:00:00Z';   // midnight on Sunday 27 December, Anywhere on Earth
+const MATCH_CLOSES = '2027-01-04T12:00:00Z';   // round two: midnight on Sunday 3 January, Anywhere on Earth
 const MATCH_HEADERS = ['Updated', 'Email', 'Name', 'Wants', 'Topics', 'Ideas', 'Experience', 'Country code', 'Country', 'Time zone',
   'Slack name', 'Partner request', 'Notes', 'Agreed partner', 'Agreed group'];
 function matchClosed_() { return Date.now() >= new Date(MATCH_CLOSES).getTime(); }
+/** Already has a partner or a group, so the form is not for them. */
+function alreadyMatched_(admin, email) {
+  const sh = admin.getSheetByName('Match plan');
+  return !!sh && sh.getRange(1, 1, sh.getLastRow(), 1).getValues().some(function (r) { return String(r[0]).trim().toLowerCase() === email; });
+}
 function matchLink_(token) { return (CONFIG.WEBSITE_URL || 'https://www.pretextwriting.com') + '/match?id=' + token; }
 
 function matchRow_(sh, email) {
@@ -1190,7 +1195,7 @@ function matchPayload_(token) {
   const sh = admin.getSheetByName('Matching');
   const hit = sh ? matchRow_(sh, email) : null;
   const t = function (i) { return String(hit.v[i] === undefined ? '' : hit.v[i]).replace(/^'/, ''); };
-  return { ok: true, name: me.name, closed: matchClosed_(), answers: hit ? {
+  return { ok: true, name: me.name, closed: matchClosed_(), matched: alreadyMatched_(admin, email), answers: hit ? {
     want: t(3), topics: t(4) ? t(4).split(' | ') : [], idea: t(5), exp: t(6), country: t(7), tz: t(9), slack: t(10), friend: t(11), more: t(12),
     okP: t(13) === 'yes', okG: t(14) === 'yes' } : null };
 }
@@ -1211,6 +1216,7 @@ function saveMatch_(p) {
   lock.waitLock(20000);
   try {
     const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID'));
+    if (alreadyMatched_(admin, email)) return { ok: false, error: 'matched' };
     const sh = ensureSheet_(admin, 'Matching', MATCH_HEADERS);
     const me = signupFor_(admin, email);
     const row = [new Date(), email, me ? me.name : '', want, a.topics, a.idea, a.exp, a.country, a.countryName, a.tz, a.slack, a.friend, a.more, pa ? 'yes' : '', gr ? 'yes' : '']
@@ -1618,6 +1624,28 @@ function sendNotMatchedTests() {
     MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: '[Test, ' + (started ? '1 to 3 check-ins' : 'never checked in') + '] ' + m.subject, body: m.text, htmlBody: m.html, name: CONFIG.PROGRAM_NAME });
   });
   Logger.log('2 tests sent to ' + CONFIG.ORGANISER_EMAIL + ' only.');
+}
+
+// ------------------------------------------------------------------ STILL WRITING EMAIL (29 December)
+
+/** Max's wording. For people who have checked in before but have missed at least three days in a row. */
+function stillWritingEmail_(d) {
+  const m = plainEmail_([['p', 'Hi ' + d.hi + ','],
+    ['p', 'I\u2019m sending this email to people who have checked in before but have now missed at least three days in a row. I just wanted to check in! Let me know if I can be of any support - I read and respond to all emails I get.'],
+    ['p', 'If you would like to keep going, there\u2019s nothing to catch up on. It would just be carrying on with checking in.'],
+    ['p', 'If you would like some additional help with accountability, I\u2019m also matching people with partners and groups for weeks 3 and 4. You\u2019d need to check in on at least four days between the 29th December and 3rd January and fill in this form:'],
+    ['btn', 'Fill in the form', matchLink_(d.token)],
+    ['p', 'I won\u2019t send you any more reminders after this. I hope you\u2019ll consider continuing to read and write and, more broadly, move forward with the goals you\u2019ve set yourself :)']]);
+  return { subject: 'Still writing?', html: m.html, text: m.text };
+}
+
+/** To ORGANISER_EMAIL only, with the organiser's own form link. */
+function sendStillWritingTest() {
+  const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID'));
+  const me = matchList_(admin).people.filter(function (x) { return x.email === CONFIG.ORGANISER_EMAIL.toLowerCase(); })[0];
+  const m = stillWritingEmail_({ hi: 'Max', token: me.token });
+  MailApp.sendEmail({ to: CONFIG.ORGANISER_EMAIL, subject: '[Test] ' + m.subject, body: m.text, htmlBody: m.html, name: CONFIG.PROGRAM_NAME });
+  Logger.log('1 test sent to ' + CONFIG.ORGANISER_EMAIL + ' only.');
 }
 
 // ------------------------------------------------------------------ STATS

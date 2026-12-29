@@ -79,10 +79,11 @@ textarea{min-height:92px;resize:vertical;display:block}
 <p class="lead n" id="load" role="status">Opening your form...</p>
 <div id="bad" class="n" hidden><h1>Hmm, that link didn’t work.</h1><p class="lead">Use the link from your Pretext email. If it still doesn’t work, reply to that email and Max will sort it out.</p></div>
 <div id="shut" class="n" hidden><h1>The form has closed.</h1><p class="lead">If you still want a partner or a group, <a href="mailto:maxblackbourn@college.harvard.edu" style="text-decoration:underline">message me</a>.</p></div>
+<div id="has" class="n" hidden><h1>You’ve already been matched!</h1><p class="lead">There’s nothing to fill in. If something isn’t working with your partner or group, <a href="mailto:maxblackbourn@college.harvard.edu" style="text-decoration:underline">message me</a>.</p></div>
 <div id="f" hidden>
 <h1 class="n">Want a partner and/or a group?</h1>
-<p class="lead n">This should take about two minutes. I need your answers by midnight on Sunday 27 December (Anywhere on Earth time). Matching will happen Monday 28 December.</p>
-<section class="p n"><h2>Who can be matched?</h2><p>Those who have checked in on at least five of the first seven days (from the 21st to 27th December). Rest days count.</p><details><summary>Missed some days, opted out before, or expecting a pod of four?</summary><p>If you opted out of matching when you signed up but are now interested, no problem, fill this in!</p><p>If you had any circumstances preventing you from checking in at least five times in the first week and you are keen to be matched, <a href="mailto:maxblackbourn@college.harvard.edu">message me</a> as soon as you can.</p><p>Please note that pods of four have been changed to a partner and a larger group. The partner helps to keep you on track while the larger group is designed to stay more active even if a few people go quiet (which I was concerned about with a group of only four).</p></details></section>
+<p class="lead n">This should take about two minutes. I need your answers by midnight on Sunday 3 January (Anywhere on Earth time). Matching for weeks 3 and 4 will happen Monday 4 January.</p>
+<section class="p n"><h2>Who can be matched?</h2><p>Those who check in on at least four days between 29 December and 3 January. Rest days count.</p><details><summary>Missed some days, opted out before, or expecting a pod of four?</summary><p>If you opted out of matching when you signed up but are now interested, no problem, fill this in!</p><p>If you had any circumstances preventing you from checking in on four days and you are keen to be matched, <a href="mailto:maxblackbourn@college.harvard.edu">message me</a> as soon as you can.</p><p>Please note that pods of four have been changed to a partner and a larger group. The partner helps to keep you on track while the larger group is designed to stay more active even if a few people go quiet (which I was concerned about with a group of only four).</p></details></section>
 <div class="exp">
 <section class="p"><h2>If you have a partner</h2><p class="rec"><b>Highly recommended for achieving your writing goals.</b> About 20 minutes a week, plus short daily messages.</p><ul class="tl"><li>Message each other every day</li><li>Read and thoughtfully comment on at least one of their pieces a week</li><li>Support them in reaching their weekly goal</li></ul><details><summary>See the full details</summary><p>Your partner will likely have similar broad AI safety focuses to you and a similar level of experience.</p><ul>
 <li>Send them a paragraph within a day of being matched. Say who you are, what you’re writing about and how many pieces you want to publish each week.</li>
@@ -105,13 +106,13 @@ textarea{min-height:92px;resize:vertical;display:block}
 <section class="p n" id="q-topics"><h2>What are you mostly writing about?</h2><p class="help">Pick one or two.</p><div class="o two" id="topics"></div>
 <div id="ideaW" hidden><label class="sub" for="idea">What are you curious about, or what might you write about? Even a rough idea helps me match you.</label><textarea id="idea"></textarea></div></section>
 <section class="p n" id="q-exp"><h2>How much AI safety have you done?</h2><p class="help">Whichever is closest. I’ll use this to find you a partner at a similar stage and to mix up the groups.</p><div class="o" id="exp"></div></section>
-<section class="p n" id="q-country"><h2><label for="country">Where will you be from 28 December to 17 January?</label></h2><p class="help">Pick the country you’ll be in for most of it.</p>
+<section class="p n" id="q-country"><h2><label for="country">Where will you be from 4 January to 17 January?</label></h2><p class="help">Pick the country you’ll be in for most of it.</p>
 <div class="cb"><input type="text" id="country" role="combobox" aria-expanded="false" aria-controls="cl" aria-autocomplete="list" autocomplete="off" placeholder="Search countries"><ul id="cl" role="listbox" hidden></ul></div>
 <div id="tzW" hidden><label class="sub" for="tz">Which time zone?</label><select id="tz"></select></div></section>
 <section class="p n" id="q-slack"><h2><label for="slack">What’s your name on Slack?</label></h2><p class="help">You need to be on our Slack for this, since that’s where partners and groups talk. If you haven’t joined yet, you can <a href="https://join.slack.com/t/pretext-workspace/shared_invite/zt-4lgevf7p0-KpVurfXOGiPwXqtvrGmSUg" target="_blank" rel="noopener">do it here</a>.</p><input type="text" id="slack" autocomplete="name"></section>
 <section class="p n" id="q-friend"><h2><label for="friend">Is there anyone you want as your partner?</label></h2><p class="help">You can skip this. If you do have someone, write their full name and make sure they put yours too.</p><input type="text" id="friend" autocomplete="off"></section>
 <section class="p n"><h2><label for="more">Anything else I should know?</label></h2><p class="help">You can skip this one too. Only I’ll see it.</p><textarea id="more"></textarea></section>
-<p class="small n"><span id="sP">Your partner will see your name, email, weekly goal, anything you’ve published and what you write in your daily check-ins from 28 December. </span><span id="sG">Your group will see your name and what you’ve published. </span>That’s true even if you’re private on the homepage.</p>
+<p class="small n"><span id="sP">Your partner will see your name, email, weekly goal, anything you’ve published and what you write in your daily check-ins from 4 January. </span><span id="sG">Your group will see your name and what you’ve published. </span>That’s true even if you’re private on the homepage.</p>
 </div>
 <div class="n" id="end" hidden><button class="go" id="send" type="button">Send</button><p class="err" id="fail" role="alert" hidden style="margin:14px 0 0"></p></div>
 </div>
@@ -196,8 +197,8 @@ const check=()=>{const e=[];
  if(!(S.slack||'').trim())e.push(['slack','I need your Slack name so people can find you.'])}
  return e};
 function finish(){
- $('d').innerHTML=S.want==='neither'?`<h1>Thanks, ${esc(NAME)}!</h1><p class="lead">No problem, you’ll carry on by yourself. If you change your mind, you can come back and edit this until midnight on Sunday 27 December, Anywhere on Earth time.</p><button class="sec" id="edit" type="button">Change my answers</button>`
- :`<h1>Thanks, ${esc(NAME)}!</h1><p class="lead">I’ll email you on Monday 28 December, in the evening London (GMT) time. Keep checking in until then to make sure you hit at least five in this first week to be matched!</p><p style="color:var(--ink2);margin:0 0 20px">You can change your answers until midnight on Sunday, Anywhere on Earth time.</p><button class="sec" id="edit" type="button">Change my answers</button>`;
+ $('d').innerHTML=S.want==='neither'?`<h1>Thanks, ${esc(NAME)}!</h1><p class="lead">No problem, you’ll carry on by yourself. If you change your mind, you can come back and edit this until midnight on Sunday 3 January, Anywhere on Earth time.</p><button class="sec" id="edit" type="button">Change my answers</button>`
+ :`<h1>Thanks, ${esc(NAME)}!</h1><p class="lead">I’ll email you on Monday 4 January, in the evening London (GMT) time. Make sure you check in on at least four days between 29 December and 3 January to be matched!</p><p style="color:var(--ink2);margin:0 0 20px">You can change your answers until midnight on Sunday 3 January, Anywhere on Earth time.</p><button class="sec" id="edit" type="button">Change my answers</button>`;
  $('f').hidden=true;$('d').hidden=false;$('edit').onclick=()=>{$('d').hidden=true;$('f').hidden=false;$('q-want').scrollIntoView({block:'start'})}}
 $('send').addEventListener('click',()=>{['want','topics','exp','country','slack'].forEach(clear);const er=check();
  er.forEach(([q,m])=>{const s=$('q-'+q);s.classList.add('bad');s.insertAdjacentHTML('beforeend',`<p class="er" role="alert">${m}</p>`)});
@@ -208,6 +209,7 @@ async function post(){
  const y=yes(),body=new URLSearchParams({action:'match',id:token,want:S.want,topics:y?S.topics.join(' | '):'',idea:y&&S.topics.includes(NI)?S.idea||'':'',exp:y?S.exp:'',country:y?S.country:'',countryName:y?dn.of(S.country):'',tz:y?S.tz||'':'',slack:y?S.slack:'',friend:P()?S.friend||'':'',more:y?S.more||'':'',okP:P()&&S.okP?'yes':'',okG:G()&&S.okG?'yes':''});
  try{const q=await(await fetch(API,{method:'POST',body})).json();
   if(q&&q.error==='closed'){$('f').hidden=true;$('shut').hidden=false;scrollTo(0,0);return}
+  if(q&&q.error==='matched'){$('f').hidden=true;$('has').hidden=false;scrollTo(0,0);return}
   if(!q||!q.ok)throw 0;
   finish();scrollTo(0,0);$('d').focus({preventScroll:true})}
  catch(e){$('fail').textContent='That didn’t send. Check your connection and try again. Your answers are still here.';$('fail').hidden=false}
@@ -222,6 +224,7 @@ async function boot(){
  try{localStorage.setItem('pretext_id',token)}catch(e){}
  $('mine').href='me?id='+encodeURIComponent(token);$('mine').textContent='Your Pretext';
  $('load').hidden=true;
+ if(q.matched){$('has').hidden=false;return}
  if(q.closed){$('shut').hidden=false;return}
  if(q.answers){S={...S,...q.answers};for(const i of FIELDS)$(i).value=S[i]||'';if(S.country)ci.value=dn.of(S.country)}
  $('f').hidden=false;sync();if(q.answers)finish();
