@@ -25,7 +25,7 @@ window.PX = (() => {
   const add = defs => { Object.assign(D, defs); Object.keys(defs).forEach(up) };
   const ptr = { x: 0, y: 0 }; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1 } });
   const frame = []; let last = 0;
-  const tick = n => { requestAnimationFrame(tick); if (n - last < 24 || document.hidden) return; last = n; const P = SILK_P; P.x += (ptr.x - P.x) * .05; P.y += (ptr.y - P.y) * .05; frame.forEach(f => f()); for (const i of seen) if (live[i]) live[i].draw((n - t0) / 1000) };
+  const tick = n => { requestAnimationFrame(tick); if (n - last < 24 || document.hidden) return; last = n; const P = SILK_P; P.x += (ptr.x - P.x) * .05; P.y += (ptr.y - P.y) * .05; frame.forEach(f => f()); for (const i of seen) { const s = live[i]; if (s && !s.busy) s.draw((n - t0) / 1000 - (s.off || 0)) } };
   const redo = []; let lw = innerWidth;
   new ResizeObserver(() => { if (innerWidth !== lw) { lw = innerWidth; redo.forEach(f => f()); Object.keys(D).forEach(up) } }).observe(document.body);
 

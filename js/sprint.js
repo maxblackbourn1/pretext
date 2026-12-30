@@ -66,37 +66,110 @@
   // ---------- covers
   const rnd = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
   const hash = s => { let h = 7; for (const c of s) h = Math.imul(h ^ c.charCodeAt(), 16777619); return h >>> 0 };
-  let snapS = null, snapC = null;
-  function snap(cv, def) { const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; if (!snapC) { snapC = document.createElement('canvas'); snapC.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none'; document.body.append(snapC); snapS = Silk(snapC, { keep: 1, seg: 220, still: 1, ...def }) } if (!snapS) return; snapC.style.width = w + 'px'; snapC.style.height = h + 'px'; snapS.use({ still: 1, ...def }); snapS.size(); snapS.draw(2); cv.width = snapC.width; cv.height = snapC.height; cv.getContext('2d').drawImage(snapC, 0, 0); snapC.style.width = snapC.style.height = '1px' }
+  let snapS = null, snapC = null, snapW = 0, snapH = 0;
+  function snap(cv, def, w, h) {
+    if (!w || !h) return false;
+    if (!snapC) { snapC = document.createElement('canvas'); snapC.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none'; document.body.append(snapC); snapS = Silk(snapC, { keep: 1, seg: 220, still: 1, ...def }) }
+    if (!snapS) return true;
+    snapS.use({ still: 1, ...def });
+    if (w !== snapW || h !== snapH) { snapC.style.width = w + 'px'; snapC.style.height = h + 'px'; snapS.size(); snapC.style.width = snapC.style.height = '1px'; snapW = w; snapH = h }   // resizing is slow, so only when it changes
+    snapS.draw(2); cv.width = snapC.width; cv.height = snapC.height; cv.getContext('2d').drawImage(snapC, 0, 0); return true;
+  }
   const G = [['#4a1cb8', '#fff', 'ice', 0], ['#ffb98f', '#130d1c', 'silk', 0], ['#0f0a18', '#fff', 'night', 1], ['#f4503f', '#fff', 'ember', 0], ['#c9f0e4', '#0b2a5a', 'sea', 0], ['#ffffff', '#130d1c', 'silk', 0], ['#ffd9e6', '#3b0f35', 'dusk', 0], ['#12307f', '#fff', 'sea', 1], ['#ffcf5c', '#2b1138', 'ink', 0], ['#d3c6ff', '#130d1c', 'ember', 0]];
   // shape, colour, direction and light all come from the link, and neighbours never match
   const SK = Object.keys(SHAPES);
   const pick = (L, n, gap, salt) => { const o = []; L.forEach(u => { let i = hash(salt + u) % n; while (o.slice(-gap).includes(i)) i = (i + 1) % n; o.push(i) }); return o };
   function def(u, g, k) { const r = rnd(hash(u)), s = SHAPES[k], f = r() < .5, dt = (r() - .5) * .35, dw = .93 + r() * .16, dy = (r() - .5) * .05; return { fil: 0, sway: 0, breathe: 0, pts: s.p.map(p => [f ? 1 - p[0] : p[0], p[1] + dy + .03]), w: s.w.map(v => v * dw), tw: s.t.map(v => f ? dt - v : v + dt), pal: SILK_PAL[g[2]], dark: g[3], veil: 2.1 + r() * .7, fea: .55 + r() * .15, shade: .32, at: W => [0, 0, W] } }
-  // each cover is painted just before it comes into view
-  const ink = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { ink.unobserve(e.target); snap(e.target.firstChild, e.target._d) } }), { rootMargin: '300px 900px' });
-  function covers(el, P) {
-    const S = pick(P.map(p => p.u), SK.length, 4, ''), C = pick(P.map(p => p.u), G.length, 3, 'c');
-    el.innerHTML = P.map((p, i) => { const g = G[C[i]], l = p.t.length; return `<a class="cv${l > 62 ? ' xs' : l > 38 ? ' s' : ''}" ${p.h ? `href="${esc(p.h)}" target="_blank" rel="noopener"` : 'tabindex="0"'} style="background:${g[0]};color:${g[1]}"><canvas aria-hidden="true"></canvas><b>${esc(p.t)}</b><span>${esc(p.a)}</span></a>` }).join('');
-    el.scrollLeft = 0; [...el.children].forEach((e, i) => { e._d = def(P[i].u, G[C[i]], SK[S[i]]); ink.observe(e) });
+  // Covers are painted once and kept. Ones on screen go first, one a frame, and never while a finger is moving the ribbon.
+  const KEEP = innerWidth < 700 ? 40 : 60, want = new Set(), soon = [], kept = []; let pumping = false, moved = 0, scrolled = 0;
+  addEventListener('scroll', () => { scrolled = performance.now() }, { passive: true });
+  function paint(e) {
+    want.delete(e); if (e._ok) return;
+    const w = e.offsetWidth || e._w || 0, h = e.offsetHeight || e._h || 0;
+    if (!snap(e.firstChild, e._d, w, h)) return;
+    e._ok = true; e.classList.add('on'); kept.push(e);
+    while (kept.length > KEEP) { const i = kept.findIndex(x => !x.isConnected); if (i < 0) break; const x = kept.splice(i, 1)[0]; x._ok = false; x.classList.remove('on'); x.firstChild.width = x.firstChild.height = 0 }
   }
+  function pump() {
+    if (pumping) return; pumping = true;
+    const f = () => {
+      const n = performance.now(); let busy = n - moved < 90;
+      if (!busy) for (const e of want) { if (e.isConnected) { paint(e); break } want.delete(e) }
+      if (want.size) requestAnimationFrame(f); else { pumping = false; idle() }
+    }; requestAnimationFrame(f);
+  }
+  // when nothing else is going on, get the nearest days ready
+  let idling = 0;
+  function idle() {
+    clearTimeout(idling); while (soon.length && soon[0]._ok) soon.shift(); if (!soon.length || (kept.length >= KEEP - 6 && !soon[0].isConnected)) return;
+    idling = setTimeout(() => { const n = performance.now(); if (want.size || n - moved < 500 || n - scrolled < 300 || document.hidden) return idle(); const e = soon.shift(); if (e && !e._ok) paint(e); idle() }, 70);
+  }
+  const ink = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting && !e.target._ok) want.add(e.target); else if (!e.isIntersecting) want.delete(e.target) }); if (want.size) pump() }, { rootMargin: '300px 500px' });
+  function make(P) {
+    const S = pick(P.map(p => p.u), SK.length, 4, ''), C = pick(P.map(p => p.u), G.length, 3, 'c'), box = document.createElement('div');
+    box.innerHTML = P.map((p, i) => { const g = G[C[i]], l = p.t.length; return `<a class="cv${l > 62 ? ' xs' : l > 38 ? ' s' : ''}" ${p.h ? `href="${esc(p.h)}" target="_blank" rel="noopener"` : 'tabindex="0"'} style="background:${g[0]};color:${g[1]}"><canvas aria-hidden="true"></canvas><b>${esc(p.t)}</b><span>${esc(p.a)}</span></a>` }).join('');
+    return [...box.children].map((e, i) => { e._d = def(P[i].u, G[C[i]], SK[S[i]]); ink.observe(e); return e });
+  }
+  const covers = (el, P) => { el.replaceChildren(...make(P)); el.scrollLeft = 0 };
+  let DAYS = [];   // each day's covers, made the first time they're needed
+  const on = k => DAYS[k] || (DAYS[k] = make(POSTS.filter(p => p.k === k)));
   function shelf() {
-    const P = POSTS.filter(p => p.k === sel - 1), n = P.length, when = sel === raw() ? 'today' : sel === raw() - 1 ? 'yesterday' : 'on ' + date(sel - 1);
+    const L = on(sel - 1), n = L.length, when = sel === raw() ? 'today' : sel === raw() - 1 ? 'yesterday' : 'on ' + date(sel - 1);
     $('ph').textContent = n ? n + ' published ' + when : 'Nothing published ' + (when === 'today' ? 'yet today' : when);
-    covers($('shelf'), P); $('sl').hidden = $('sn').hidden = n < 2;
+    $('ph').classList.toggle('nil', !n); $('shelf').replaceChildren(...L); $('shelf').scrollLeft = 0; $('sl').hidden = $('sn').hidden = n < 2;
+  }
+  // the rest of the row that's showing, so it's there before anyone scrolls along it
+  function next() { const L = [...$('shelf').children].filter(e => !e._ok).slice(0, 12); soon.unshift(...L); idle() }
+  function ready() {
+    const c = $('shelf').firstElementChild; soon.length = 0; if (!c) return;
+    const w = c.offsetWidth, h = c.offsetHeight, fit = Math.ceil(innerWidth / w) + 1;
+    Array.from({ length: day }, (_, k) => k).sort((a, b) => Math.abs(a - sel + 1) - Math.abs(b - sel + 1)).forEach(k => on(k).slice(0, fit).forEach(e => { e._w = w; e._h = h; soon.push(e) })); next();
   }
   function favs() { $('pk').hidden = !FAV.length; $('gal').classList.toggle('wkly', !!FAV.length); if (FAV.length) covers($('pks'), FAV) }
 
   // ---------- dragging through the days
   const pad = () => parseFloat(getComputedStyle(document.querySelector('.gal .wrap')).paddingLeft) + Math.max(0, (document.documentElement.clientWidth - 1520) / 2), wide = () => document.documentElement.clientWidth;
-  function marks() { const g = pad(), w = wide() - 2 * g, X = k => g + w * k / 28; $('tl').querySelectorAll('i,.k,.hl').forEach(e => e.remove()); let h = ''; for (let k = 0; k < 28; k += 7) h += `<i style="left:${X(k + 1)}px">${wide() < 500 ? date(k).split(' ')[0] : date(k)}</i>`; h += `<i style="right:${g}px">${date(27)}</i><span class="hl" style="left:${X(sel)}px;right:${g}px"></span><span class="k" style="left:${X(sel)}px"></span>`; $('tl').insertAdjacentHTML('beforeend', h); document.documentElement.style.setProperty('--pg', g + 'px'); $('day').setAttribute('aria-valuetext', date(sel - 1)) }
-  const go = v => { v = Math.max(1, Math.min(day, v)); if (v === sel) return; sel = v; $('day').value = v; marks(); shelf(); if (still) up('r2') };
+  let GEO = { g: 0, w: 1, all: 1 }, pos = 1, goal = 1, cut = -2, K = null, HL = null;
+  // the labels are only laid out when the page changes size; moving the handle is just a transform
+  function marks() {
+    const g = pad(), w = wide() - 2 * g, X = k => g + w * k / 28; GEO = { g, w, all: wide() };
+    $('tl').querySelectorAll('i,.k,.hl').forEach(e => e.remove());
+    let h = ''; for (let k = 0; k < 28; k += 7) h += `<i style="left:${X(k + 1)}px">${wide() < 500 ? date(k).split(' ')[0] : date(k)}</i>`;
+    h += `<i style="right:${g}px">${date(27)}</i><span class="hl" style="left:${g}px;width:${w}px"></span><span class="k"></span>`;
+    $('tl').insertAdjacentHTML('beforeend', h); K = $('tl').querySelector('.k'); HL = $('tl').querySelector('.hl');
+    document.documentElement.style.setProperty('--pg', g + 'px'); said(); place(); mask(still || cut === pos ? pos : cut);
+  }
+  const said = () => { $('day').value = sel; $('day').setAttribute('aria-valuetext', date(sel - 1)) };
+  function place() { if (!K) return; K.style.transform = `translate3d(${GEO.g + GEO.w * pos / 28}px,0,0)`; HL.style.transform = `scaleX(${Math.max(0, 1 - pos / 28)})` }
+  // the ribbon is drawn whole and masked at the handle, so dragging never has to redraw it
+  function mask(p) { const v = `inset(0 ${Math.max(0, GEO.all - GEO.g - GEO.w * p / 28)}px 0 0)`, c = $('r2'); c.style.clipPath = c.style.webkitClipPath = v }
+  // the handle and the ribbon move together: they follow the finger closely, then settle on the day when it lets go
+  let held = false, run = 0, past = 0;
+  function step(n) {
+    const dt = Math.min(64, n - past || 16), r = live.r2; past = n;
+    pos = still ? goal : pos + (goal - pos) * (1 - Math.exp(-dt / (held ? 22 : 75)));
+    if (Math.abs(goal - pos) < .004) pos = goal;
+    place(); mask(pos);
+    const v = Math.max(1, Math.min(day, Math.round(pos))); if (v !== sel) { sel = v; said(); shelf() }
+    if (held || pos !== goal) run = requestAnimationFrame(step); else { run = 0; cut = pos; next(); if (r) { r.busy = false; r.off = (r.off || 0) + (n - r.since) / 1000 } }
+  }
+  function move(v) { goal = Math.max(1, Math.min(day, v)); moved = performance.now(); if (run) return; const r = live.r2; past = moved; if (r && !r.busy) { r.busy = true; r.since = moved } run = requestAnimationFrame(step) }
   function drag() {
-    const inp = $('day'), dx = e => { const g = pad(); go(Math.round((e.clientX - g) / (wide() - 2 * g) * 28)) };
+    const inp = $('day'), tl = $('tl'), at = e => (e.clientX - GEO.g) / GEO.w * 28; let from = null;
     inp.max = day; inp.value = sel;
-    inp.addEventListener('pointerdown', e => { e.preventDefault(); inp.focus({ focusVisible: false }); inp.setPointerCapture(e.pointerId); dx(e) });
-    inp.addEventListener('pointermove', e => { if (inp.hasPointerCapture(e.pointerId)) dx(e) });
-    inp.addEventListener('input', e => go(+e.target.value));
+    tl.addEventListener('pointerdown', e => {
+      if (e.button || !e.isPrimary) return;
+      from = { x: e.clientX, id: e.pointerId };
+      if (e.pointerType === 'mouse') { e.preventDefault(); inp.focus({ focusVisible: false, preventScroll: true }); tl.setPointerCapture(e.pointerId); held = true; move(at(e)) }   // a finger has to move sideways first, so scrolling past doesn't change the day
+    });
+    tl.addEventListener('pointermove', e => {
+      if (!from || e.pointerId !== from.id) return;
+      if (!held) { if (Math.abs(e.clientX - from.x) < 5) return; held = true; tl.setPointerCapture(e.pointerId) }
+      move(at(e));
+    });
+    const drop = e => { if (!from || e.pointerId !== from.id) return; const tap = !held && e.type === 'pointerup'; from = null; if (held) { held = false; move(Math.round(goal)) } else if (tap) move(Math.round(at(e))) };
+    tl.addEventListener('pointerup', drop); tl.addEventListener('pointercancel', drop);
+    inp.addEventListener('input', e => move(+e.target.value));
     const sc = d => $('shelf').scrollBy({ left: d * innerWidth * .6, behavior: still ? 'auto' : 'smooth' }); $('sl').onclick = () => sc(-1); $('sn').onclick = () => sc(1);
   }
 
@@ -165,13 +238,14 @@
   }
   function second() {
     const mx = Math.max(1, ...PER), Q = Array.from({ length: 34 }, (_, k) => k - 3);
-    add({ r2: () => ({ dark: 1, pal: SILK_PAL.night, veil: 2, fea: .45, sway: .003, breathe: .1, cut: (sel + 3) / 33, pts: Q.map(k => [k / 28, Math.sin(k * .62) * .02]), w: Q.map(k => { if (k < 0) return .0015; const n = Math.sqrt(PER[Math.min(27, k)] / mx); return .014 + .056 * n }), tw: Q.map(k => .5 + k * .42), at: (w, h) => { const g = pad(); return [g, h * .47, w - 2 * g] } }) });
-    frame.push(() => { const o = live.r2 && live.r2.get(); if (o) { const t = (sel + 3) / 33; o._c = o._c == null ? .05 : o._c + (t - o._c) * .09; o.cut = o._c } });
+    add({ r2: () => ({ dark: 1, pal: SILK_PAL.night, veil: 2, fea: .45, sway: .003, breathe: .1, pts: Q.map(k => [k / 28, Math.sin(k * .62) * .02]), w: Q.map(k => { if (k < 0) return .0015; const n = Math.sqrt(PER[Math.min(27, k)] / mx); return .014 + .056 * n }), tw: Q.map(k => .5 + k * .42), at: (w, h) => { const g = pad(); return [g, h * .47, w - 2 * g] } }) });
+    frame.push(() => { const r = live.r2; if (r && !r.busy && cut !== pos) { cut += (pos - cut) * .09; if (Math.abs(pos - cut) < .01) cut = pos; mask(cut) } });
+    if (still) mask(pos);
   }
 
   // ---------- go
   document.fonts.ready.then(() => { say(); first(); PretextBrand.init(); PretextBrand.form(250) });
-  redo.push(() => { if (!STATS) return; marks(); shelf(); favs() });
+  redo.push(() => { if (!STATS) return; DAYS.concat([[...$('pks').children]]).forEach(L => L && L.forEach(e => ink.unobserve(e))); DAYS = []; kept.length = soon.length = 0; want.clear(); marks(); shelf(); favs(); ready() });
   setInterval(() => { const d = Math.max(1, Math.min(28, raw())); if (d !== day) location.reload() }, 60000);   // the page rolls over at midnight
   if (mine) $('acts').innerHTML = `<a class="btn" href="${esc(mine)}">Your page</a><a class="lk" href="about.html">What is Pretext?</a>`;
 
@@ -183,10 +257,10 @@
     POSTS.forEach(p => PER[p.k]++);
     if (H[0] && 'Why' in H[0]) { const w = Math.max(...H.map(h => num(h.Week))); FAV = H.filter(h => num(h.Week) === w && h.URL).map(h => ({ a: String(h.Name).trim(), u: h.URL, h: safe(h.URL), t: title(h.Title, h.URL) })) }
     STATS = { writers: Math.max(0, num(sum.writers) - (P.length - keep.length)), pieces: num(sum.pieces), today: num(sum.checked_in_today) };
-    sel = day; while (sel > 1 && !PER[sel - 1]) sel--; if (!PER[sel - 1]) sel = day;   // open on the latest day with something to read
+    sel = day; while (sel > 1 && !PER[sel - 1]) sel--; if (!PER[sel - 1]) sel = day; pos = goal = sel;   // open on the latest day with something to read
     say(); if (!still) count();
     if (ME && ME.name) $('sub').textContent = `Welcome back, ${ME.name.split(/\s+/)[0]}. Here’s how everyone is doing, you included.`;
     $('gal').hidden = $('ev').hidden = false; $('cnt').textContent = PEOPLE.length + ' listed publicly';
-    drag(); marks(); favs(); shelf(); you(); wire(); list(); second(); up('r1');
+    drag(); marks(); favs(); shelf(); you(); wire(); list(); second(); up('r1'); setTimeout(ready, 1200);
   }).catch(e => { console.warn('Live progress unavailable', e); $('oops').hidden = false });
 })();

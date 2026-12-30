@@ -40,7 +40,7 @@ window.Silk=function(cv,o){
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
   [['p',2,0],['a',4,2],['n',3,6]].forEach(([n,s,f])=>{const l=gl.getAttribLocation(P,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,F*4,f*4)});
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  const U=n=>gl.getUniformLocation(P,n);const tex=gl.createTexture();let tcur=null;gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));let W=1,H=1;
+  const uc={},U=n=>n in uc?uc[n]:uc[n]=gl.getUniformLocation(P,n);const tex=gl.createTexture();let tcur=null;gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));let W=1,H=1;
   const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);cv.width=W*d;cv.height=H*d;gl.viewport(0,0,cv.width,cv.height)};
   function mesh(R,T){const pt=R.pts,LL=R.at(W,H),S=LL[2],X=u=>LL[0]+at(pt,u,p=>p[0])*S,Y=u=>LL[1]+at(pt,u,p=>p[1])*S,am=(R.sway==null?.012:R.sway)*S;let k=0;
     for(let i=0;i<=NU;i++){const u=i/NU,e=.0015,wob=(z)=>[Math.sin(z*5+T*.45)*am,Math.cos(z*6.3+T*.38)*am],o1=wob(u);
