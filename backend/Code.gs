@@ -1735,6 +1735,53 @@ function cancelStillWriting() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'sendStillWritingEmails') ScriptApp.deleteTrigger(t); });
 }
 
+// ------------------------------------------------------------------ INFORMAL PAIRS (friends who asked to work together)
+// Who they are lives in the private admin sheet, tab "Informal pairs" (Email, Partner, First), never in this file.
+
+function informalPlan_(admin) {
+  const rows = function (tab) { const sh = admin.getSheetByName(tab); return sh ? sh.getDataRange().getValues().slice(1) : []; };
+  const S = {}, problems = [];
+  rows('Signups').forEach(function (r) { S[String(r[2]).trim().toLowerCase()] = { name: String(r[1]).trim(), target: Number(r[6]) || 0 }; });
+  const people = rows('Informal pairs').filter(function (r) { return r[0]; }).map(function (r) {
+    const e = String(r[0]).trim().toLowerCase(), q = String(r[1]).trim().toLowerCase();
+    if (!S[e] || !S[q] || !S[q].target) { problems.push(e + ': not found'); return null; }
+    return { email: e, hi: S[e].name.split(/\s+/)[0], first: String(r[2]).trim() === 'yes', partner: { name: S[q].name, first: S[q].name.split(/\s+/)[0], target: S[q].target } };
+  }).filter(Boolean);
+  return { people: people, problems: problems };
+}
+
+/** Max's wording, 30 December. */
+function informalEmail_(d) {
+  const p = d.partner, aim = p.first + ' is aiming for ' + p.target + (p.target === 1 ? ' piece' : ' pieces') + ' a week. ';
+  const m = plainEmail_([
+    ['p', 'Hi ' + d.hi + ','],
+    ['p', 'You\u2019ve been matched with ' + p.name + '! This is not an official pairing. I just want to informally pair you guys up so you can have the information, given you\u2019ve spoken about working together :) Don\u2019t feel obliged to follow the standards stated below - I just provide them in case they are helpful pointers (as they are the obligations of the official pairs).'],
+    ['p', aim + (d.first
+      ? 'I\u2019ve picked you to send the first message, so please message ' + p.first + ' by the end of Friday. I\u2019d include:'
+      : 'I\u2019ve asked ' + p.first + ' to message you first, so you should hear from them by the end of Friday. If you don\u2019t, please message them yourself. When you reply, I\u2019d include:')],
+    ['ol', ['What you\u2019re writing about and how many pieces you\u2019re aiming for each week', 'What kind of support or check-ins you\u2019d find most helpful']],
+    ['p', 'After that, you\u2019ll message each other every day. At a minimum, that means two things:'],
+    ['ul', ['Send them your check-in: what you did that day (even if it\u2019s letting them know you\u2019re taking a rest day). You can absolutely copy the text from your Pretext check-in and send it to them.',
+      'Reply to theirs. One line is totally fine. A response that acknowledges their check-in is the minimum, and offering a question or thought is encouraged!']],
+    ['p', 'Each week, please also read at least one of their pieces properly and leave thoughtful comments.'],
+    ['p', 'If they go quiet for two days, check in with them. If it\u2019s been another two days and you still haven\u2019t heard anything, please reply to this email and I\u2019ll support you by checking in with them myself.']]);
+  return { subject: 'Your partner is ' + p.name, html: m.html, text: m.text };
+}
+
+/** Sends nothing. Shows each email in full. */
+function informalCheck() {
+  const l = informalPlan_(SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID')));
+  Logger.log('Problems: ' + (l.problems.join('; ') || 'none'));
+  l.people.forEach(function (d) { const m = informalEmail_(d); Logger.log('TO ' + d.email + ' | ' + m.subject + '\n' + m.text); });
+}
+
+/** The real send, once per address. */
+function sendInformalPairs() {
+  const admin = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ADMIN_SS_ID')), l = informalPlan_(admin);
+  if (l.problems.length || l.people.length !== 2) { Logger.log('Nothing sent. ' + l.people.length + ' people. ' + l.problems.join('; ')); return; }
+  sendOnce_(admin, 'Informal emails sent', l, informalEmail_);
+}
+
 // ------------------------------------------------------------------ STATS
 
 /** Rebuild now, one at a time. If one is already running, that run goes round again, so the latest save is always included.
