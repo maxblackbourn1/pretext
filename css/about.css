@@ -79,3 +79,7 @@ html{scroll-padding-top:20px}.ah .live b{font-weight:500;color:var(--ink)}
 .intro-skip:hover{color:var(--ink)}
 @media(max-width:900px){.ed-title{font-size:46px}.flyer{font-size:46px}}
 .logo .word.hold{visibility:hidden}
+
+/* how many have signed */
+.ah .in .signed{display:flex;align-items:center;gap:clamp(14px,1.3vw,20px);margin-top:clamp(26px,2.4vw,36px);font-size:clamp(21px,1.7vw,26px);line-height:1.2;letter-spacing:-.025em}
+.ah .signed b{font-weight:400;font-size:clamp(68px,6.2vw,96px);line-height:.9;letter-spacing:-.06em;color:var(--v);font-variant-numeric:tabular-nums}.ah .signed>span{max-width:9em}
